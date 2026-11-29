@@ -1,10 +1,10 @@
 {
-  "versionCode": 223,
-  "versionName": "3.4.0",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.4.0/ziwuxilv-native-v3.4.0.apk",
-  "apkSha256": "0b9da9aae80c4275c73824a8637c56bbbdb4c4849f117abc51619788933f1986",
+  "versionCode": 224,
+  "versionName": "3.4.1",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.4.1/ziwuxilv-native-v3.4.1.apk",
+  "apkSha256": "a7fb711901fc08295c5ba87dc82f12b124f58607acfa3a564132c160f312eb14",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "b3c4625f58fc2e7f896f515efbda964520aecf77",
-  "updateLog": "v3.4.0：\n1. 统一行情页展示、自动刷新、手动同步和异常统计的标的范围，修复金龙中国等仅供搜索标的导致的同步误报。\n2. 行情页继续展示费城半导体指数；金龙中国、中证红利、上证50连续和狗狗币保留搜索、自选及按需同源行情刷新。\n3. 隔离仅供搜索标的的旧缓存与滞后状态，保留行情页真实未读取、滞后及策略持仓同步异常提示。",
+  "sourceCommit": "d84f1fb7f81e6b75705d9f514ae0c261790957b3",
+  "updateLog": "v3.4.1：\n1. 补齐国内期货主连及指定月份图表，核验真实交割月，兼容郑商所三位月份代码。\n2. 新增恒生国企、恒生红筹、纳斯达克100和VIX指数的自选图表，支持分时、日K、周K、月K。\n3. 扩展Gate非USDT现货、永续、交割和明确杠杆代币的搜索与图表，分别保留交易对、结算币和交割日期。\n4. 修复美元指数、费城半导体、标普500及道指别名，以及腾讯美股搜索后缀导致的图表代码不一致。\n5. 修正期货夜盘、国债15:15收盘及到期日上午收盘时段；具体月份图表正确显示昨结基准。\n6. 修复新增品种在自选刷新时的行情路由和稀疏成交报价保留，继续展示真实来源时间及滞后状态。",
   "forceUpdate": false
 }
