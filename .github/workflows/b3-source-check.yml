@@ -15,6 +15,9 @@ jobs:
           if ! command -v pdftotext; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
           python -m unittest discover -s tests -p 'test_calendar_*.py'
       - run: |
+          curl -fsSL --max-time 25 'https://www.ice.com/publicdocs/Trading_Schedule.pdf' -o official.pdf
+          pdftotext -raw -f 13 -l 16 official.pdf - | head -500
+      - run: |
           PYTHONPATH=tools python - <<'PY'
           from unittest.mock import patch
           from calendar_sync import sync,should_check
