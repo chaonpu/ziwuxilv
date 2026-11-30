@@ -787,7 +787,8 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                         lookup[year].setdefault('status','source_unavailable' if str(exc)=='b3_index_unavailable'
                                                 else 'index_requires_review')
                         state.setdefault('failedSourceYears',{})[year]=str(exc)[:140]
-                        if lookup[year]['status']=='candidate_requires_review' or 'conflict' in str(exc):
+                        if (year not in original_years or lookup[year]['status']!='source_unavailable'
+                                or 'conflict' in str(exc)):
                             candidates.pop(year,None)
                 state['circularDiscovery']=lookup
                 require(bool(candidates), 'b3_no_verified_annual_source')
