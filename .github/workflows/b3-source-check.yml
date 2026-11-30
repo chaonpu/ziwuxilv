@@ -1,32 +1,17 @@
-name: Read public production calendar
+name: Inspect official B3 circular index
 on:
   push:
     branches: [check/b3-official-pdf]
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  verify:
+  source:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - name: Read current pointer and immutable release with the public runtime
-        run: |
-          PYTHONPATH=tools python - <<'PY'
-          from datetime import date
-          from calendar_runtime import remote,day_rule
-          from calendar_ops import impact
-          raw,after=remote()
-          pinned,again=remote(after['revision'])
-          assert raw==pinned and again['revision']==after['revision']
-          _,before=remote('6c1ec1153b7898baeb961543d3080b6863defffab09d2dcc7561397520f7ae5a')
-          assessment=impact(before,after,date.today())
-          assert assessment['historicalChangedDays']==0 and assessment['byCalendar']=={'CME_FUTURES':4}
-          assert day_rule(after,'BR_EQ','2027-02-10')['closeMinute']==1080
-          assert day_rule(after,'ICE_BRENT','2026-12-31')['closeMinute']==1200
-          record=after['data']['calendars']['CME_FUTURES']['years']['2026']
-          for d in ['2026-12-24','2026-12-25','2026-12-26','2026-12-31']:
-              print(d,record['specialSessions'][d])
-          print('publicReadback',after['revision'],len(raw),'history',assessment['historicalChangedDays'])
+      - run: |
+          curl -fsSL --max-time 30 'https://www.b3.com.br/en_us/regulation/circular-letters-and-external-communications/circular-letters-and-external-communications/' -o index.html
+          python - <<'PY'
+          import re
+          s=open('index.html').read()
+          for m in list(re.finditer('Download Document|057-2026-VNC|pageNum|nextPage|Circular Letter|lumPageHolder|keyword',s,re.I))[-36:]:
+              print('INDEX',s[max(0,m.start()-300):m.end()+150].replace('\n',' ')[:650])
           PY
