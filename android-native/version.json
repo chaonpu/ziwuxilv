@@ -1,10 +1,10 @@
 {
-  "versionCode": 227,
-  "versionName": "3.4.4",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.4.4/ziwuxilv-native-v3.4.4.apk",
-  "apkSha256": "b5892aaabd317ca1d29e69db142fd510e50d6a56de41d57a9a6fa6a3bb42d9e7",
+  "versionCode": 228,
+  "versionName": "3.4.5",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.4.5/ziwuxilv-native-v3.4.5.apk",
+  "apkSha256": "bd065d495a87b32d844150528041f7760a924767e0d976591210715de525f66f",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "3f444c9e0a269b8235f251ec8d6194928e3cd2dc",
-  "updateLog": "v3.4.4：\n1. 讨论区聚合东方财富与新浪内容，新浪来源目前用于A股、美股普通股票。\n2. 新增来源筛选，各来源独立加载、翻页和重试，单一来源失败时保留其他已加载内容。\n3. 支持按可核验的原文发布时间和评论数量排序，不把后续回复时间当作发帖时间。\n4. 帖子详情展示实际取得的回复，回复未完整取得时显示提示并保留来源入口。\n5. 统一图表顶部报价、开高低收、价格坐标和游标精度，支持0至12位小数；ETF保留至少三位，期权遵循原生报价精度，并改善低价品种被四舍五入为零的问题。",
+  "sourceCommit": "341ffb1f5a0571fa7b8f422463231e59f6c123b3",
+  "updateLog": "v3.4.5：\n1. 重新设计讨论区顶部，将标题、数量、排序和刷新合并为操作栏，来源使用紧凑选中标签，社区入口集中展示。\n2. 补齐上证指数等九个已验证指数，以及A股场内基金、美股ETF的新浪讨论来源，统一入口规则。\n3. 修正场内基金在不同社区的代码映射，避免基金与同号债券讨论混淆，并修复帖子提及其他证券时被误拒绝的问题。\n4. 历史日期按源站实际信息显示，打开详情后补全可取得的真实年份；保留跨年先后顺序，移除“未核验”提示。",
   "forceUpdate": false
 }
