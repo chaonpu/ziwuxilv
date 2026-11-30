@@ -47,10 +47,10 @@ def parse_b3(html):
     for m in groups:
         year, block = m.groups(); record = blank(year, [])
         if year != latest:continue
+        require(year not in out, 'b3_duplicate_annual_table')
         require('Holiday calendar for '+year in Page(block).plain(), 'b3_annual_scope_missing')
         blocks = re.split(r'<a\b[^>]*>\s*('+MONTH_PATTERN+r')\s*</a>', block)
         months = blocks[1::2]
-        if year != latest and months != list(MONTHS):continue
         require(months == list(MONTHS), 'b3_twelve_months_missing')
         for i in range(1, len(blocks), 2):
             for row in Page(blocks[i+1]).rows:
@@ -61,9 +61,11 @@ def parse_b3(html):
                 # Foreign clearing/bank holidays do not close Brazilian equities.
                 if 'no trading on the equity' in details:
                     require('Listed B3' in details or 'BM&FBOVESPA Segment' in details, 'b3_equity_scope_changed')
-                    require(d not in record['holidays'], 'b3_duplicate_equity_holiday')
+                    require(d not in record['holidays'] and d not in record['overrides'], 'b3_duplicate_equity_holiday')
                     record['holidays'][d] = row[1][:100]
                 elif 'Ash Wednesday' in row[1]:
+                    require(d not in record['holidays'] and d not in record['overrides'], 'b3_conflicting_equity_event')
+                    require('B3 Listed' in details or 'Listed B3' in details, 'b3_equity_scope_changed')
                     require('Trading and registration will start at 1:00 p.m.' in details,
                             'b3_special_open_time_changed')
                     record['overrides'][d] = {'openMinute':780}
@@ -76,6 +78,50 @@ def parse_b3(html):
         out[year] = record
     require(bool(out), 'b3_annual_table_missing')
     return out
+
+
+
+def parse_b3_circular(text, digest):
+    """Reviewed English circular 057/2026-VNC, Annex 1 A/B and Annex 2 §1.1."""
+    require(digest == '183a8851f6a798e3e5ab94b9af048d72da9504fd586b3a8975abae28242928fd',
+            'b3_circular_requires_review')
+    require('November 17, 2026 057/2026-VNC' in text, 'b3_circular_identity')
+    annual, sep, special = text.partition('Annex 2 - Trading and post-trade hours for the Listed and OTC, Tesouro\n')
+    require(bool(sep) and 'Annex 1 – Public holidays calendar for 2027' in annual,
+            'b3_circular_annex_missing')
+    before, sep, table = annual.partition('Table A - National public holidays and optional holidays in 2027')
+    require(bool(sep), 'b3_circular_table_a_missing')
+    rows, sep, listed = table.partition('B3 Listed\nThere will be no:')
+    require(bool(sep) and listed.lstrip().startswith('• Trading in the listed equity,'),
+            'b3_circular_listed_scope')
+    record = blank('2027', [])
+    month = None
+    months = []
+    for line in rows.splitlines():
+        header = re.match(r'^('+MONTH_PATTERN+r')\b\s*', line)
+        if header:
+            month = header[1]
+            months.append(month)
+            line = line[header.end():]
+        row = re.match(r'^(\d{1,2}) \((\w+)\)', line)
+        if row and month:
+            weekday = 'Thursday' if row[2] == 'Thursdays' else row[2]
+            day = checked_day('2027', month, row[1], weekday).isoformat()
+            require(day not in record['holidays'], 'b3_circular_duplicate_day')
+            record['holidays'][day] = '休市'
+    require(months == list(MONTHS) and len(record['holidays']) == 12, 'b3_circular_incomplete')
+    local = listed.partition('Table B – Public Holidays in São Paulo in 2027 (regular business day at B3)')[2]
+    require(local.startswith('\nMonths Days Description\nJanuary 25 (Monday)') and
+            '\nJuly 9 (Friday) Constitutionalist Revolution Day' in local, 'b3_circular_local_days')
+    scope = special.partition('1.1. B3 Listed\nExchange market (equities market assets)\n')[2].split('\f', 1)[0]
+    scope = ' '.join(scope.split())
+    require('markets on February 10, 2027' in special and
+            'From 1:00 p.m. to 5:55 p.m. – continuous trading session.' in scope and
+            'From 5:55 p.m. to 6:00 p.m. – closing call for all cash market assets (round lots and odd lots).' in scope,
+            'b3_circular_cash_hours')
+    # Schema v1 can represent the full trading window, including the closing call.
+    record['overrides']['2027-02-10'] = {'openMinute':780, 'closeMinute':1080}
+    return record
 
 
 def parse_ice_brent(text):

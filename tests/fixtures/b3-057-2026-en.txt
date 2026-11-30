@@ -1,0 +1,55 @@
+November 17, 2026 057/2026-VNC
+Annex 1 – Public holidays calendar for 2027
+Table A - National public holidays and optional holidays in 2027
+Months Days Description
+January 1 (Friday) New Year’s Day
+February
+8 (Monday)
+Carnival (optional)
+9 (Tuesday)
+March 26 (Friday) Good Friday
+April 21 (Wednesday) Tiradentes
+May 27 (Thursdays) Corpus Christi
+June – –
+July – –
+August – –
+September 7 (Tuesday) Brazilian Independence Day
+October 12 (Tuesday) Our Lady of Aparecida (Patron Saint of Brazil)
+November
+2 (Tuesday) All Souls
+15 (Monday) Republic Proclamation Day
+December
+24 (Friday)
+Christmas Eve (banks are not open to the
+public but working internally (with no trading
+session, but with non-centrally cleared OTC
+allocation registration at the B3
+Clearinghouse post-trade)
+31 (Friday)
+Banks are not open to the public but working
+internally (with no trading session, but with
+non-centrally cleared OTC allocation
+registration at the B3 Clearinghouse post-
+trade)
+B3 Listed
+There will be no:
+• Trading in the listed equity, private fixed income, fixed income ETF and derivatives
+markets, or in the securities lending markets.
+Table B – Public Holidays in São Paulo in 2027 (regular business day at B3)
+Months Days Description
+January 25 (Monday) Anniversary of São Paulo City
+July 9 (Friday) Constitutionalist Revolution Day
+Annex 2 - Trading and post-trade hours for the Listed and OTC, Tesouro
+Direto and Financing Infrastructure markets on February 10, 2027
+1.1. B3 Listed
+Exchange market (equities market assets)
+• From 12:30 p.m. to 12:45 p.m. – order cancellation phase.
+• From 12:45 p.m. to 1:00 p.m. – pre-opening phase or opening call.
+• From 12:45 p.m. to 1:05 p.m. – opening call for all ETF shares.
+• From 1:00 p.m. to 5:55 p.m. – continuous trading session.
+• From 1:00 p.m. to 6:25 p.m. – forward market trading.
+• From 5:50 p.m. to 6:15 p.m. – closing call for options on Ibovespa and IBrX 50.
+• From 5:55 p.m. to 6:00 p.m. – closing call for all cash market assets (round lots and odd
+lots).
+• From 5:55 p.m. to 6:05 p.m. – closing call for all unsponsored BDRs and ETF BDRs.
+• From 5:55 p.m. to 6:15 p.m. – closing call for all option series and ETF shares.

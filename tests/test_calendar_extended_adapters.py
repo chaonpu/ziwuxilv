@@ -65,6 +65,29 @@ class ExtendedAdaptersTests(unittest.TestCase):
         self.assertIn('2026-12-31',parsed['holidays'])
         with self.assertRaises(ValueError):a.parse_b3(b3().replace('<a href="#x">December</a>',''))
 
+    def test_b3_rejects_duplicate_year_conflicting_day_and_wrong_product(self):
+        annual = b3()
+        for bad in (annual + annual,
+                    annual.replace('<td>18</td><td>Ash Wednesday', '<td>17</td><td>Ash Wednesday'),
+                    annual.replace('B3 Listed Trading and registration', 'OTC Trading and registration')):
+            with self.subTest(source=bad[:50]), self.assertRaises(ValueError):
+                a.parse_b3(bad)
+
+    def test_b3_reviewed_circular_scope_dates_and_clock(self):
+        text=(FIX/'b3-057-2026-en.txt').read_text()
+        digest='183a8851f6a798e3e5ab94b9af048d72da9504fd586b3a8975abae28242928fd'
+        record=a.parse_b3_circular(text,digest)
+        closed='01-01 02-08 02-09 03-26 04-21 05-27 09-07 10-12 11-02 11-15 12-24 12-31'.split()
+        self.assertEqual({'2027-'+day for day in closed},set(record['holidays']))
+        self.assertEqual({'2027-02-10':{'openMinute':780,'closeMinute':1080}},record['overrides'])
+        for before,after in [('057/2026','057/2025'), ('9 (Tuesday)',''),
+                             ('1.1. B3 Listed','OTC'), ('5:55 p.m.','5:50 p.m.'),
+                             ('25 (Monday)','26 (Tuesday)')]:
+            with self.subTest(before=before), self.assertRaises(ValueError):
+                a.parse_b3_circular(text.replace(before,after),digest)
+        with self.assertRaises(ValueError):
+            a.parse_b3_circular(text,'unreviewed')
+
     def test_ice_brent_reads_product_specific_early_closes_from_official_key(self):
         parsed=a.parse_ice_brent(ice())
         self.assertEqual({'2026','2027'},set(parsed))
