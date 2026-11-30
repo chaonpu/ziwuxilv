@@ -741,7 +741,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 state['verifiedSourceUrlsByYear']=by_year
             elif spec['adapter']=='ice-brent-pdf':
                 from calendar_adapters import parse_ice_brent
-                candidates=parse_ice_brent(records[0]['text'])
+                candidates=parse_ice_brent(records[0]['text'],records[0]['sha256'])
             elif spec['adapter']=='cme-globex-affected-days':
                 from calendar_adapters import parse_cme_affected_days
                 candidates=parse_cme_affected_days(records[0]['text'])
