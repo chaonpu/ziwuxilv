@@ -1,10 +1,10 @@
 {
-  "versionCode": 229,
-  "versionName": "3.4.6",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.4.6/ziwuxilv-native-v3.4.6.apk",
-  "apkSha256": "86ea9cf9817435bcfbf73f20903f0157badde0eb130f48970cf44b8ef01b19c4",
+  "versionCode": 230,
+  "versionName": "3.4.7",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.4.7/ziwuxilv-native-v3.4.7.apk",
+  "apkSha256": "feb99b6e470048888e32d45831e25e57c70186cc04d85dc5f251e3ca40190732",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "67f90cb99c5c3cb344c77239ad5abc66d06e6f35",
-  "updateLog": "v3.4.6：\n1. 扩展港股、B股、可转债、国内外指数、期货、商品、外汇和期权讨论适配，区分对应社区与同品种讨论。\n2. 新浪帖子在列表阶段直接显示完整发布时间，修复旧帖需点击后补时间及点击后时间变化的问题。\n3. 新增同花顺公开热门讨论，按证券代码和市场匹配，可读取公开原帖正文并显示真实评论数。\n4. 修复刷新与历史分页缓存衔接，校验来源社区身份；比特币增加新浪币种社区，暂无对应来源的标的如实提示。",
+  "sourceCommit": "65342869ac92d5756293d99bf90c78a28375265d",
+  "updateLog": "v3.4.7：\n修正A50期货CFD讨论来源：暂不加载已实测不可读取的新浪社区，保留东方财富A50相关期指讨论并明确区分品种身份。配合云端A50参考交易日历备用来源修复，不改变行情数据源或放宽未核验日期。",
   "forceUpdate": false
 }
