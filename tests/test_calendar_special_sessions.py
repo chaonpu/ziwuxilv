@@ -46,7 +46,7 @@ class CmeSpecialWindowsTest(unittest.TestCase):
             validate(canonical(self.bundle))
 
     def test_december_globex_groups_require_all_six_futures_and_agree(self):
-        from calendar_adapters import parse_cme_december_products
+        from calendar_discovery import cme_product_windows,cme_query
         from calendar_ops import impact
         groups={'ES':133,'NQ':146,'YM':318,'GC':437,'SI':458,'CL':425}
         products=[]
@@ -55,12 +55,14 @@ class CmeSpecialWindowsTest(unittest.TestCase):
         for symbol,product_id in groups.items():
             clock='12:15' if symbol in ('ES','NQ','YM') else '12:45'
             days={'23':[event('23','16:00','closed'),event('24','16:45','preopen'),event('24','17:00','open')],
-                  '24':[event('24',clock,'closed')],'25':[],'26':[]}
+                  '24':[event('24',clock,'closed')],'25':[],'26':[],'27':[event('28','16:45','preopen'),event('28','17:00','open')]}
             products.append({'id':product_id,'globex':symbol,'foi':'Futures','prodGroup':symbol,
                              'tradingHours':{'schedules':[{'groupCode':symbol,'eventDate':'2026-12-'+day,
                                                          'events':events} for day,events in days.items()]}})
-        payload={'props':{'hasEvents':True,'total':6,'pageTotal':1},'products':products}
-        def parse(obj):return parse_cme_december_products(json.dumps(obj),'2026-12-23')
+        payload={'props':{'hasEvents':True,'total':6,'pageNumber':1,'pageTotal':1},'products':products}
+        def parse(obj):
+            return cme_product_windows(json.dumps(obj),[date(2026,12,n) for n in (24,25,26)],
+                                       cme_query(date(2026,12,23),date(2026,12,27)))
         windows=parse(payload)
         self.assertEqual(795,windows['2026-12-24']['EQUITY_INDEX'][0]['endMinute'])
         self.assertEqual(825,windows['2026-12-24']['METALS_ENERGY'][0]['endMinute'])
