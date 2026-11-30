@@ -28,10 +28,16 @@ jobs:
               if 'data-' in item and len(item)<5000: print('COMPONENT',item)
           script=next(x for x in re.findall(r'<script[^>]+src="([^"]+)"',html) if '/trading-hours.' in x)
           js=read(urljoin(url,script)).decode()
-          for row in re.findall(r'.{0,75}(?:/services/|/api/|\.json|tradingHoursUrl|holidayScheduleUrl|tradeDate:|productsUrl).{0,95}',js,re.I):print('DATA',row)
-          week=read('https://www.cmegroup.com/ftp/SBEFix/Production/TradingSessionList.dat')
-          print('WEEK',len(week),hashlib.sha256(week).hexdigest(),repr(week[:360]))
-          print('DATES',sorted(set(re.findall(rb'2026[01][0-9][0-3][0-9]',week)))[:45])
+          for row in re.findall(r'.{0,80}(?:axios|fetch\(|getTrading|trading-hours/|tradingHours[A-Z]|/CmeWS|holiday[A-Z]|service[A-Z]).{0,80}',js):print('SELECTOR',row)
+          import subprocess
+          for uri in ['https://www.cmegroup.com/ftp/SBEFix/Production/TradingSessionList.dat','https://ftp.cmegroup.com/SBEFix/Production/TradingSessionList.dat']:
+              r=subprocess.run(['curl','--http1.1','--max-time','18','--max-filesize','2000000','-fLsS',uri],capture_output=True)
+              print('WEEK_STATUS',uri,r.returncode,r.stderr.decode()[:160])
+              if r.returncode==0:
+                  week=r.stdout
+                  print('WEEK',len(week),hashlib.sha256(week).hexdigest(),repr(week[:360]))
+                  print('DATES',sorted(set(re.findall(rb'2026[01][0-9][0-3][0-9]',week)))[:45])
+                  break
           PYTHON
       - name: Record source check on evidence branch
         if: always()
