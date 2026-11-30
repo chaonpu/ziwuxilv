@@ -81,20 +81,31 @@ def parse_b3(html):
 
 
 
-def parse_b3_circular(text, digest):
+def parse_b3_circular(text, digest, notice=None):
     """Reviewed English circular 057/2026-VNC, Annex 1 A/B and Annex 2 §1.1."""
-    require(digest == '183a8851f6a798e3e5ab94b9af048d72da9504fd586b3a8975abae28242928fd',
-            'b3_circular_requires_review')
-    require('November 17, 2026 057/2026-VNC' in text, 'b3_circular_identity')
+    if notice is None:
+        require(digest=='183a8851f6a798e3e5ab94b9af048d72da9504fd586b3a8975abae28242928fd',
+                'b3_circular_requires_review')
+        ident,published,ash='057-2026-VNC',date(2026,11,17),date(2027,2,10)
+    else:
+        _,ident,published,ash=notice
+    year=str(ash.year)
+    issue=ident.replace('-','/',1)
+    stamp=f'{published:%B} {published.day}, {published.year} {issue}'
+    require(text.count(stamp)==1,'b3_circular_identity')
     annual, sep, special = text.partition('Annex 2 - Trading and post-trade hours for the Listed and OTC, Tesouro\n')
-    require(bool(sep) and 'Annex 1 – Public holidays calendar for 2027' in annual,
+    require(bool(sep) and f'Annex 1 – Public holidays calendar for {year}' in annual,
             'b3_circular_annex_missing')
-    before, sep, table = annual.partition('Table A - National public holidays and optional holidays in 2027')
+    require(annual.count(f'Table A - National public holidays and optional holidays in {year}')==1
+            and annual.count(f'Table B – Public Holidays in São Paulo in {year}')==1
+            and text.count('Annex 2 - Trading and post-trade hours for the Listed and OTC, Tesouro\n')==1,
+            'b3_duplicate_annex')
+    before, sep, table = annual.partition(f'Table A - National public holidays and optional holidays in {year}')
     require(bool(sep), 'b3_circular_table_a_missing')
     rows, sep, listed = table.partition('B3 Listed\nThere will be no:')
     require(bool(sep) and listed.lstrip().startswith('• Trading in the listed equity,'),
             'b3_circular_listed_scope')
-    record = blank('2027', [])
+    record = blank(year, [])
     month = None
     months = []
     for line in rows.splitlines():
@@ -104,31 +115,41 @@ def parse_b3_circular(text, digest):
             months.append(month)
             line = line[header.end():]
         row = re.match(r'^(\d{1,2}) \((\w+)\)', line)
+        require(row or not re.match(r'^\d+[ (]+\S',line),'b3_malformed_calendar_row')
         if row and month:
             weekday = 'Thursday' if row[2] == 'Thursdays' else row[2]
-            day = checked_day('2027', month, row[1], weekday).isoformat()
+            day = checked_day(year, month, row[1], weekday).isoformat()
             require(day not in record['holidays'], 'b3_circular_duplicate_day')
             record['holidays'][day] = '休市'
-    require(months == list(MONTHS) and len(record['holidays']) == 12, 'b3_circular_incomplete')
-    local = listed.partition('Table B – Public Holidays in São Paulo in 2027 (regular business day at B3)')[2]
-    require(local.startswith('\nMonths Days Description\nJanuary 25 (Monday)') and
-            '\nJuly 9 (Friday) Constitutionalist Revolution Day' in local, 'b3_circular_local_days')
+    fixed='01-01 04-21 05-01 09-07 10-12 11-02 11-15 11-20 12-24 12-25 12-31'.split()
+    expected=[date.fromisoformat(year+'-'+md) for md in fixed]
+    expected.extend(ash+timedelta(days=n) for n in (-2,-1,44,106))
+    require(months==list(MONTHS) and set(record['holidays'])=={d.isoformat() for d in expected if d.weekday()<5},
+            'b3_circular_incomplete')
+    local = listed.partition(f'Table B – Public Holidays in São Paulo in {year} (regular business day at B3)')[2]
+    require(local.startswith('\nMonths Days Description\n'),'b3_circular_local_days')
+    for month,day,label in ((1,25,'Anniversary of São Paulo City'),(7,9,'Constitutionalist Revolution Day')):
+        d=date(ash.year,month,day)
+        require(f'{d:%B} {day} ({d:%A}) {label}' in local and d.isoformat() not in record['holidays'],
+                'b3_circular_local_days')
+    require(special.count('1.1. B3 Listed\nExchange market (equities market assets)\n')==1,
+            'b3_circular_cash_scope')
     scope = special.partition('1.1. B3 Listed\nExchange market (equities market assets)\n')[2].split('\f', 1)[0]
     scope = ' '.join(scope.split())
-    require('markets on February 10, 2027' in special and
-            'From 1:00 p.m. to 5:55 p.m. – continuous trading session.' in scope and
-            'From 5:55 p.m. to 6:00 p.m. – closing call for all cash market assets (round lots and odd lots).' in scope,
+    require(f'markets on {ash:%B} {ash.day}, {year}' in special and
+            scope.count('continuous trading session.')==1 and 'From 1:00 p.m. to 5:55 p.m. – continuous trading session.' in scope and
+            scope.count('closing call for all cash market assets')==1 and 'From 5:55 p.m. to 6:00 p.m. – closing call for all cash market assets (round lots and odd lots).' in scope,
             'b3_circular_cash_hours')
     # Schema v1 can represent the full trading window, including the closing call.
-    record['overrides']['2027-02-10'] = {'openMinute':780, 'closeMinute':1080}
+    record['overrides'][ash.isoformat()] = {'openMinute':780, 'closeMinute':1080}
     return record
 
 
-def parse_ice_brent(text, digest=None):
+def parse_ice_brent(text, digest=None, pending=None):
     require('IFEU Trading Schedule: Oil, Utilities' in text and 'TRADING SCHEDULE KEY' in text,
             'ice_oil_product_schedule_missing')
     # -raw extraction preserves reading order; headers are removed, not dates.
-    text = re.sub(r'(?m)^IFEU Trading Schedule:.*\n|^© .*\n', '', text)
+    text = re.sub(r'(?m)^IFEU Trading Schedule:.*\n|^© .*\n', '', text.replace('\f','\n'))
     # A/B/C/D are product groups, not shared closing times. Apply an early
     # close only when the ICE key explicitly names Brent and its UK clock.
     key = text.split('TRADING SCHEDULE KEY', 1)[1]
@@ -177,87 +198,72 @@ def parse_ice_brent(text, digest=None):
                 and any(d.startswith(year+'-12-') for d in seen), 'ice_annual_incomplete')
         out[year] = record
     require(bool(out), 'ice_annual_schedule_missing')
-    if digest == '518da0a932f71d81bd1f04b09ecd6598731531f90d587382dbcf3e3b23e0ac1e':
-        apply_ice_december_2026(out['2026'], text)
+    appendices=re.split(r'(?m)^Appendix ([1-9])\nTrading Hours: Christmas and New Year Holidays\n',key)
+    handled=set()
+    require(len(set(appendices[1::2]))==len(appendices[1::2]),'ice_duplicate_appendix_number')
+    for number,appendix in zip(appendices[1::2],appendices[2::2]):
+        first=re.match(r'(?:'+'|'.join(WEEKDAYS)+r') \d{1,2} December (20\d{2})\s*\n',appendix)
+        require(first and first[1] in out and first[1] not in handled,'ice_appendix_year_conflict')
+        year=first[1]
+        handled.add(year)
+        try:
+            apply_ice_appendix(out[year],appendix,year)
+        except ValueError as exc:
+            if pending is None:raise
+            pending[year]=str(exc)
+            del out[year]
+    if pending is not None:
+        for year in set(out)-handled:
+            if any(d.startswith(year+'-12-') for d in out[year]['unknownDates']):
+                pending[year]='ice_annual_appendix_requires_review'
     return out
 
 
-def apply_ice_december_2026(record, text):
-    appendix=text.partition('Appendix 1\nTrading Hours: Christmas and New Year Holidays\n')[2]
-    days=re.split(r'(?m)^(?:Thursday|Friday|Monday) (24|25|28|31) December 2026\s*$',appendix)
-    require(days[1::2]==['24','25','28','31'],'ice_december_appendix_dates')
-    blocks=dict(zip(days[1::2],days[2::2]))
-    for day in ('24','31'):
-        block=blocks[day].partition('Trading ceases')[2]
-        product=re.search(r'(?m)^Brent Futures and Options\nWTI Futures and Options\n'
-                          r'(?:[^\n]*Futures(?: and Options)?\n){1,8}'
+def apply_ice_appendix(record, appendix, year):
+    heading=r'(?m)^('+'|'.join(WEEKDAYS)+r') (\d{1,2}) (December|January) (20\d{2})[ \t]*$'
+    headings=list(re.finditer(heading,appendix))
+    blocks={}
+    for i,m in enumerate(headings):
+        day=checked_day(m[4],m[3],m[2],m[1])
+        if m[3]=='January':
+            require(day.year==int(year)+1,'ice_appendix_year_conflict')
+            continue
+        require(m[4]==year and day.isoformat() not in blocks,'ice_appendix_date_conflict')
+        blocks[day.isoformat()]=appendix[m.end():headings[i+1].start() if i+1<len(headings) else len(appendix)].strip()
+    expected={d for d in record['unknownDates']+list(record['holidays']) if d.startswith(year+'-12-')}
+    require(set(blocks)==expected and 2<=len(blocks)<=7 and {year+'-12-24',year+'-12-31'}<=set(blocks),'ice_appendix_dates_incomplete')
+    overrides={}
+    exceptions=('UK Natural Gas and Power Contracts UK Natural Gas 1st Line Contracts '
+                'UK Emissions Contracts IFEU Agricultural Commodity Contracts Precious Metal Contracts')
+    for day,block in blocks.items():
+        body=' '.join(block.split())
+        if body=='The Exchange will be closed.':
+            require(day in record['holidays'],'ice_appendix_closure_conflict')
+            continue
+        require(day not in record['holidays'],'ice_appendix_annual_conflict')
+        if body.lower().startswith('the exchange will be open for trading'):
+            prefix='The Exchange will be OPEN for trading (Regular hours and Settlement periods) except for the following contracts: '
+            require(body.lower() in {(prefix+items).lower() for items in
+                    (exceptions,exceptions.replace('IFEU Agricultural Commodity Contracts ',''))},
+                    'ice_december_regular_scope')
+            overrides[day]={}
+            continue
+        normalized=' '.join(block.split())
+        require(normalized.startswith('Contract Time of designated settlement periods Trading ceases ')
+                and len(re.findall(r'(?m)^Brent Futures and Options$',block))==1,'ice_trading_column_or_product_ambiguous')
+        product=re.search(r'(?m)^Brent Futures and Options\n(?:Low Sulphur Gasoil Futures and Options\n)?'
+                          r'WTI Futures and Options\nMidland WTI AGC Futures and Options\n'
+                          r'Dubai Crude Futures and Options\nHeating Oil Futures and Options\n'
+                          r'ULS Heating Oil Futures\nULS Diesel Futures\nRBOB Gasoline Futures and Options\n'
                           r'\d{2}:\d{2}-\d{2}:\d{2} \(GMT\)\n'
                           r'\d{2}:\d{2}-\d{2}:\d{2} \(ET\)\n'
                           r'(\d{2}):(\d{2}) \(GMT\)\n(\d{2}):(\d{2}) \(ET\)',block)
         require(product is not None,'ice_brent_trading_ceases_column_missing')
         hh,mm,et_hh,et_mm=map(int,product.groups())
         require(5<=hh<24 and 0<=mm<60 and (hh-5,mm)==(et_hh,et_mm),'ice_brent_clock_mismatch')
-        record['overrides']['2026-12-'+day]={'closeMinute':hh*60+mm}
-    require(blocks['25'].strip()=='The Exchange will be closed.' and
-            '2026-12-25' in record['holidays'],'ice_december_closure_conflict')
-    regular=' '.join(blocks['28'].split('\f',1)[0].split())
-    exceptions=('UK Natural Gas and Power Contracts UK Natural Gas 1st Line Contracts '
-                'UK Emissions Contracts IFEU Agricultural Commodity Contracts Precious Metal Contracts')
-    require(regular=='The Exchange will be OPEN for trading (Regular hours and Settlement periods) '
-            'except for the following contracts: '+exceptions,'ice_december_regular_scope')
-    record['overrides']['2026-12-28']={}
-    record['unknownDates']=[day for day in record['unknownDates'] if day not in record['overrides']]
-
-
-def parse_cme_december_products(text, start):
-    """Two reviewed four-day Globex schedules, expressed on New York civil dates."""
-    import json
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
-
-    require(start in ('2026-12-23','2026-12-30'), 'cme_unreviewed_event_window')
-    dates=[(date.fromisoformat(start)+timedelta(days=i)).isoformat() for i in range(4)]
-    groups={'ES':'EQUITY_INDEX','NQ':'EQUITY_INDEX','YM':'EQUITY_INDEX',
-            'GC':'METALS_ENERGY','SI':'METALS_ENERGY','CL':'METALS_ENERGY'}
-    ids={'ES':133,'NQ':146,'YM':318,'GC':437,'SI':458,'CL':425}
-    obj=json.loads(text)
-    require(isinstance(obj,dict) and isinstance(obj.get('props'),dict)
-            and obj['props'].get('hasEvents') is True and obj['props'].get('total')==6
-            and obj['props'].get('pageTotal')==1 and isinstance(obj.get('products'),list)
-            and len(obj['products'])==6, 'cme_product_response_incomplete')
-    result={}
-    seen=set()
-    for product in obj['products']:
-        symbol=product.get('globex')
-        require(symbol in ids and symbol not in seen and product.get('foi')=='Futures'
-                and product.get('id')==ids[symbol] and product.get('prodGroup')==symbol,
-                'cme_globex_product_identity')
-        seen.add(symbol)
-        schedules=product['tradingHours']['schedules']
-        require([r['eventDate'] for r in schedules]==dates and all(r['groupCode']==symbol for r in schedules),
-                'cme_product_event_dates')
-        prior,holiday,following,saturday=[r['events'] for r in schedules]
-        require([(e['tradingDate'],e['eventTime'],e['marketEventType']) for e in prior]==[
-                    (dates[0],'16:00','closed'),(dates[1],'16:45','preopen'),(dates[1],'17:00','open')]
-                and len(holiday)==1 and holiday[0]['marketEventType']=='closed'
-                and holiday[0]['tradingDate']==dates[1] and following==[] and saturday==[],
-                'cme_holiday_event_sequence')
-        clock=holiday[0]['eventTime']
-        require(re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',clock) is not None,'cme_invalid_event_clock')
-        ct=datetime.fromisoformat(dates[1]+'T'+clock).replace(tzinfo=ZoneInfo('America/Chicago'))
-        ny=ct.astimezone(ZoneInfo('America/New_York'))
-        minute=ny.hour*60+ny.minute
-        require(ny.date()==ct.date() and minute>0,'cme_close_outside_local_day')
-        for day in dates[1:]:
-            if not day.startswith('2026-12-'):continue
-            windows=([{'startMinute':0,'endMinute':minute,'tone':'OPEN'},
-                      {'startMinute':minute,'endMinute':1440,'tone':'CLOSED'}] if day==dates[1]
-                     else [{'startMinute':0,'endMinute':1440,'tone':'CLOSED'}])
-            by_group=result.setdefault(day,{})
-            group=groups[symbol]
-            require(by_group.get(group,windows)==windows,'cme_product_group_disagrees')
-            by_group[group]=windows
-    return result
+        overrides[day]={'closeMinute':hh*60+mm}
+    record['overrides'].update(overrides)
+    record['unknownDates']=[d for d in record['unknownDates'] if d not in overrides]
 
 
 def parse_cme_affected_days(html):
@@ -265,6 +271,7 @@ def parse_cme_affected_days(html):
     # Globex only: floor, clearing, BrokerTec and EBS are different calendars.
     groups = re.findall(r'<h[1-6]\b[^>]*>\s*(20\d{2}) CME Globex Trading Schedule\s*</h[1-6]>(.*?)(?=<h[1-6]\b|$)', html, re.S)
     for year, block in groups:
+        require(year not in out,'cme_duplicate_annual_heading')
         rows = Page(block).rows
         header = ['U.S. HOLIDAY', 'INCLUDES THE FOLLOWING DATES:', 'HOLIDAY HOURS']
         require(header in rows, 'cme_globex_table_missing')
@@ -275,6 +282,7 @@ def parse_cme_affected_days(html):
                 and all(any(label in r[0] for r in rows) for label in ('Thanksgiving', 'Christmas', 'Juneteenth', 'Labor')),
                 'cme_globex_holiday_groups_missing')
         record = blank(year, [])
+        previous_end=None
         for row in rows:
             value = row[1].replace('–', '-').replace('—', '-')
             cross = re.fullmatch(r'(\d{1,2}) ('+MONTH_PATTERN+r') (20\d{2})\s*-\s*(\d{1,2}) ('+MONTH_PATTERN+r') (20\d{2})', value)
@@ -284,7 +292,9 @@ def parse_cme_affected_days(html):
             elif same:
                 a = checked_day(same[4], same[3], same[1]); b = checked_day(same[4], same[3], same[2])
             else:raise ValueError('cme_globex_date_range_changed')
-            require(0 <= (b-a).days <= 7, 'cme_globex_date_range_invalid')
+            require(0 <= (b-a).days <= 7 and a.year<=int(year)<=b.year
+                    and (previous_end is None or previous_end<a),'cme_globex_date_range_invalid')
+            previous_end=b
             while a <= b:
                 if str(a.year) == year:record['unknownDates'].append(a.isoformat())
                 a += timedelta(days=1)

@@ -19,6 +19,7 @@ import urllib.request
 from urllib.parse import urlparse, urljoin, parse_qs, urlencode
 from zoneinfo import ZoneInfo
 from calendar_runtime import canonical, validate, require
+from calendar_discovery import b3_listing, b3_notices, b3_pdf_url, cme_queries, cme_product_windows, discovery_url_allowed
 from calendar_watchdog import coverage_horizon, recovery_reason, automatically_publishable
 from calendar_automation import fetch_retry, discover_documents, future_record, save_venue_cache, load_venue_cache, sgx_cms_url
 
@@ -415,6 +416,7 @@ def source_text(raw, url=None):
         from calendar_pdf import sgx_facts
         year=int(re.search(r'SGX%20Calendar%20(20\d{2})',url)[1])
         return canonical(sgx_facts(raw,year)).decode()
+    if url and b3_pdf_url(url):require(raw.startswith(b'%PDF-'),'b3_expected_pdf_bytes')
     if raw.startswith(b'%PDF'):
         result = subprocess.run(['pdftotext','-raw','-','-'], input=raw, capture_output=True, timeout=15)
         require(result.returncode == 0 and 0 < len(result.stdout) <= 2_000_000, 'calendar_pdf_text_invalid')
@@ -442,12 +444,13 @@ def source_get(url):
              and set(query)=={'queryId','variables'} and len(query['queryId'])==len(query['variables'])==1
              and re.fullmatch('[0-9a-f]{40}:page',query['queryId'][0])
              and json.loads(query['variables'][0])=={'path':'/fx-solutions/trading','lang':'EN'})
-    require(url in allowed or discovered_szse or year_query or discovered_document or sgx_cms,'unregistered_calendar_source')
+    require(url in allowed or discovered_szse or year_query or discovered_document or sgx_cms or discovery_url_allowed(url),'unregistered_calendar_source')
     if urlparse(url).hostname == 'global.krx.co.kr' and year_query:
         return fetch_krx(parse_qs(urlparse(url).query)['search_bas_yy'][0])
     req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 ZiWuXiLv-Calendar/1.0','Accept':'text/html,application/pdf,application/json'})
     with urllib.request.build_opener(SameHostRedirect()).open(req,timeout=15) as response:
         final=response.geturl()
+        if discovery_url_allowed(url):require(url==final,'calendar_discovery_final_url_changed')
         require(urlparse(final).scheme=='https' and urlparse(final).hostname==urlparse(url).hostname,'calendar_source_redirect_domain_changed')
         maximum=6_000_000 if (urlparse(url).hostname=='api2.sgx.com' and '/SGX%20Calendar%20' in url) or '/Equity_Master_Circular' in url else 2_000_000
         raw=response.read(maximum+1)
@@ -563,6 +566,13 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
         original_years=deepcopy(bundle['calendars'][key]['years'])
         state={'lastAttemptAt':now.isoformat(timespec='seconds'),'cadence':reason,
                'adapter':spec['adapter'],'sourceResults':[{k:v for k,v in r.items() if k!='text'}|{'url':u} for u,r in zip(spec['urls'],records)]}
+        def inspect_source(url):
+            if url not in results:
+                _,results[url]=fetch_one(url)
+            reply=results[url]
+            if not any(r['url']==url for r in state['sourceResults']):
+                state['sourceResults'].append({k:v for k,v in reply.items() if k!='text'}|{'url':url})
+            return reply
         if spec.get('capability'):state['capability']=spec['capability']
         state['automaticFutureOnly']=spec.get('automaticFutureOnly',False)
         if spec.get('venueUrls'):state['venueSourceUrls']=spec['venueUrls']
@@ -717,12 +727,18 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             elif spec['adapter']=='b3-equities-annual':
                 from calendar_adapters import parse_b3, parse_b3_circular
                 candidates={}
+                invalid_html_years=set()
                 if records[0]['status']=='ok':
-                    candidates=parse_b3(records[0]['text'])
+                    try:
+                        candidates=parse_b3(records[0]['text'])
+                    except ValueError as exc:
+                        headings=re.findall(r'<h2[^>]*>\s*Market Calendar (20\d{2})',records[0]['text'])
+                        invalid_html_years={max(headings)} if headings else {str(now.year),str(now.year+1)}
+                        state['failedSourceYears']={y:str(exc)[:140] for y in invalid_html_years}
                 else:
                     state['failedSourceYears']={'annualHtml':'b3_annual_html_unavailable'}
                 by_year={year:[spec['urls'][0]] for year in candidates}
-                if now.year <= 2027 and len(records)>1:
+                if now.year <= 2027 and len(records)>1 and '2027' not in invalid_html_years:
                     circular=records[1]
                     try:
                         require(circular['status']=='ok', 'b3_circular_unavailable')
@@ -737,30 +753,77 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                     except ValueError as exc:
                         candidates.pop('2027',None)
                         state.setdefault('failedSourceYears',{})['2027']=str(exc)
+                lookup={}
+                for y in (now.year,now.year+1):
+                    year=str(y)
+                    if year in invalid_html_years or year in candidates and year!='2027':continue
+                    listing=b3_listing(y)
+                    try:
+                        listing_record=inspect_source(listing)
+                        require(listing_record['status']=='ok','b3_index_unavailable')
+                        found=b3_notices(listing_record['text'],y,now.date())
+                        if not found:
+                            lookup[year]={'status':'no_matching_notice','index':listing}
+                            continue
+                        notice=found[0]
+                        lookup[year]={'status':'candidate_requires_review','index':listing,'pdf':notice[0],
+                                      'issued':notice[2].isoformat(),'circular':notice[1]}
+                        pdf=inspect_source(notice[0])
+                        require(pdf['status']=='ok','b3_pdf_unavailable')
+                        new=parse_b3_circular(pdf['text'],pdf['sha256'],notice)
+                        existing=candidates.get(year) or original_years.get(year)
+                        if existing:
+                            require(set(existing['holidays'])==set(new['holidays']) and
+                                    set(existing['overrides'])==set(new['overrides']) and
+                                    all(all(new['overrides'][d].get(k)==v for k,v in clocks.items())
+                                        for d,clocks in existing['overrides'].items()),'b3_annual_circular_conflict')
+                        candidates[year]=new
+                        by_year[year]=list(dict.fromkeys(by_year.get(year,[])+[notice[0]]))
+                        lookup[year]['status']='verified_official_circular'
+                        if year in state.get('failedSourceYears',{}):del state['failedSourceYears'][year]
+                    except (ValueError,KeyError,TypeError) as exc:
+                        lookup.setdefault(year,{'index':listing})['reason']=str(exc)[:140]
+                        lookup[year].setdefault('status','source_unavailable' if str(exc)=='b3_index_unavailable'
+                                                else 'index_requires_review')
+                        state.setdefault('failedSourceYears',{})[year]=str(exc)[:140]
+                        if lookup[year]['status']=='candidate_requires_review' or 'conflict' in str(exc):
+                            candidates.pop(year,None)
+                state['circularDiscovery']=lookup
                 require(bool(candidates), 'b3_no_verified_annual_source')
                 state['verifiedSourceUrlsByYear']=by_year
             elif spec['adapter']=='ice-brent-pdf':
                 from calendar_adapters import parse_ice_brent
-                candidates=parse_ice_brent(records[0]['text'],records[0]['sha256'])
+                pending={}
+                candidates=parse_ice_brent(records[0]['text'],records[0]['sha256'],pending)
+                if pending:state['failedSourceYears']=pending
+                for year in pending:
+                    if year in original_years and any(d.startswith(year+'-12-') for d in original_years[year]['overrides']):
+                        candidates.pop(year,None)
+                state['appendixVerifiedYears']=sorted(set(candidates)-set(pending))
+                require(bool(candidates) or pending,'ice_annual_schedule_missing')
             elif spec['adapter']=='cme-globex-affected-days':
-                from calendar_adapters import parse_cme_affected_days, parse_cme_december_products
+                from calendar_adapters import parse_cme_affected_days
                 require(records[0]['status']=='ok', 'cme_annual_unavailable')
                 candidates=parse_cme_affected_days(records[0]['text'])
                 evidence={year:[spec['urls'][0]] for year in candidates}
-                if '2026' in candidates and now.year<=2026:
-                    for url,record in zip(spec['urls'][1:],records[1:]):
-                        start=parse_qs(urlparse(url).query)['fromEventDate'][0]
-                        try:
-                            require(record['status']=='ok','cme_product_source_unavailable')
-                            require('in U.S. Central Time unless otherwise stated' in Page(records[0]['text']).plain(),
-                                    'cme_source_timezone_unverified')
-                            windows=parse_cme_december_products(record['text'],start)
-                            require(set(windows)<=set(candidates['2026']['unknownDates']),'cme_annual_window_mismatch')
-                        except (ValueError,KeyError,TypeError,AttributeError) as exc:
-                            state.setdefault('failedProductWindows',{})[start]=str(exc)[:120]
-                            continue
-                        candidates['2026'].setdefault('specialSessions',{}).update(windows)
-                        evidence['2026'].append(url)
+                for url,days in cme_queries(candidates,now.date()):
+                    record=inspect_source(url)
+                    start=days[0].isoformat()
+                    try:
+                        require(record['status']=='ok','cme_product_source_unavailable')
+                        require('in U.S. Central Time unless otherwise stated' in Page(records[0]['text']).plain(),
+                                'cme_source_timezone_unverified')
+                        windows=cme_product_windows(record['text'],days,url)
+                        for d,groups in windows.items():
+                            previous=original_years.get(d[:4],{}).get('specialSessions',{}).get(d)
+                            require(previous is None or previous==groups,'cme_published_window_conflict')
+                    except (ValueError,KeyError,TypeError,AttributeError) as exc:
+                        state.setdefault('failedProductWindows',{})[start]=str(exc)[:120]
+                        continue
+                    for d,groups in windows.items():
+                        candidates[d[:4]].setdefault('specialSessions',{})[d]=groups
+                        if url not in evidence[d[:4]]:evidence[d[:4]].append(url)
+                    state.setdefault('verifiedProductWindows',{})[start]=sorted(windows)
                 state['verifiedSourceUrlsByYear']=evidence
             elif spec['adapter']=='krx-public-form':
                 from calendar_adapters import parse_krx
@@ -958,7 +1021,9 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                           state.get('referenceCache') or state.get('reviewedHolidayReference') or state.get('failedSourceYears'))
             if state.get('failedSourceYears'):
                 state['status']='published_with_held_years' if any(c.startswith(key+':') for c in changed) else 'verified_with_held_years'
-                state['reason']='independent_annual_source_failure'
+                state['reason']=('official_annual_document_requires_review' if key in ('BR_EQ','ICE_BRENT') and
+                                 not any(r['status']=='unavailable' for r in state['sourceResults'])
+                                 else 'independent_annual_source_failure')
             if state.get('failedProductWindows'):
                 degraded=True
                 state['reason']='cme_unverified_product_windows:'+','.join(state['failedProductWindows'])
@@ -1003,10 +1068,10 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
     if checked:hp.write_bytes(canonical(health))
     if checked and root==ROOT:
         from calendar_ops import record, status
-        record(root,'check',revision,{'sourceChecks':len(urls),'changedCalendars':changed},now=now)
+        record(root,'check',revision,{'sourceChecks':len(results),'changedCalendars':changed},now=now)
         status(root,now=now)
     return {'activeRevision':revision,'checkedCalendars':checked,'changedCalendars':changed,
-            'sourceChecks':len(urls),'results':{k:health['calendars'][k]['status'] for k in checked}}
+            'sourceChecks':len(results),'results':{k:health['calendars'][k]['status'] for k in checked}}
 
 
 def main():
