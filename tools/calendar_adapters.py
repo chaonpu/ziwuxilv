@@ -47,10 +47,10 @@ def parse_b3(html):
     for m in groups:
         year, block = m.groups(); record = blank(year, [])
         if year != latest:continue
+        require(year not in out, 'b3_duplicate_annual_table')
         require('Holiday calendar for '+year in Page(block).plain(), 'b3_annual_scope_missing')
         blocks = re.split(r'<a\b[^>]*>\s*('+MONTH_PATTERN+r')\s*</a>', block)
         months = blocks[1::2]
-        if year != latest and months != list(MONTHS):continue
         require(months == list(MONTHS), 'b3_twelve_months_missing')
         for i in range(1, len(blocks), 2):
             for row in Page(blocks[i+1]).rows:
@@ -61,9 +61,11 @@ def parse_b3(html):
                 # Foreign clearing/bank holidays do not close Brazilian equities.
                 if 'no trading on the equity' in details:
                     require('Listed B3' in details or 'BM&FBOVESPA Segment' in details, 'b3_equity_scope_changed')
-                    require(d not in record['holidays'], 'b3_duplicate_equity_holiday')
+                    require(d not in record['holidays'] and d not in record['overrides'], 'b3_duplicate_equity_holiday')
                     record['holidays'][d] = row[1][:100]
                 elif 'Ash Wednesday' in row[1]:
+                    require(d not in record['holidays'] and d not in record['overrides'], 'b3_conflicting_equity_event')
+                    require('B3 Listed' in details or 'Listed B3' in details, 'b3_equity_scope_changed')
                     require('Trading and registration will start at 1:00 p.m.' in details,
                             'b3_special_open_time_changed')
                     record['overrides'][d] = {'openMinute':780}

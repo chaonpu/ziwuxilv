@@ -65,6 +65,14 @@ class ExtendedAdaptersTests(unittest.TestCase):
         self.assertIn('2026-12-31',parsed['holidays'])
         with self.assertRaises(ValueError):a.parse_b3(b3().replace('<a href="#x">December</a>',''))
 
+    def test_b3_rejects_duplicate_year_conflicting_day_and_wrong_product(self):
+        annual = b3()
+        for bad in (annual + annual,
+                    annual.replace('<td>18</td><td>Ash Wednesday', '<td>17</td><td>Ash Wednesday'),
+                    annual.replace('B3 Listed Trading and registration', 'OTC Trading and registration')):
+            with self.subTest(source=bad[:50]), self.assertRaises(ValueError):
+                a.parse_b3(bad)
+
     def test_ice_brent_reads_product_specific_early_closes_from_official_key(self):
         parsed=a.parse_ice_brent(ice())
         self.assertEqual({'2026','2027'},set(parsed))
