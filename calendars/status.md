@@ -1,6 +1,6 @@
 # 交易日历运行状态
 
-检查时间：2026-11-30T23:42:35+08:00
+检查时间：2026-11-30T23:46:49+08:00
 
 当前版本：`e80d84f434740dbdb4ceb321f4d57e335aa62d7a27f23a0dbae1b428ad212499`
 
@@ -9,7 +9,7 @@
 | A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | 2026 | verified_third_party_reference | reviewed_public_holiday_rows;both_live_holiday_sources_unavailable;not_sina_provider_guarantee |
 | BR_EQ | annual | 2026 | 2026 | verified_no_change | — |
 | CME_FUTURES | annual_partial_sessions | 2026 | 2026 | verified_future_preserving_history | 2026:candidate_changes_past_dates |
-| CN_EQ | annual | 2026 | 2026 | verified_no_change | — |
+| CN_EQ | annual | 2026 | — | held_preserving_active_calendar | official_source_unavailable |
 | CN_FUTURES | annual_with_validated_recovery | 2026 | 2026 | verified_with_reviewed_fallback | year_bounded_official_notice_review_used_for:DCE,CZCE,GFEX |
 | DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032 | 2026, 2027, 2028, 2029, 2030, 2031, 2032 | verified_no_change | — |
 | FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | verified_no_change | — |
@@ -21,9 +21,9 @@
 | SA_EQ | annual_partial_sessions | 2026, 2027, 2028 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_removes_holiday |
 | SGX_NIKKEI | annual | 2026, 2027, 2028 | 2026 | verified_no_change | only_complete_official_vector_calendar_years_are_parsed |
 | SG_EQ | annual_partial_sessions | 2026, 2027 | — | verified_no_change | sgx_primary_trading_page_unsupported_in_cloud_no_automatic_year_rollover |
-| TW_EQ | annual | 2026, 2027 | — | held_preserving_active_calendar | official_source_unavailable |
+| TW_EQ | annual | 2026, 2027 | — | held_preserving_active_calendar | twse_no_published_years |
 | UK_EQ | annual | 2026, 2027, 2028 | 2027, 2028 | verified_no_change | — |
-| US_EQ | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | official_source_unavailable |
+| US_EQ | annual | 2026, 2027, 2028 | 2026 | verified_no_change | — |
 
 A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-12-01 至 2026-12-31；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
 
