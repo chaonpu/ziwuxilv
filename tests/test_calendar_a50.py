@@ -90,6 +90,18 @@ class A50ReferenceTests(unittest.TestCase):
             self.assertEqual(result['activeRevision'],held['activeRevision'])
 
 
+    def test_australia_alternative_uses_only_categorical_holiday_states(self):
+        body=sg_html().replace('Market hours and holidays Upcoming Holidays All times listed are SGT.',
+            'FOREX.com trading hours Market holidays All times listed below are AEST:')
+        ref=a.reference_schedule(IDENTITY,a.normalize_au_holiday_html(body,SG_NOW.date()),SPEC,SG_NOW.date())
+        self.assertEqual('CLOSED',ref['exceptions']['2026-12-25'])
+        self.assertEqual('2026-12-31',ref['end'])
+        self.assertEqual(['09:00-16:30','17:00-05:15+1'],ref['regularSessions'])
+        with self.assertRaises(ValueError):a.normalize_au_holiday_html(body.replace('AEST','SGT'),SG_NOW.date())
+        partial=body.replace('NO TRADING','CLOSE 12.30PM')
+        ref=a.reference_schedule(IDENTITY,a.normalize_au_holiday_html(partial,SG_NOW.date()),SPEC,SG_NOW.date())
+        self.assertEqual('UNKNOWN',ref['exceptions']['2026-12-25'])
+
     def test_singapore_holiday_table_keeps_product_clock_and_window(self):
         normalized=a.normalize_sg_holiday_html(sg_html(),SG_NOW.date())
         ref=a.reference_schedule(IDENTITY,normalized,SPEC,SG_NOW.date())

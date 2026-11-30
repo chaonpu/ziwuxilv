@@ -26,6 +26,19 @@ def table(rows):return '<table>'+''.join('<tr>'+''.join('<td>'+escape(c)+'</td>'
 
 
 class AnnualAdaptersTests(unittest.TestCase):
+    def test_official_nasdaq_market_activity_alternative_has_strict_scope_and_dates(self):
+        rows=[['Holiday','Date','Market Status']]
+        days=['January 1','January 19','February 16','April 3','May 25','June 19',
+              'July 3','September 7','November 26','December 25']
+        rows += [['Holiday '+str(i),day+', 2026','Closed'] for i,day in enumerate(days)]
+        rows += [['Early Close','November 27, 2026','1:00 p.m.'],['Early Close','December 24, 2026','1:00 p.m.']]
+        scope='Nasdaq Trading Schedule U.S. Market Holidays & Trading Hours 2026 U.S. Stock Market Holiday Schedule'
+        parsed=sync.parse_nasdaq_market_activity(scope+table(rows))
+        self.assertEqual(10,len(parsed['2026']['holidays']))
+        self.assertEqual({'closeMinute':780,'postCloseMinute':1020},parsed['2026']['overrides']['2026-12-24'])
+        for body in (table(rows),scope+table(rows[:-4]),scope+table(rows+rows[-1:])):
+            with self.assertRaises(ValueError):sync.parse_nasdaq_market_activity(body)
+
     def test_twse_two_languages_agree_and_open_days_are_not_holidays(self):
         first=sync.parse_twse(json.dumps(fixture('twse-2026-zh.json')))
         second=sync.parse_twse(json.dumps(fixture('twse-2026-en.json')),english=True)

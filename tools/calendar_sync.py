@@ -163,6 +163,41 @@ def parse_nasdaq(html):
     return {year:out}
 
 
+def stable_us_dates(record):
+    return set(record['holidays']),record['overrides']
+
+
+def parse_nasdaq_market_activity(html):
+    """Official Nasdaq market-activity HTML alternative, cash market only."""
+    page=Page(html);text=page.plain()
+    require('Nasdaq Trading Schedule' in text and 'U.S. Market Holidays & Trading Hours' in text,
+            'nasdaq_market_activity_scope_invalid')
+    titles=re.findall(r'(20\d{2})\s+U\.S\. Stock Market Holiday Schedule',text)
+    require(len(set(titles))==1,'nasdaq_market_activity_year_ambiguous')
+    year=titles[0]
+    tables=[]
+    for table in re.findall(r'<table\b[^>]*>.*?</table>',html,re.I|re.S):
+        rows=Page(table).rows
+        if not rows or rows[0]!=['Holiday','Date','Market Status']:continue
+        out=blank(year,[])
+        require(10<=len(rows)-1<=13,'nasdaq_market_activity_annual_rows_incomplete')
+        for row in rows[1:]:
+            require(len(row)==3 and re.fullmatch(r'('+'|'.join(MONTHS)+r')\s+\d{1,2},\s*'+year,row[1]),
+                    'nasdaq_market_activity_date_invalid')
+            day=english_day(row[1],year)
+            require(day not in out['holidays'] and day not in out['overrides']
+                    and date.fromisoformat(day).isoweekday()<=5,'nasdaq_market_activity_duplicate_or_weekend')
+            if row[2]=='Closed' and 'early close' not in row[0].lower():out['holidays'][day]=row[0]
+            elif re.fullmatch(r'1:00\s*p\.m\.',row[2],re.I) and 'early close' in row[0].lower():
+                out['overrides'][day]={'closeMinute':780,'postCloseMinute':1020}
+            else:raise ValueError('nasdaq_market_activity_unknown_session')
+        require(9<=len(out['holidays'])<=10 and 1<=len(out['overrides'])<=3,'nasdaq_market_activity_annual_counts_invalid')
+        tables.append(out)
+    require(bool(tables) and all(stable_us_dates(r)==stable_us_dates(tables[0]) for r in tables),
+            'nasdaq_market_activity_table_missing_or_conflicting')
+    return {year:tables[0]}
+
+
 def parse_twse(payload, *, english=False):
     obj=json.loads(payload)
     if obj.get('stat')=='很抱歉，沒有符合條件的資料!':return {}
@@ -394,6 +429,8 @@ def source_get(url):
     allowed.update(u for spec in SOURCES.values() for rule in spec.get('venueDiscovery',[]) for u in rule['urls'])
     allowed.update(spec['discoveryConfig'] for spec in SOURCES.values() if spec.get('discoveryConfig'))
     allowed.update(spec['holidayAlternativeUrl'] for spec in SOURCES.values() if spec.get('holidayAlternativeUrl'))
+    allowed.update(u for spec in SOURCES.values() for u in spec.get('holidayAdditionalUrls',[]))
+    allowed.update(spec['nasdaqAlternativeUrl'] for spec in SOURCES.values() if spec.get('nasdaqAlternativeUrl'))
     discovered_szse=(urlparse(url).scheme=='https' and urlparse(url).hostname=='www.szse.cn'
                      and bool(re.fullmatch(r'/disclosure/notice/general/t[0-9]{8}_[0-9]+\.html',urlparse(url).path)))
     year_query=any(spec.get('yearQuery') and any(re.fullmatch(re.escape(base)+
@@ -540,7 +577,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             if spec['adapter'].startswith('blocked-') and not uncertainty_only:
                 from calendar_adapters import guarded_source
                 guarded_source(spec['adapter'], [r.get('text','') for r in records])
-            if spec['adapter'] not in ('a50-cfd-reference','china-futures-consensus','bse-equities-annual','sgx-nikkei-vector','hkex-securities-pdf'):
+            if spec['adapter'] not in ('a50-cfd-reference','china-futures-consensus','bse-equities-annual','sgx-nikkei-vector','hkex-securities-pdf','twse-pair','krx-public-form','us-pair'):
                 require(all(r['status']=='ok' for r in records),'official_source_unavailable')
             if uncertainty_only:
                 from calendar_adapters import a50_unknown_provider_calendar
@@ -549,11 +586,12 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 state['sourceMode']='provider_uncertainty_policy'
             elif spec['adapter']=='a50-cfd-reference':
                 from calendar_a50 import (reference_schedule,apply_reference,save_reference_cache,
-                                          load_reference_cache,normalize_sg_holiday_html,load_reviewed_reference)
+                                          load_reference_cache,normalize_sg_holiday_html,normalize_au_holiday_html,load_reviewed_reference)
                 require(records[0]['status']=='ok' and records[2]['status']=='ok','a50_identity_or_contract_source_unavailable')
                 identity=records[0]['text'];contracts=records[2]['text']
                 alternate=spec.get('holidayAlternativeUrl')
-                alternate_urls=[[spec['urls'][0],alternate,spec['urls'][2]]] if alternate else []
+                alternatives=([alternate] if alternate else [])+spec.get('holidayAdditionalUrls',[])
+                alternate_urls=[[spec['urls'][0],url,spec['urls'][2]] for url in alternatives]
                 reference=None;primary_rejection=None
                 selected_urls=spec['urls'];holiday=records[1];holiday_html=holiday.get('text','')
                 if holiday['status']=='ok':
@@ -564,13 +602,19 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                         if not alternate or str(exc) not in ('a50_reference_stale_or_disordered_table',
                                                               'a50_reference_date_outside_rolling_window'):raise
                         primary_rejection=str(exc);state['primaryReferenceRejected']=primary_rejection
-                if reference is None and alternate:
-                    _,backup=fetch_one(alternate)
-                    state['sourceResults'].append({k:v for k,v in backup.items() if k!='text'}|{'url':alternate})
-                    if backup['status']=='ok':
-                        holiday_html=normalize_sg_holiday_html(backup['text'],now.date())
-                        reference=reference_schedule(identity,holiday_html,contracts,now.date())
-                        selected_urls=alternate_urls[0];holiday=backup
+                backup_records={}
+                if reference is None:
+                    for url,source_urls in zip(alternatives,alternate_urls):
+                        _,backup=fetch_one(url);backup_records[url]=backup
+                        state['sourceResults'].append({k:v for k,v in backup.items() if k!='text'}|{'url':url})
+                        if backup['status']!='ok':continue
+                        normalizer=normalize_sg_holiday_html if url==alternate else normalize_au_holiday_html
+                        holiday_html=normalizer(backup['text'],now.date())
+                        try:reference=reference_schedule(identity,holiday_html,contracts,now.date())
+                        except ValueError as exc:
+                            if str(exc) not in ('a50_reference_stale_or_disordered_table','a50_reference_date_outside_rolling_window'):raise
+                            state.setdefault('rejectedReferenceUrls',{})[url]=str(exc);continue
+                        selected_urls=source_urls;holiday=backup;break
                 if reference is not None:
                     save_reference_cache(root,identity,holiday_html,contracts,
                                          [records[0]['sha256'],holiday['sha256'],records[2]['sha256']],selected_urls,now)
@@ -587,7 +631,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                         # Do not mask reachable but conflicting/changed pages.
                         if not (isinstance(digest,str) and re.fullmatch('[0-9a-f]{64}',digest)
                                 and alternate and records[1]['status']=='unavailable'
-                                and backup['status']=='unavailable'
+                                and alternatives and all(backup_records.get(url,{}).get('status')=='unavailable' for url in alternatives)
                                 and (root/'calendars/a50-reviewed'/(digest+'.json')).is_file()):raise
                         reference,proof=load_reviewed_reference(root,digest,identity,contracts,spec['urls'],alternate,now)
                         state['reviewedHolidayReference']=proof
@@ -609,26 +653,52 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 require(first.keys()==second.keys() and weekdays(first[year]['holidays'])==weekdays(second[year]['holidays']),'china_official_sources_conflict')
                 candidates=first
             elif spec['adapter']=='us-pair':
-                first=parse_nyse(records[0]['text']);second=parse_nasdaq(records[1]['text'])
+                require(records[0]['status']=='ok','nyse_official_source_unavailable')
+                first=parse_nyse(records[0]['text'])
+                nasdaq_by_year={};nasdaq_urls={}
+                if records[1]['status']=='ok':
+                    for year,new in parse_nasdaq(records[1]['text']).items():
+                        nasdaq_by_year[year]=new;nasdaq_urls[year]=spec['urls'][1]
+                alt=spec.get('nasdaqAlternativeUrl')
+                if alt and (records[1]['status']!='ok' or not set(first).intersection(nasdaq_by_year)
+                            or str(now.year+1) not in nasdaq_by_year):
+                    _,backup=fetch_one(alt)
+                    state['sourceResults'].append({k:v for k,v in backup.items() if k!='text'}|{'url':alt})
+                    if backup['status']=='ok':
+                        try:
+                            parsed=parse_nasdaq_market_activity(backup['text'])
+                        except ValueError as exc:
+                            state['alternativeValidation']=[{'url':alt,'status':'held','reason':str(exc)[:150]}]
+                        else:
+                            for year,new in parsed.items():
+                                if year in nasdaq_by_year:
+                                    require(stable_us_dates(nasdaq_by_year[year])==stable_us_dates(new),'nasdaq_official_sources_conflict')
+                                else:
+                                    nasdaq_by_year[year]=new;nasdaq_urls[year]=alt
                 candidates={}
-                for year in first.keys() & second.keys():
-                    require(set(first[year]['holidays'])==set(second[year]['holidays'])
-                            and first[year]['overrides']==second[year]['overrides'],'us_official_sources_conflict')
+                state['verifiedSourceUrlsByYear']={}
+                for year in first.keys() & nasdaq_by_year.keys():
+                    require(stable_us_dates(first[year])==stable_us_dates(nasdaq_by_year[year]),'us_official_sources_conflict')
                     candidates[year]=first[year]
+                    state['verifiedSourceUrlsByYear'][year]=[spec['urls'][0],nasdaq_urls[year]]
                 require(bool(candidates),'us_matching_annual_sources_missing')
+                state['verifiedSourceUrls']=sorted({u for values in state['verifiedSourceUrlsByYear'].values() for u in values})
             elif spec['adapter']=='jpx-annual':
                 candidates=parse_jpx(records[0]['text'])
             elif spec['adapter']=='twse-pair':
-                candidates={};unpublished=[]
+                candidates={};unpublished=[];failed={};verified={}
                 for i in range(0,len(records),2):
                     year=re.search(r'&date=(20\d{2})0101$',spec['urls'][i])[1]
-                    first=parse_twse(records[i]['text']);second=parse_twse(records[i+1]['text'],english=True)
-                    require(first.keys()==second.keys(),'twse_official_year_conflict')
-                    if not first:unpublished.append(year);continue
-                    require(set(first)=={year} and set(first[year]['holidays'])==set(second[year]['holidays']),'twse_official_sources_conflict')
-                    candidates[year]=first[year]
+                    try:
+                        require(all(r['status']=='ok' for r in records[i:i+2]),'twse_year_transport_unavailable')
+                        first=parse_twse(records[i]['text']);second=parse_twse(records[i+1]['text'],english=True)
+                        require(first.keys()==second.keys(),'twse_official_year_conflict')
+                        if not first:unpublished.append(year);continue
+                        require(set(first)=={year} and set(first[year]['holidays'])==set(second[year]['holidays']),'twse_official_sources_conflict')
+                        candidates[year]=first[year];verified[year]=spec['urls'][i:i+2]
+                    except (ValueError,KeyError,TypeError) as exc:failed[year]=str(exc)[:150]
+                state.update(unpublishedYears=unpublished,failedSourceYears=failed,verifiedSourceUrlsByYear=verified)
                 require(bool(candidates),'twse_no_published_years')
-                state['unpublishedYears']=unpublished
             elif spec['adapter']=='lse-annual':candidates=parse_lse(records[0]['text'])
             elif spec['adapter']=='xetra-annual':candidates=parse_xetra(records[0]['text'])
             elif spec['adapter']=='euronext-paris':candidates=parse_euronext_paris(records[0]['text'])
@@ -655,13 +725,16 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 candidates=parse_cme_affected_days(records[0]['text'])
             elif spec['adapter']=='krx-public-form':
                 from calendar_adapters import parse_krx
-                candidates={};unpublished=[]
+                candidates={};unpublished=[];failed={};verified={}
                 for u,r in zip(spec['urls'],records):
                     year=parse_qs(urlparse(u).query)['search_bas_yy'][0]
-                    parsed=parse_krx(r['text'],year)
-                    if not parsed:unpublished.append(year)
-                    candidates.update(parsed)
-                state['unpublishedYears']=unpublished
+                    try:
+                        require(r['status']=='ok','krx_year_transport_unavailable')
+                        parsed=parse_krx(r['text'],year)
+                        if not parsed:unpublished.append(year)
+                        else:verified[year]=[u];candidates.update(parsed)
+                    except (ValueError,KeyError,TypeError) as exc:failed[year]=str(exc)[:150]
+                state.update(unpublishedYears=unpublished,failedSourceYears=failed,verifiedSourceUrlsByYear=verified)
                 require(bool(candidates),'krx_published_annual_data_missing')
             elif spec['adapter']=='china-futures-consensus':
                 from calendar_adapters import parse_china_futures,parse_china_futures_english,reviewed_china_futures
@@ -783,7 +856,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             held={}
             for year,new in candidates.items():
                 if int(year)<now.year:continue
-                new['sources']=state.get('verifiedSourceUrls',spec['urls'])
+                new['sources']=state.get('verifiedSourceUrlsByYear',{}).get(year,state.get('verifiedSourceUrls',spec['urls']))
                 old=bundle['calendars'][key]['years'].get(year)
                 automatic=(spec.get('automaticFutureOnly') is True and spec.get('publishEnabled',True)
                            and not spec['adapter'].startswith('blocked-'))
@@ -844,6 +917,9 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             state.setdefault('status','verified_no_change' if not any(c.startswith(key+':') for c in changed) else 'published')
             degraded=bool(state.get('reviewedFallbackVenues') or state.get('cachedVenues') or
                           state.get('referenceCache') or state.get('reviewedHolidayReference') or state.get('failedSourceYears'))
+            if state.get('failedSourceYears'):
+                state['status']='published_with_held_years' if any(c.startswith(key+':') for c in changed) else 'verified_with_held_years'
+                state['reason']='independent_annual_source_failure'
             if degraded and any(r['status']=='unavailable' for r in state['sourceResults']):
                 state['recoverableSourceFailure']=True
             if not degraded and not uncertainty_only:state['lastSourceSuccessAt']=now.isoformat(timespec='seconds')
