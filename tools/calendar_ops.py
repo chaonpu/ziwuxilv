@@ -53,6 +53,10 @@ def impact(before, after, cutoff=None, ledger_dates=None):
             cursor = date(int(year), 1, 1)
             while cursor.year == int(year):
                 a = semantics(day_rule(before, key, cursor)); b = semantics(day_rule(after, key, cursor))
+                if key=='CME_FUTURES':
+                    for calendar,day in ((old,a),(new,b)):
+                        windows=calendar.get('years',{}).get(year,{}).get('specialSessions',{}).get(cursor.isoformat())
+                        if windows:day['specialSessions']=windows
                 if a != b:
                     entry = {'calendarId':key, 'date':cursor.isoformat(), 'before':a, 'after':b,
                              'historical':cursor <= cutoff}

@@ -577,7 +577,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             if spec['adapter'].startswith('blocked-') and not uncertainty_only:
                 from calendar_adapters import guarded_source
                 guarded_source(spec['adapter'], [r.get('text','') for r in records])
-            if spec['adapter'] not in ('b3-equities-annual','a50-cfd-reference','china-futures-consensus','bse-equities-annual','sgx-nikkei-vector','hkex-securities-pdf','twse-pair','krx-public-form','us-pair'):
+            if spec['adapter'] not in ('cme-globex-affected-days','b3-equities-annual','a50-cfd-reference','china-futures-consensus','bse-equities-annual','sgx-nikkei-vector','hkex-securities-pdf','twse-pair','krx-public-form','us-pair'):
                 require(all(r['status']=='ok' for r in records),'official_source_unavailable')
             if uncertainty_only:
                 from calendar_adapters import a50_unknown_provider_calendar
@@ -743,8 +743,25 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 from calendar_adapters import parse_ice_brent
                 candidates=parse_ice_brent(records[0]['text'],records[0]['sha256'])
             elif spec['adapter']=='cme-globex-affected-days':
-                from calendar_adapters import parse_cme_affected_days
+                from calendar_adapters import parse_cme_affected_days, parse_cme_december_products
+                require(records[0]['status']=='ok', 'cme_annual_unavailable')
                 candidates=parse_cme_affected_days(records[0]['text'])
+                evidence={year:[spec['urls'][0]] for year in candidates}
+                if '2026' in candidates and now.year<=2026:
+                    for url,record in zip(spec['urls'][1:],records[1:]):
+                        start=parse_qs(urlparse(url).query)['fromEventDate'][0]
+                        try:
+                            require(record['status']=='ok','cme_product_source_unavailable')
+                            require('in U.S. Central Time unless otherwise stated' in Page(records[0]['text']).plain(),
+                                    'cme_source_timezone_unverified')
+                            windows=parse_cme_december_products(record['text'],start)
+                            require(set(windows)<=set(candidates['2026']['unknownDates']),'cme_annual_window_mismatch')
+                        except (ValueError,KeyError,TypeError,AttributeError) as exc:
+                            state.setdefault('failedProductWindows',{})[start]=str(exc)[:120]
+                            continue
+                        candidates['2026'].setdefault('specialSessions',{}).update(windows)
+                        evidence['2026'].append(url)
+                state['verifiedSourceUrlsByYear']=evidence
             elif spec['adapter']=='krx-public-form':
                 from calendar_adapters import parse_krx
                 candidates={};unpublished=[];failed={};verified={}
@@ -885,7 +902,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 try:
                     require(spec.get('publishEnabled',True), spec.get('blockReason','first_live_validation_required'))
                     accept(old,new,allow_unknown=uncertainty_only or spec.get('capability') in ('annual_partial_sessions','rolling_third_party_reference') or spec['adapter'] in ('xetra-annual','euronext-paris'))
-                    if old and set(old['holidays'])==set(new['holidays']) and old['overrides']==new['overrides'] and set(old['unknownDates'])==set(new['unknownDates']):continue
+                    if old and set(old['holidays'])==set(new['holidays']) and old['overrides']==new['overrides'] and set(old['unknownDates'])==set(new['unknownDates']) and all(old.get('specialSessions',{}).get(d)==v for d,v in new.get('specialSessions',{}).items()):continue
                     if old:
                         additions=(set(new['holidays'])-set(old['holidays']))|(set(new['overrides'])-set(old['overrides']))|(set(new['unknownDates'])-set(old['unknownDates']))
                         require(all(d>now.date().isoformat() for d in additions),'candidate_changes_past_dates')
@@ -942,6 +959,9 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             if state.get('failedSourceYears'):
                 state['status']='published_with_held_years' if any(c.startswith(key+':') for c in changed) else 'verified_with_held_years'
                 state['reason']='independent_annual_source_failure'
+            if state.get('failedProductWindows'):
+                degraded=True
+                state['reason']='cme_unverified_product_windows:'+','.join(state['failedProductWindows'])
             if degraded and any(r['status']=='unavailable' for r in state['sourceResults']):
                 state['recoverableSourceFailure']=True
             if not degraded and not uncertainty_only:state['lastSourceSuccessAt']=now.isoformat(timespec='seconds')
