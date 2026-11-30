@@ -566,6 +566,13 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
         original_years=deepcopy(bundle['calendars'][key]['years'])
         state={'lastAttemptAt':now.isoformat(timespec='seconds'),'cadence':reason,
                'adapter':spec['adapter'],'sourceResults':[{k:v for k,v in r.items() if k!='text'}|{'url':u} for u,r in zip(spec['urls'],records)]}
+        def inspect_source(url):
+            if url not in results:
+                _,results[url]=fetch_one(url)
+            reply=results[url]
+            if not any(r['url']==url for r in state['sourceResults']):
+                state['sourceResults'].append({k:v for k,v in reply.items() if k!='text'}|{'url':url})
+            return reply
         if spec.get('capability'):state['capability']=spec['capability']
         state['automaticFutureOnly']=spec.get('automaticFutureOnly',False)
         if spec.get('venueUrls'):state['venueSourceUrls']=spec['venueUrls']
@@ -745,13 +752,9 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                     year=str(y)
                     if year in candidates and year!='2027':continue
                     listing=b3_listing(y)
-                    def inspect_source(url):
-                        _,reply=fetch_one(url)
-                        state['sourceResults'].append({k:v for k,v in reply.items() if k!='text'}|{'url':url})
-                        require(reply['status']=='ok','official_source_unavailable')
-                        return reply
                     try:
                         listing_record=inspect_source(listing)
+                        require(listing_record['status']=='ok','b3_index_unavailable')
                         found=b3_notices(listing_record['text'],y,now.date())
                         if not found:
                             lookup[year]={'status':'no_matching_notice','index':listing}
@@ -760,6 +763,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                         lookup[year]={'status':'candidate_requires_review','index':listing,'pdf':notice[0],
                                       'issued':notice[2].isoformat(),'circular':notice[1]}
                         pdf=inspect_source(notice[0])
+                        require(pdf['status']=='ok','b3_pdf_unavailable')
                         new=parse_b3_circular(pdf['text'],pdf['sha256'],notice)
                         existing=candidates.get(year) or original_years.get(year)
                         if existing:
@@ -796,8 +800,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 candidates=parse_cme_affected_days(records[0]['text'])
                 evidence={year:[spec['urls'][0]] for year in candidates}
                 for url,days in cme_queries(candidates,now.date()):
-                    _,record=fetch_one(url)
-                    state['sourceResults'].append({k:v for k,v in record.items() if k!='text'}|{'url':url})
+                    record=inspect_source(url)
                     start=days[0].isoformat()
                     try:
                         require(record['status']=='ok','cme_product_source_unavailable')
@@ -1011,7 +1014,9 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                           state.get('referenceCache') or state.get('reviewedHolidayReference') or state.get('failedSourceYears'))
             if state.get('failedSourceYears'):
                 state['status']='published_with_held_years' if any(c.startswith(key+':') for c in changed) else 'verified_with_held_years'
-                state['reason']='independent_annual_source_failure'
+                state['reason']=('official_annual_document_requires_review' if key in ('BR_EQ','ICE_BRENT') and
+                                 not any(r['status']=='unavailable' for r in state['sourceResults'])
+                                 else 'independent_annual_source_failure')
             if state.get('failedProductWindows'):
                 degraded=True
                 state['reason']='cme_unverified_product_windows:'+','.join(state['failedProductWindows'])
@@ -1056,10 +1061,10 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
     if checked:hp.write_bytes(canonical(health))
     if checked and root==ROOT:
         from calendar_ops import record, status
-        record(root,'check',revision,{'sourceChecks':len(urls),'changedCalendars':changed},now=now)
+        record(root,'check',revision,{'sourceChecks':len(results),'changedCalendars':changed},now=now)
         status(root,now=now)
     return {'activeRevision':revision,'checkedCalendars':checked,'changedCalendars':changed,
-            'sourceChecks':len(urls),'results':{k:health['calendars'][k]['status'] for k in checked}}
+            'sourceChecks':len(results),'results':{k:health['calendars'][k]['status'] for k in checked}}
 
 
 def main():

@@ -23,15 +23,16 @@ def b3_pdf_url(url):
 
 def b3_notices(html, year, today):
     from calendar_sync import Page
-    require('palavraChave' in html and 'Download Document' in html or
-            'filters.palavraChave.value' in html, 'b3_index_format_unrecognized')
+    require('filters.palavraChave.value' in html and ('accordion-navigation' in html or
+            re.search(r'no (?:documents|results|records) (?:were )?found',html,re.I)),
+            'b3_index_format_unrecognized')
     notices=[]
     for block in re.split(r'<li\s+class="accordion-navigation"[^>]*>',html)[1:]:
         block=block.split('</ul>',1)[0]
         title=re.search(r'<p class="secondary-text assunto-oficio">(.*?)</p>',block,re.S)
         if not title:continue
         subject=Page(title[1]).plain()
-        if not re.search(r'public holidays calendar for '+str(year)+r'\b',subject,re.I):continue
+        if str(year) not in subject or not re.search(r'holiday.*calendar|calendar.*holiday',subject,re.I):continue
         special=re.fullmatch(r'Public holidays calendar for (\d{4}) and B3[’\x27]s working hours on '
                              r'([A-Za-z]+ \d{1,2}, \d{4}) \(Ash Wednesday\)',subject,re.I)
         require(special and 'revoked' not in Page(block).plain().lower(),'b3_index_title_requires_review')
@@ -94,7 +95,7 @@ def cme_product_windows(payload, days, url):
     require(props.get('hasEvents') is True and props.get('total')==6 and props.get('pageTotal')==1
             and props.get('pageNumber')==1 and len(obj['products'])==6,'cme_incomplete_product_page')
     ids={'YM':318,'NQ':146,'ES':133,'GC':437,'SI':458,'CL':425}
-    result={};seen=set()
+    result={};seen=set();group_events={}
     expected=[(start+timedelta(days=i)).isoformat() for i in range((end-start).days+1)]
     ct,ny=ZoneInfo('America/Chicago'),ZoneInfo('America/New_York')
     for p in obj['products']:
@@ -121,7 +122,7 @@ def cme_product_windows(payload, days, url):
                 if state=='open':
                     require(active is None and (not events or events[-1][1] not in ('preopen','paused')
                             or events[-1][2]==trade),'cme_open_trade_date_conflict')
-                    if trade>civil:require(instant.hour>=16,'cme_overnight_open_conflict')
+                    require((trade>civil)==(instant.hour>=17),'cme_overnight_open_conflict')
                     active=trade
                 elif state=='closed':
                     require(not events or active==trade or events[-1][1] in ('paused','pcp')
@@ -133,6 +134,7 @@ def cme_product_windows(payload, days, url):
                 else:require(active is None,'cme_preopen_during_trading')
                 events.append((instant,state,trade))
         require(any(e[1]=='open' for e in events) and any(e[1]=='closed' for e in events),'cme_no_trading_transitions')
+        require(group_events.setdefault(group,events)==events,'cme_group_trade_date_or_state_conflict')
         for day in days:
             windows=[]
             for (left,state,_),(right,next_state,_) in zip(events,events[1:]):

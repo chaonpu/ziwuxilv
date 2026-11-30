@@ -149,7 +149,7 @@ def parse_ice_brent(text, digest=None, pending=None):
     require('IFEU Trading Schedule: Oil, Utilities' in text and 'TRADING SCHEDULE KEY' in text,
             'ice_oil_product_schedule_missing')
     # -raw extraction preserves reading order; headers are removed, not dates.
-    text = re.sub(r'(?m)^IFEU Trading Schedule:.*\n|^© .*\n', '', text)
+    text = re.sub(r'(?m)^IFEU Trading Schedule:.*\n|^© .*\n', '', text.replace('\f','\n'))
     # A/B/C/D are product groups, not shared closing times. Apply an early
     # close only when the ICE key explicitly names Brent and its UK clock.
     key = text.split('TRADING SCHEDULE KEY', 1)[1]
@@ -200,6 +200,7 @@ def parse_ice_brent(text, digest=None, pending=None):
     require(bool(out), 'ice_annual_schedule_missing')
     appendices=re.split(r'(?m)^Appendix ([1-9])\nTrading Hours: Christmas and New Year Holidays\n',key)
     handled=set()
+    require(len(set(appendices[1::2]))==len(appendices[1::2]),'ice_duplicate_appendix_number')
     for number,appendix in zip(appendices[1::2],appendices[2::2]):
         first=re.match(r'(?:'+'|'.join(WEEKDAYS)+r') \d{1,2} December (20\d{2})\s*\n',appendix)
         require(first and first[1] in out and first[1] not in handled,'ice_appendix_year_conflict')
@@ -230,26 +231,30 @@ def apply_ice_appendix(record, appendix, year):
         require(m[4]==year and day.isoformat() not in blocks,'ice_appendix_date_conflict')
         blocks[day.isoformat()]=appendix[m.end():headings[i+1].start() if i+1<len(headings) else len(appendix)].strip()
     expected={d for d in record['unknownDates']+list(record['holidays']) if d.startswith(year+'-12-')}
-    require(set(blocks)==expected and 2<=len(blocks)<=7 and year+'-12-31' in blocks,'ice_appendix_dates_incomplete')
+    require(set(blocks)==expected and 2<=len(blocks)<=7 and {year+'-12-24',year+'-12-31'}<=set(blocks),'ice_appendix_dates_incomplete')
     overrides={}
     exceptions=('UK Natural Gas and Power Contracts UK Natural Gas 1st Line Contracts '
                 'UK Emissions Contracts IFEU Agricultural Commodity Contracts Precious Metal Contracts')
     for day,block in blocks.items():
-        body=' '.join(block.split('\f',1)[0].split())
+        body=' '.join(block.split())
         if body=='The Exchange will be closed.':
             require(day in record['holidays'],'ice_appendix_closure_conflict')
             continue
         require(day not in record['holidays'],'ice_appendix_annual_conflict')
         if body.lower().startswith('the exchange will be open for trading'):
-            require(body.lower()==('The Exchange will be OPEN for trading (Regular hours and Settlement periods) '
-                    'except for the following contracts: '+exceptions).lower(),'ice_december_regular_scope')
+            prefix='The Exchange will be OPEN for trading (Regular hours and Settlement periods) except for the following contracts: '
+            require(body.lower() in {(prefix+items).lower() for items in
+                    (exceptions,exceptions.replace('IFEU Agricultural Commodity Contracts ',''))},
+                    'ice_december_regular_scope')
             overrides[day]={}
             continue
         normalized=' '.join(block.split())
         require(normalized.startswith('Contract Time of designated settlement periods Trading ceases ')
-                and block.count('\nBrent Futures and Options\n')==1,'ice_trading_column_or_product_ambiguous')
-        product=re.search(r'(?m)^Brent Futures and Options\nWTI Futures and Options\n'
-                          r'(?:[^\n]*Futures(?: and Options)?\n){1,8}'
+                and len(re.findall(r'(?m)^Brent Futures and Options$',block))==1,'ice_trading_column_or_product_ambiguous')
+        product=re.search(r'(?m)^Brent Futures and Options\n(?:Low Sulphur Gasoil Futures and Options\n)?'
+                          r'WTI Futures and Options\nMidland WTI AGC Futures and Options\n'
+                          r'Dubai Crude Futures and Options\nHeating Oil Futures and Options\n'
+                          r'ULS Heating Oil Futures\nULS Diesel Futures\nRBOB Gasoline Futures and Options\n'
                           r'\d{2}:\d{2}-\d{2}:\d{2} \(GMT\)\n'
                           r'\d{2}:\d{2}-\d{2}:\d{2} \(ET\)\n'
                           r'(\d{2}):(\d{2}) \(GMT\)\n(\d{2}):(\d{2}) \(ET\)',block)
