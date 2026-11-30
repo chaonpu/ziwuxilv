@@ -15,9 +15,6 @@ jobs:
           if ! command -v pdftotext; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
           python -m unittest discover -s tests -p 'test_calendar_*.py'
       - run: |
-          curl -fsSL --max-time 25 'https://www.ice.com/publicdocs/Trading_Schedule.pdf' -o official.pdf
-          pdftotext -raw -f 13 -l 16 official.pdf - | head -500
-      - run: |
           PYTHONPATH=tools python - <<'PY'
           from unittest.mock import patch
           from calendar_sync import sync,should_check
@@ -37,5 +34,17 @@ jobs:
           _,after=snapshot(root)
           diff=impact(before,after,date.today())
           print('DIFF',diff['byCalendar'],diff['historicalChangedDays'],after['revision'])
-          assert diff['historicalChangedDays']==0
+          assert diff['historicalChangedDays']==0 and diff['byCalendar']=={'ICE_BRENT':4}
+          assert h['BR_EQ']['circularDiscovery']['2027']['status']=='verified_official_circular'
+          assert h['CME_FUTURES']['verifiedProductWindows']=={'2026-12-24':['2026-12-24','2026-12-25','2026-12-26'],'2026-12-31':['2026-12-31']}
+          assert h['ICE_BRENT']['appendixVerifiedYears']==['2026','2027']
+          old=before['data']['calendars'];new=after['data']['calendars']
+          assert all(new[k]==v for k,v in old.items() if k!='ICE_BRENT')
+          assert new['ICE_BRENT']['years']['2026']==old['ICE_BRENT']['years']['2026']
+          from calendar_runtime import day_rule
+          expected={24:780,27:None,28:None,31:1200}
+          for day,minute in expected.items():
+              rule=day_rule(after,'ICE_BRENT',f'2027-12-{day}')
+              assert rule['kind']=='NORMAL' and rule.get('closeMinute')==minute
+              print('VERIFIED',day,rule)
           PY
