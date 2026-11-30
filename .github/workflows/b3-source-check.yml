@@ -1,46 +1,42 @@
-name: B3 official circular evidence
+name: Verify CME calendar candidate
 on:
   push:
     branches: [check/b3-official-pdf]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  source:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Read official circular
+        with:
+          ref: fix/cme-december-product-sessions
+      - run: python3 -m unittest discover -s tests -p 'test_calendar_*.py'
+      - name: Check candidate against active release
         run: |
-          PYTHONPATH=tools python - <<'PYTHON'
-          import re
-          from calendar_sync import source_get,fetch_retry
-          url='https://www.cmegroup.com/trading-hours.html'
-          raw,n=fetch_retry(source_get,url)
-          html=raw.decode()
-          print('Bytes',len(raw))
-          from urllib.request import Request,urlopen
-          from urllib.parse import urljoin
-          import hashlib
-          def read(url):
-              req=Request(url,headers={'User-Agent':'Mozilla/5.0 ZiWuXiLv-Calendar/1.0','Accept':'text/html,application/pdf,application/json'})
-              with urlopen(req,timeout=25) as r: return r.read(2000000)
-          import json
-          from urllib.parse import urlencode
-          for start,end in [('2026-12-23','2026-12-26'),('2026-12-30','2027-01-02')]:
-              params=dict(id='133,146,318,437,458,425',pageNumber=1,pageSize=7,cleared='Futures',sortAsc='true',fromEventDate=start,toEventDate=end)
-              uri='https://www.cmegroup.com/services/trading-hours-by-product?'+urlencode(params,safe=',')
-              raw=read(uri)
-              print('SHEET',uri,hashlib.sha256(raw).hexdigest())
-              for row in json.loads(raw)['products']:
-                  print('PRODUCT',row['globex'],row['prodGroup'],[(d['eventDate'],d['groupCode'],[(e['tradingDate'],e['eventTime'],e['marketEventType']) for e in d['events']]) for d in row['tradingHours']['schedules']])
-          PYTHON
-      - name: Record source check on evidence branch
-        if: always()
-        run: |
-          echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > b3-source-check.txt
-          if test -s circular.txt; then sha256sum circular.pdf >> b3-source-check.txt; fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add b3-source-check.txt
-          git commit -m 'Record official circular check location'
-          git push origin HEAD:check/b3-official-pdf
+          PYTHONPATH=tools python - <<'PY'
+          from unittest.mock import patch
+          from pathlib import Path
+          from datetime import date
+          from calendar_sync import sync,should_check
+          from calendar_ops import snapshot,impact
+          from calendar_runtime import remote
+          root=Path.cwd()
+          _,before=snapshot(root)
+          def select(cal,health,now,force,**kwargs):
+              if kwargs['adapter']=='cme-globex-affected-days':
+                  return should_check(cal,health,now,force,**kwargs)
+              return False,'independent_batch'
+          with patch('calendar_sync.should_check',select):
+              result=sync(root,force=True)
+          print(result)
+          _,after=remote(fetch=lambda path:(root/path).read_bytes())
+          changes=impact(before,after,date.today())
+          print(changes)
+          assert result['changedCalendars']==['CME_FUTURES:2026']
+          assert changes['historicalChangedDays']==0 and changes['byCalendar']=={'CME_FUTURES':4}
+          windows=after['data']['calendars']['CME_FUTURES']['years']['2026']['specialSessions']
+          assert windows['2026-12-24']['EQUITY_INDEX'][0]['endMinute']==795
+          assert windows['2026-12-24']['METALS_ENERGY'][0]['endMinute']==825
+          assert windows['2026-12-31']['EQUITY_INDEX'][0]['endMinute']==1020
+          PY
