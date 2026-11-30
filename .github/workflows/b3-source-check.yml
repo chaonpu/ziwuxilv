@@ -11,39 +11,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Read official circular
         run: |
-          curl --fail --location --retry 2 --max-time 45 'https://www.b3.com.br/data/files/E5/B4/91/6E/C55F1A108E6A2C1AAC094EA8/CL%20057-2026-VNC%20CALENDARIO%20DE%20FERIADOS%20EM%202027%20E%20FUNCIONAMENTO%20DA%20B3%20EM%2010022027%20QUARTAFEIRA%20DE%20CINZAS_EN.pdf' -o circular.pdf
+          curl -fsSL 'https://www.ice.com/publicdocs/Trading_Schedule.pdf' -o ice.pdf
           if ! command -v pdftotext; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
-          pdftotext -raw circular.pdf circular.txt
-          sha256sum circular.pdf
-          PYTHONPATH=tools python - <<'PYTHON'
-          from unittest.mock import patch
-          from calendar_sync import sync, should_check
-          from calendar_ops import snapshot
-          from calendar_runtime import day_rule
-          from pathlib import Path
-          from copy import deepcopy
-          root=Path.cwd()
-          _,before=snapshot(root)
-          def select(cal, health, now, force, **kwargs):
-              if kwargs['adapter']=='b3-equities-annual':
-                  return should_check(cal,health,now,force,**kwargs)
-              return False,'independent_batch'
-          with patch('calendar_sync.should_check',select):
-              result=sync(root,force=True)
-          print(result)
-          assert result['changedCalendars']==['BR_EQ:2027']
-          _,after=snapshot(root)
-          previous=deepcopy(after['data'])
-          del previous['calendars']['BR_EQ']['years']['2027']
-          assert previous==before['data']
-          for day in '01-01 02-08 02-09 03-26 04-21 05-27 09-07 10-12 11-02 11-15 12-24 12-31'.split():
-              assert day_rule(after,'BR_EQ','2027-'+day)['kind']=='CLOSED'
-          for day in ['01-25','07-09']:
-              assert day_rule(after,'BR_EQ','2027-'+day)['kind']=='NORMAL'
-          rule=day_rule(after,'BR_EQ','2027-02-10')
-          assert (rule['openMinute'],rule['closeMinute'])==(780,1080)
-          print('verified candidate',after['revision'],rule)
-          PYTHON
+          pdftotext -raw -f 9 -l 12 ice.pdf ice.txt
+          sha256sum ice.pdf
+          cat ice.txt
+          curl -fsSL 'https://www.cmegroup.com/trading-hours.html' -o cme.html
+          grep -Eoi '.{0,130}(xlsx|downloadable|tradinghours|trading-hours-api).{0,180}' cme.html | head -70 || true
       - name: Record source check on evidence branch
         if: always()
         run: |
