@@ -1,15 +1,15 @@
 # 交易日历运行状态
 
-检查时间：2026-11-30T23:46:49+08:00
+检查时间：2026-12-01T01:33:41+08:00
 
-当前版本：`e80d84f434740dbdb4ceb321f4d57e335aa62d7a27f23a0dbae1b428ad212499`
+当前版本：`5d854f85333c3a67cba643223d54f4ffdc7307485b6cc92e14121a33da034948`
 
 | 市场/产品 | 适配能力 | 现有覆盖年份 | 本次解析年份 | 最近来源状态 | 待处理原因 |
 |---|---|---|---|---|---|
 | A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | 2026 | verified_third_party_reference | reviewed_public_holiday_rows;both_live_holiday_sources_unavailable;not_sina_provider_guarantee |
-| BR_EQ | annual | 2026 | 2026 | verified_no_change | — |
+| BR_EQ | annual | 2026, 2027 | 2026, 2027 | published | — |
 | CME_FUTURES | annual_partial_sessions | 2026 | 2026 | verified_future_preserving_history | 2026:candidate_changes_past_dates |
-| CN_EQ | annual | 2026 | — | held_preserving_active_calendar | official_source_unavailable |
+| CN_EQ | annual | 2026 | 2026 | verified_no_change | — |
 | CN_FUTURES | annual_with_validated_recovery | 2026 | 2026 | verified_with_reviewed_fallback | year_bounded_official_notice_review_used_for:DCE,CZCE,GFEX |
 | DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032 | 2026, 2027, 2028, 2029, 2030, 2031, 2032 | verified_no_change | — |
 | FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | verified_no_change | — |
@@ -21,15 +21,15 @@
 | SA_EQ | annual_partial_sessions | 2026, 2027, 2028 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_removes_holiday |
 | SGX_NIKKEI | annual | 2026, 2027, 2028 | 2026 | verified_no_change | only_complete_official_vector_calendar_years_are_parsed |
 | SG_EQ | annual_partial_sessions | 2026, 2027 | — | verified_no_change | sgx_primary_trading_page_unsupported_in_cloud_no_automatic_year_rollover |
-| TW_EQ | annual | 2026, 2027 | — | held_preserving_active_calendar | twse_no_published_years |
+| TW_EQ | annual | 2026, 2027 | 2027 | verified_with_held_years | independent_annual_source_failure |
 | UK_EQ | annual | 2026, 2027, 2028 | 2027, 2028 | verified_no_change | — |
 | US_EQ | annual | 2026, 2027, 2028 | 2026 | verified_no_change | — |
 
-A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-12-01 至 2026-12-31；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
+A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-12-02 至 2026-12-31；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
 
 自动维护：发现、校验、未来发布、失败恢复均无需手动派发；今天及历史日期保持不变。
 提供方日历未核准：无。缺失或冲突资料不会被当作已确认时段。
 
-连续观察：39天；达到30天：是。
+连续观察：40天；达到30天：是。
 
 来源异常时继续使用覆盖目标日期的已核验日历。未知时段不推算。回滚及历史影响分析不自动改写账本。
