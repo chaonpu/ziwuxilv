@@ -121,6 +121,34 @@ class DiscoveryTests(unittest.TestCase):
                 health=json.loads((root/'calendars/health.json').read_bytes())['calendars']['BR_EQ']
                 self.assertEqual(status,health['circularDiscovery']['2027']['status'])
 
+    def test_sync_checks_next_year_circular_even_when_html_has_advanced(self):
+        import calendar_sync as sync
+        from test_calendar_extended_adapters import b3
+        from calendar_ops import snapshot
+        sha='bfbd30bc649286dec0a4a66e6ca7aa6e7f00484b9023299f9223082c8bf84ab2'
+        pointer=dict(schemaVersion=1,sha256=sha,path=f'calendars/releases/{sha}.json')
+        raw=(ROOT/pointer['path']).read_bytes()
+        seen=[]
+        def fetch(url):
+            seen.append(url)
+            if url==SOURCES['BR_EQ']['urls'][0]:return b3().replace('2026','2028').encode()
+            if url==b3_listing(2028):
+                path=PDF.removeprefix('https://www.b3.com.br').replace('057-2026','057-2027')
+                item=index(2028,date(2027,11,17),date(2028,3,1),path)
+                return (item+item).encode()
+            raise OSError('unavailable')
+        def select(cal,state,now,force,**kw):return kw['adapter']=='b3-equities-annual','test'
+        with tempfile.TemporaryDirectory() as td,patch.object(sync,'should_check',select):
+            root=Path(td)
+            (root/pointer['path']).parent.mkdir(parents=True)
+            (root/pointer['path']).write_bytes(raw)
+            (root/'calendars/current.json').write_text(json.dumps(pointer))
+            sync.sync(root,now=datetime(2027,12,1,tzinfo=timezone.utc),force=True,fetch=fetch)
+            self.assertIn(b3_listing(2028),seen)
+            self.assertEqual(raw,snapshot(root)[0])
+            health=json.loads((root/'calendars/health.json').read_bytes())['calendars']['BR_EQ']
+            self.assertEqual('b3_index_same_year_conflict',health['circularDiscovery']['2028']['reason'])
+
     def test_ice_new_pdf_year_and_ambiguous_columns(self):
         source=(FIX/'ice-brent-december-2026.txt').read_text().split('New Year Holidays\n')[1]
         source=source.replace('2026','2037')

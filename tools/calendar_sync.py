@@ -756,7 +756,8 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 lookup={}
                 for y in (now.year,now.year+1):
                     year=str(y)
-                    if year in invalid_html_years or year in candidates and year!='2027':continue
+                    if year in invalid_html_years:continue
+                    if y==now.year and year in candidates and year!='2027':continue
                     listing=b3_listing(y)
                     try:
                         listing_record=inspect_source(listing)
