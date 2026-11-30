@@ -24,29 +24,16 @@ jobs:
           def read(url):
               req=Request(url,headers={'User-Agent':'Mozilla/5.0 ZiWuXiLv-Calendar/1.0','Accept':'text/html,application/pdf,application/json'})
               with urlopen(req,timeout=25) as r: return r.read(2000000)
-          for script in re.findall(r'<script[^>]+src="([^"]+)"',html):
-              if not any('/'+key+'.' in script for key in ('common','dependencies','vendor','services','global')):continue
-              try:
-                  req=Request(urljoin(url,script),headers={'User-Agent':'Mozilla/5.0 ZiWuXiLv-Calendar/1.0','Accept':'*/*'})
-                  with urlopen(req,timeout=12) as response: js=response.read(9000000).decode()
-              except Exception as exc:
-                  print('ASSET',script,type(exc).__name__)
-                  continue
-              if 'getTradingHoursData=function' in js:
-                  i=js.index('getTradingHoursData=function')
-                  print('FORMAT',js[i:i+1750])
           import json
-          url='https://www.cmegroup.com/services/trading-hours-filters'
-          obj=json.loads(read(url))
-          print('FILTERS',str(obj)[:1200])
-          def walk(x):
-              if isinstance(x,dict):
-                  if any('2026-12-' in str(v) for v in x.values() if isinstance(v,str)):print('DEC',str(x)[:900])
-                  else:
-                      for v in x.values():walk(v)
-              if isinstance(x,list):
-                  for v in x:walk(v)
-          walk(obj)
+          from urllib.parse import urlencode
+          for start,end in [('2026-12-23','2026-12-26'),('2026-12-30','2027-01-02')]:
+              params=dict(id='133,425,437',pageNumber=1,pageSize=7,cleared='Futures',sortAsc='true',fromEventDate=start,toEventDate=end)
+              uri='https://www.cmegroup.com/services/trading-hours-by-product?'+urlencode(params,safe=',')
+              try:
+                  raw=read(uri)
+                  obj=json.loads(raw)
+                  print('DATESHEET',start,len(raw),hashlib.sha256(raw).hexdigest(),str(obj)[:7500])
+              except Exception as exc: print('QUERY_ERROR',start,repr(exc))
           PYTHON
       - name: Record source check on evidence branch
         if: always()
