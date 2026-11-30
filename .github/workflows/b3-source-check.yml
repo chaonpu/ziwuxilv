@@ -15,7 +15,35 @@ jobs:
           if ! command -v pdftotext; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
           pdftotext -raw circular.pdf circular.txt
           sha256sum circular.pdf
-          cat circular.txt
+          PYTHONPATH=tools python - <<'PYTHON'
+          from unittest.mock import patch
+          from calendar_sync import sync, should_check
+          from calendar_ops import snapshot
+          from calendar_runtime import day_rule
+          from pathlib import Path
+          from copy import deepcopy
+          root=Path.cwd()
+          _,before=snapshot(root)
+          def select(cal, health, now, force, **kwargs):
+              if kwargs['adapter']=='b3-equities-annual':
+                  return should_check(cal,health,now,force,**kwargs)
+              return False,'independent_batch'
+          with patch('calendar_sync.should_check',select):
+              result=sync(root,force=True)
+          print(result)
+          assert result['changedCalendars']==['BR_EQ:2027']
+          _,after=snapshot(root)
+          previous=deepcopy(after['data'])
+          del previous['calendars']['BR_EQ']['years']['2027']
+          assert previous==before['data']
+          for day in '01-01 02-08 02-09 03-26 04-21 05-27 09-07 10-12 11-02 11-15 12-24 12-31'.split():
+              assert day_rule(after,'BR_EQ','2027-'+day)['kind']=='CLOSED'
+          for day in ['01-25','07-09']:
+              assert day_rule(after,'BR_EQ','2027-'+day)['kind']=='NORMAL'
+          rule=day_rule(after,'BR_EQ','2027-02-10')
+          assert (rule['openMinute'],rule['closeMinute'])==(780,1080)
+          print('verified candidate',after['revision'],rule)
+          PYTHON
       - name: Record source check on evidence branch
         if: always()
         run: |
