@@ -727,12 +727,18 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             elif spec['adapter']=='b3-equities-annual':
                 from calendar_adapters import parse_b3, parse_b3_circular
                 candidates={}
+                invalid_html_years=set()
                 if records[0]['status']=='ok':
-                    candidates=parse_b3(records[0]['text'])
+                    try:
+                        candidates=parse_b3(records[0]['text'])
+                    except ValueError as exc:
+                        headings=re.findall(r'<h2[^>]*>\s*Market Calendar (20\d{2})',records[0]['text'])
+                        invalid_html_years={max(headings)} if headings else {str(now.year),str(now.year+1)}
+                        state['failedSourceYears']={y:str(exc)[:140] for y in invalid_html_years}
                 else:
                     state['failedSourceYears']={'annualHtml':'b3_annual_html_unavailable'}
                 by_year={year:[spec['urls'][0]] for year in candidates}
-                if now.year <= 2027 and len(records)>1:
+                if now.year <= 2027 and len(records)>1 and '2027' not in invalid_html_years:
                     circular=records[1]
                     try:
                         require(circular['status']=='ok', 'b3_circular_unavailable')
@@ -750,7 +756,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 lookup={}
                 for y in (now.year,now.year+1):
                     year=str(y)
-                    if year in candidates and year!='2027':continue
+                    if year in invalid_html_years or year in candidates and year!='2027':continue
                     listing=b3_listing(y)
                     try:
                         listing_record=inspect_source(listing)
@@ -777,7 +783,8 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                         if year in state.get('failedSourceYears',{}):del state['failedSourceYears'][year]
                     except (ValueError,KeyError,TypeError) as exc:
                         lookup.setdefault(year,{'index':listing})['reason']=str(exc)[:140]
-                        lookup[year].setdefault('status','discovery_unavailable_or_invalid')
+                        lookup[year].setdefault('status','source_unavailable' if str(exc)=='b3_index_unavailable'
+                                                else 'index_requires_review')
                         state.setdefault('failedSourceYears',{})[year]=str(exc)[:140]
                         if lookup[year]['status']=='candidate_requires_review' or 'conflict' in str(exc):
                             candidates.pop(year,None)

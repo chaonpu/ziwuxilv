@@ -271,6 +271,7 @@ def parse_cme_affected_days(html):
     # Globex only: floor, clearing, BrokerTec and EBS are different calendars.
     groups = re.findall(r'<h[1-6]\b[^>]*>\s*(20\d{2}) CME Globex Trading Schedule\s*</h[1-6]>(.*?)(?=<h[1-6]\b|$)', html, re.S)
     for year, block in groups:
+        require(year not in out,'cme_duplicate_annual_heading')
         rows = Page(block).rows
         header = ['U.S. HOLIDAY', 'INCLUDES THE FOLLOWING DATES:', 'HOLIDAY HOURS']
         require(header in rows, 'cme_globex_table_missing')
@@ -281,6 +282,7 @@ def parse_cme_affected_days(html):
                 and all(any(label in r[0] for r in rows) for label in ('Thanksgiving', 'Christmas', 'Juneteenth', 'Labor')),
                 'cme_globex_holiday_groups_missing')
         record = blank(year, [])
+        previous_end=None
         for row in rows:
             value = row[1].replace('–', '-').replace('—', '-')
             cross = re.fullmatch(r'(\d{1,2}) ('+MONTH_PATTERN+r') (20\d{2})\s*-\s*(\d{1,2}) ('+MONTH_PATTERN+r') (20\d{2})', value)
@@ -290,7 +292,9 @@ def parse_cme_affected_days(html):
             elif same:
                 a = checked_day(same[4], same[3], same[1]); b = checked_day(same[4], same[3], same[2])
             else:raise ValueError('cme_globex_date_range_changed')
-            require(0 <= (b-a).days <= 7, 'cme_globex_date_range_invalid')
+            require(0 <= (b-a).days <= 7 and a.year<=int(year)<=b.year
+                    and (previous_end is None or previous_end<a),'cme_globex_date_range_invalid')
+            previous_end=b
             while a <= b:
                 if str(a.year) == year:record['unknownDates'].append(a.isoformat())
                 a += timedelta(days=1)

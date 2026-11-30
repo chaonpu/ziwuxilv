@@ -5,6 +5,9 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
+import tempfile
+from datetime import datetime,timezone
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
@@ -90,6 +93,33 @@ class DiscoveryTests(unittest.TestCase):
                     for r in rows:r['events']=[]
                 if kind=='no_outer_anchor':rows[4]['events']=[]
             with self.subTest(kind=kind),self.assertRaises(ValueError):parse(bad)
+
+    def test_sync_source_outage_and_conflicting_index_preserve_published_calendars(self):
+        import calendar_sync as sync
+        from test_calendar_extended_adapters import b3
+        from calendar_ops import snapshot
+        sha='bfbd30bc649286dec0a4a66e6ca7aa6e7f00484b9023299f9223082c8bf84ab2'
+        pointer={'schemaVersion':1,'sha256':sha,'path':f'calendars/releases/{sha}.json'}
+        raw=(ROOT/pointer['path']).read_bytes()
+        spec=SOURCES['BR_EQ']
+        listing=index(2027,date(2026,11,17),date(2027,2,10),PDF.removeprefix('https://www.b3.com.br'))
+        def select(cal,state,now,force,**kw):
+            return (kw['adapter']=='b3-equities-annual','test')
+        for bad,status in [(None,'source_unavailable'),(listing+listing,'index_requires_review')]:
+            def fetch(url):
+                if url==spec['urls'][0]:return b3().encode()
+                if url==b3_listing(2027) and bad:return bad.encode()
+                raise OSError('source unavailable')
+            with tempfile.TemporaryDirectory() as td,patch.object(sync,'should_check',select):
+                root=Path(td)
+                (root/pointer['path']).parent.mkdir(parents=True)
+                (root/pointer['path']).write_bytes(raw)
+                (root/'calendars/current.json').write_text(json.dumps(pointer))
+                result=sync.sync(root,now=datetime(2026,12,1,tzinfo=timezone.utc),force=True,fetch=fetch)
+                self.assertEqual([],result['changedCalendars'])
+                self.assertEqual(raw,snapshot(root)[0])
+                health=json.loads((root/'calendars/health.json').read_bytes())['calendars']['BR_EQ']
+                self.assertEqual(status,health['circularDiscovery']['2027']['status'])
 
     def test_ice_new_pdf_year_and_ambiguous_columns(self):
         source=(FIX/'ice-brent-december-2026.txt').read_text().split('New Year Holidays\n')[1]
