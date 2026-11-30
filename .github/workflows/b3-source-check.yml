@@ -24,20 +24,17 @@ jobs:
           def read(url):
               req=Request(url,headers={'User-Agent':'Mozilla/5.0 ZiWuXiLv-Calendar/1.0','Accept':'text/html,application/pdf,application/json'})
               with urlopen(req,timeout=25) as r: return r.read(2000000)
-          for item in re.findall(r'<[^>]*(?:trading-hours|tradingHours)[^>]*>',html,re.I):
-              if 'data-' in item and len(item)<5000: print('COMPONENT',item)
-          script=next(x for x in re.findall(r'<script[^>]+src="([^"]+)"',html) if '/trading-hours.' in x)
-          js=read(urljoin(url,script)).decode()
-          for row in re.findall(r'.{0,80}(?:axios|fetch\(|getTrading|trading-hours/|tradingHours[A-Z]|/CmeWS|holiday[A-Z]|service[A-Z]).{0,80}',js):print('SELECTOR',row)
-          import subprocess
-          for uri in ['https://www.cmegroup.com/ftp/SBEFix/Production/TradingSessionList.dat','https://ftp.cmegroup.com/SBEFix/Production/TradingSessionList.dat']:
-              r=subprocess.run(['curl','--http1.1','--max-time','18','--max-filesize','2000000','-fLsS',uri],capture_output=True)
-              print('WEEK_STATUS',uri,r.returncode,r.stderr.decode()[:160])
-              if r.returncode==0:
-                  week=r.stdout
-                  print('WEEK',len(week),hashlib.sha256(week).hexdigest(),repr(week[:360]))
-                  print('DATES',sorted(set(re.findall(rb'2026[01][0-9][0-3][0-9]',week)))[:45])
-                  break
+          for script in re.findall(r'<script[^>]+src="([^"]+)"',html):
+              if not any('/'+key+'.' in script for key in ('common','dependencies','vendor','services','global')):continue
+              try:
+                  req=Request(urljoin(url,script),headers={'User-Agent':'Mozilla/5.0 ZiWuXiLv-Calendar/1.0','Accept':'*/*'})
+                  with urlopen(req,timeout=12) as response: js=response.read(9000000).decode()
+              except Exception as exc:
+                  print('ASSET',script,type(exc).__name__)
+                  continue
+              for term in ['getTradingHoursData','getTradingHoursFilters','trading-hours/','tradingHours/','trading-hours?']:
+                  for match in list(re.finditer(re.escape(term),js,re.I))[:3]:
+                      print('FILTER',script,js[max(0,match.start()-190):match.end()+490])
           PYTHON
       - name: Record source check on evidence branch
         if: always()
