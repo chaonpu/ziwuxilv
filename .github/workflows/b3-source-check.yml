@@ -1,4 +1,4 @@
-name: Verify CME calendar candidate
+name: Read public production calendar
 on:
   push:
     branches: [check/b3-official-pdf]
@@ -10,33 +10,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: fix/cme-december-product-sessions
-      - run: python3 -m unittest discover -s tests -p 'test_calendar_*.py'
-      - name: Check candidate against active release
+          ref: main
+      - name: Read current pointer and immutable release with the public runtime
         run: |
           PYTHONPATH=tools python - <<'PY'
-          from unittest.mock import patch
-          from pathlib import Path
           from datetime import date
-          from calendar_sync import sync,should_check
-          from calendar_ops import snapshot,impact
-          from calendar_runtime import remote
-          root=Path.cwd()
-          _,before=snapshot(root)
-          def select(cal,health,now,force,**kwargs):
-              if kwargs['adapter']=='cme-globex-affected-days':
-                  return should_check(cal,health,now,force,**kwargs)
-              return False,'independent_batch'
-          with patch('calendar_sync.should_check',select):
-              result=sync(root,force=True)
-          print(result)
-          _,after=remote(fetch=lambda path:(root/path).read_bytes())
-          changes=impact(before,after,date.today())
-          print(changes)
-          assert result['changedCalendars']==['CME_FUTURES:2026']
-          assert changes['historicalChangedDays']==0 and changes['byCalendar']=={'CME_FUTURES':4}
-          windows=after['data']['calendars']['CME_FUTURES']['years']['2026']['specialSessions']
-          assert windows['2026-12-24']['EQUITY_INDEX'][0]['endMinute']==795
-          assert windows['2026-12-24']['METALS_ENERGY'][0]['endMinute']==825
-          assert windows['2026-12-31']['EQUITY_INDEX'][0]['endMinute']==1020
+          from calendar_runtime import remote,day_rule
+          from calendar_ops import impact
+          raw,after=remote()
+          pinned,again=remote(after['revision'])
+          assert raw==pinned and again['revision']==after['revision']
+          _,before=remote('6c1ec1153b7898baeb961543d3080b6863defffab09d2dcc7561397520f7ae5a')
+          assessment=impact(before,after,date.today())
+          assert assessment['historicalChangedDays']==0 and assessment['byCalendar']=={'CME_FUTURES':4}
+          assert day_rule(after,'BR_EQ','2027-02-10')['closeMinute']==1080
+          assert day_rule(after,'ICE_BRENT','2026-12-31')['closeMinute']==1200
+          record=after['data']['calendars']['CME_FUTURES']['years']['2026']
+          for d in ['2026-12-24','2026-12-25','2026-12-26','2026-12-31']:
+              print(d,record['specialSessions'][d])
+          print('publicReadback',after['revision'],len(raw),'history',assessment['historicalChangedDays'])
           PY
