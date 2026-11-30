@@ -577,7 +577,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             if spec['adapter'].startswith('blocked-') and not uncertainty_only:
                 from calendar_adapters import guarded_source
                 guarded_source(spec['adapter'], [r.get('text','') for r in records])
-            if spec['adapter'] not in ('a50-cfd-reference','china-futures-consensus','bse-equities-annual','sgx-nikkei-vector','hkex-securities-pdf','twse-pair','krx-public-form','us-pair'):
+            if spec['adapter'] not in ('b3-equities-annual','a50-cfd-reference','china-futures-consensus','bse-equities-annual','sgx-nikkei-vector','hkex-securities-pdf','twse-pair','krx-public-form','us-pair'):
                 require(all(r['status']=='ok' for r in records),'official_source_unavailable')
             if uncertainty_only:
                 from calendar_adapters import a50_unknown_provider_calendar
@@ -715,8 +715,30 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                         candidates[year]=new
                 require(bool(candidates),'hkex_annual_sources_unavailable')
             elif spec['adapter']=='b3-equities-annual':
-                from calendar_adapters import parse_b3
-                candidates=parse_b3(records[0]['text'])
+                from calendar_adapters import parse_b3, parse_b3_circular
+                candidates={}
+                if records[0]['status']=='ok':
+                    candidates=parse_b3(records[0]['text'])
+                else:
+                    state['failedSourceYears']={'annualHtml':'b3_annual_html_unavailable'}
+                by_year={year:[spec['urls'][0]] for year in candidates}
+                if now.year <= 2027 and len(records)>1:
+                    circular=records[1]
+                    try:
+                        require(circular['status']=='ok', 'b3_circular_unavailable')
+                        reviewed=parse_b3_circular(circular['text'],circular['sha256'])
+                        annual=candidates.get('2027')
+                        if annual:
+                            require(set(annual['holidays'])==set(reviewed['holidays'])
+                                    and annual['overrides']=={'2027-02-10':{'openMinute':780}},
+                                    'b3_annual_circular_conflict')
+                        candidates['2027']=reviewed
+                        by_year.setdefault('2027',[]).append(spec['urls'][1])
+                    except ValueError as exc:
+                        candidates.pop('2027',None)
+                        state.setdefault('failedSourceYears',{})['2027']=str(exc)
+                require(bool(candidates), 'b3_no_verified_annual_source')
+                state['verifiedSourceUrlsByYear']=by_year
             elif spec['adapter']=='ice-brent-pdf':
                 from calendar_adapters import parse_ice_brent
                 candidates=parse_ice_brent(records[0]['text'])
