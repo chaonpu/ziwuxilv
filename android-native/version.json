@@ -1,10 +1,10 @@
 {
-  "versionCode": 230,
-  "versionName": "3.4.7",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.4.7/ziwuxilv-native-v3.4.7.apk",
-  "apkSha256": "feb99b6e470048888e32d45831e25e57c70186cc04d85dc5f251e3ca40190732",
+  "versionCode": 231,
+  "versionName": "3.4.8",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.4.8/ziwuxilv-native-v3.4.8.apk",
+  "apkSha256": "67aa3dd5ecf27e9d67a81bfc7e725f92a627134086954750bda16914ec91d4f2",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "65342869ac92d5756293d99bf90c78a28375265d",
-  "updateLog": "v3.4.7：\n修正A50期货CFD讨论来源：暂不加载已实测不可读取的新浪社区，保留东方财富A50相关期指讨论并明确区分品种身份。配合云端A50参考交易日历备用来源修复，不改变行情数据源或放宽未核验日期。",
+  "sourceCommit": "f7c30377b675f85d2f251f6e5d8047bc016b19b2",
+  "updateLog": "v3.4.8：\nA50期货CFD在参考日历待核验期间增加新浪同标的实时活跃确认：原生分时有效成交量或连续变化的真实报价可临时确认盘中；证据失效自动恢复待核验，不覆盖明确休市，不改写日历。同步优化未知日历盘中候选时段的刷新频率，来源详情注明判断依据。保留v3.4.7讨论区修复。",
   "forceUpdate": false
 }
