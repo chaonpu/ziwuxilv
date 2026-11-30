@@ -29,3 +29,17 @@ jobs:
               assert rule['kind']=='NORMAL' and rule.get('closeMinute')==minute
           print('PUBLIC_READBACK',active['revision'],len(raw),delta['byCalendar'],delta['historicalChangedDays'])
           PY
+      - name: Check B3 next unverified year without publishing
+        run: |
+          PYTHONPATH=tools python - <<'PY'
+          from calendar_discovery import b3_listing,b3_notices
+          from calendar_sync import source_get,source_text
+          from datetime import date
+          uri=b3_listing(2028)
+          try:
+              html=source_text(source_get(uri))
+              notices=b3_notices(html,2028,date.today())
+              print('B3_2028',len(notices),'verified index matches')
+          except (ValueError,OSError) as exc:
+              print('B3_2028 index not confirmed',type(exc).__name__,str(exc)[:100])
+          PY
