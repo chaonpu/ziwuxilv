@@ -122,7 +122,7 @@ class ExtendedAdaptersTests(unittest.TestCase):
                        ('Precious Metal Contracts','Brent Futures and Options')]:
             with self.assertRaises(ValueError):
                 a.parse_ice_brent(source.replace(*change),digest)
-        self.assertIn('2026-12-24',a.parse_ice_brent(source,'changed')['2026']['unknownDates'])
+        self.assertEqual(record,a.parse_ice_brent(source,'changed')['2026'])
 
     def test_cme_global_holidays_are_unknown_instead_of_uniform_product_closures(self):
         parsed=a.parse_cme_affected_days(cme())
