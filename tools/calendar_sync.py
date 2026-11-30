@@ -756,7 +756,8 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 lookup={}
                 for y in (now.year,now.year+1):
                     year=str(y)
-                    if year in invalid_html_years or year in candidates and year!='2027':continue
+                    if year in invalid_html_years:continue
+                    if y==now.year and year in candidates and year!='2027':continue
                     listing=b3_listing(y)
                     try:
                         listing_record=inspect_source(listing)
@@ -786,7 +787,8 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                         lookup[year].setdefault('status','source_unavailable' if str(exc)=='b3_index_unavailable'
                                                 else 'index_requires_review')
                         state.setdefault('failedSourceYears',{})[year]=str(exc)[:140]
-                        if lookup[year]['status']=='candidate_requires_review' or 'conflict' in str(exc):
+                        if (year not in original_years or lookup[year]['status']!='source_unavailable'
+                                or 'conflict' in str(exc)):
                             candidates.pop(year,None)
                 state['circularDiscovery']=lookup
                 require(bool(candidates), 'b3_no_verified_annual_source')
