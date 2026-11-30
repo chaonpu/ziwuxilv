@@ -11,27 +11,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Read official circular
         run: |
-          python -m pip install -q playwright
-          python - <<'PYTHON'
-          from playwright.sync_api import sync_playwright
-          with sync_playwright() as p:
-              browser=p.chromium.launch(channel="chrome")
-              page=browser.new_page()
-              seen=set()
-              def inspect(response):
-                  url=response.url
-                  if 'cmegroup.com' in url and response.request.resource_type in ('xhr','fetch') and url not in seen:
-                      seen.add(url)
-                      print(response.status,url.split('?')[0][:240])
-              page.on('response',inspect)
-              page.goto('https://www.cmegroup.com/trading-hours.html',wait_until='domcontentloaded',timeout=60000)
-              page.wait_for_timeout(10000)
-              print('TITLE',page.title())
-              print('INPUTS',page.locator('input').evaluate_all("(els)=>els.map(e=>[e.type,e.name,e.placeholder,e.id])"))
-              print('FRAMES',[f.url.split('?')[0] for f in page.frames])
-              print('DATE FIELDS',page.get_by_text('DATE',exact=True).count())
-              print('DOWNLOADS',[x for x in page.locator('a[href]').evaluate_all("(els)=>els.map(e=>[e.innerText,e.href])") if 'download' in x[0].lower() or '.xlsx' in x[1].lower()][:20])
-              browser.close()
+          PYTHONPATH=tools python - <<'PYTHON'
+          import re
+          from calendar_sync import source_get,fetch_retry
+          url='https://www.cmegroup.com/trading-hours.html'
+          raw,n=fetch_retry(source_get,url)
+          html=raw.decode()
+          print('Bytes',len(raw))
+          for script in re.findall(r'<script[^>]+src="([^"]+)"',html):
+              print('SCRIPT',script)
+          for row in re.findall(r'.{0,120}(?:xlsx|downloadable|tradinghours|trading-hours-api|data-api|trading-hours-component|trading-hours-tool|iframe).{0,200}',html,re.I):
+              print('MATCH',row)
           PYTHON
       - name: Record source check on evidence branch
         if: always()
