@@ -1,18 +1,38 @@
-name: Inspect official B3 circular index
+name: Verify automatic calendar discovery
 on:
   push:
     branches: [check/b3-official-pdf]
-permissions: {}
+permissions:
+  contents: read
 jobs:
-  source:
+  check:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/discover-official-schedules
       - run: |
-          curl -fsSL --max-time 30 'https://www.b3.com.br/en_us/regulation/circular-letters-and-external-communications/circular-letters-and-external-communications/' -o index.html
-          python - <<'PY'
-          import re
-          s=open('index.html').read()
-          index=s.find('function buildUrlfilter');print('PARAMETERS',s[index:index+3500])
-          for m in list(re.finditer('Download Document|057-2026-VNC|pageNum|nextPage|Circular Letter|lumPageHolder|keyword',s,re.I))[-36:]:
-              print('INDEX',s[max(0,m.start()-300):m.end()+150].replace('\n',' ')[:650])
+          if ! command -v pdftotext; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
+          python -m unittest discover -s tests -p 'test_calendar_*.py'
+      - run: |
+          PYTHONPATH=tools python - <<'PY'
+          from unittest.mock import patch
+          from calendar_sync import sync,should_check
+          from calendar_ops import impact,snapshot
+          from pathlib import Path
+          import json
+          from datetime import date
+          root=Path.cwd()
+          _,before=snapshot(root)
+          def select(cal,state,now,force,**kw):
+              return should_check(cal,state,now,force,**kw) if kw['adapter'] in ('b3-equities-annual','ice-brent-pdf','cme-globex-affected-days') else (False,'separate')
+          with patch('calendar_sync.should_check',select):
+              print('RESULT',sync(root,force=True))
+          h=json.loads((root/'calendars/health.json').read_bytes())['calendars']
+          for k in ('BR_EQ','CME_FUTURES','ICE_BRENT'):
+              print('STATE',k,{f:h[k].get(f) for f in ('circularDiscovery','verifiedProductWindows','failedProductWindows','appendixVerifiedYears','failedSourceYears','status','reason')})
+          _,after=snapshot(root)
+          diff=impact(before,after,date.today())
+          print('DIFF',diff['byCalendar'],diff['historicalChangedDays'],after['revision'])
+          assert diff['historicalChangedDays']==0
           PY
