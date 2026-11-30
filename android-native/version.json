@@ -1,10 +1,10 @@
 {
-  "versionCode": 226,
-  "versionName": "3.4.3",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.4.3/ziwuxilv-native-v3.4.3.apk",
-  "apkSha256": "d56d4e325dac4cf56c2bdfca3db3628da550a8e612ab2674369fce3c530dec92",
+  "versionCode": 227,
+  "versionName": "3.4.4",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.4.4/ziwuxilv-native-v3.4.4.apk",
+  "apkSha256": "b5892aaabd317ca1d29e69db142fd510e50d6a56de41d57a9a6fa6a3bb42d9e7",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "0cf771a5a275f36c7004be2a01c8f5a4ef0ed7c9",
-  "updateLog": "v3.4.3：\n1. 修复特朗普币等品种出现未来日K的问题，按真实时间及数据源交易日边界过滤未发生记录，日、周、月K同步生效。\n2. 清理旧图表缓存中的未来占位，并核对原始抓取时间，避免异常记录隔日重新出现或阻挡正确历史更新。\n3. 保留有同源行情和交易日历依据的合法期货夜盘交易日，修复周五夜盘跨周的日期准入。\n4. 接入具备完整原生数据的沪深场内期权图表，核验交易所、合约、行权价、到期日及报价和图表日期。\n5. 期权列表、图表价格、坐标和游标保留四位小数，完善搜索预览及加入自选后的刷新衔接。\n6. 合并同一指数的并发数据请求，严格核验原生分钟日期，并保留各数据源失败原因。缺少有效日期或完整数据的标的继续显示文字报价。",
+  "sourceCommit": "3f444c9e0a269b8235f251ec8d6194928e3cd2dc",
+  "updateLog": "v3.4.4：\n1. 讨论区聚合东方财富与新浪内容，新浪来源目前用于A股、美股普通股票。\n2. 新增来源筛选，各来源独立加载、翻页和重试，单一来源失败时保留其他已加载内容。\n3. 支持按可核验的原文发布时间和评论数量排序，不把后续回复时间当作发帖时间。\n4. 帖子详情展示实际取得的回复，回复未完整取得时显示提示并保留来源入口。\n5. 统一图表顶部报价、开高低收、价格坐标和游标精度，支持0至12位小数；ETF保留至少三位，期权遵循原生报价精度，并改善低价品种被四舍五入为零的问题。",
   "forceUpdate": false
 }
