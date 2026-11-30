@@ -12,6 +12,7 @@ jobs:
           python - <<'PY'
           import re
           s=open('index.html').read()
+          index=s.find('function buildUrlfilter');print('PARAMETERS',s[index:index+3500])
           for m in list(re.finditer('Download Document|057-2026-VNC|pageNum|nextPage|Circular Letter|lumPageHolder|keyword',s,re.I))[-36:]:
               print('INDEX',s[max(0,m.start()-300):m.end()+150].replace('\n',' ')[:650])
           PY
