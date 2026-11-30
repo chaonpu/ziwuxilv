@@ -386,6 +386,7 @@ def source_get(url):
     allowed.update(u for spec in SOURCES.values() for values in spec.get('venueAlternatives',{}).values() for u in values)
     allowed.update(u for spec in SOURCES.values() for rule in spec.get('venueDiscovery',[]) for u in rule['urls'])
     allowed.update(spec['discoveryConfig'] for spec in SOURCES.values() if spec.get('discoveryConfig'))
+    allowed.update(spec['holidayAlternativeUrl'] for spec in SOURCES.values() if spec.get('holidayAlternativeUrl'))
     discovered_szse=(urlparse(url).scheme=='https' and urlparse(url).hostname=='www.szse.cn'
                      and bool(re.fullmatch(r'/disclosure/notice/general/t[0-9]{8}_[0-9]+\.html',urlparse(url).path)))
     year_query=any(spec.get('yearQuery') and any(re.fullmatch(re.escape(base)+
@@ -532,15 +533,41 @@ def sync(root=ROOT, *, now=None, force=False, fetch=source_get):
                 state['uncertaintyFrom']=spec['uncertaintyFrom']
                 state['sourceMode']='provider_uncertainty_policy'
             elif spec['adapter']=='a50-cfd-reference':
-                from calendar_a50 import reference_schedule,apply_reference,save_reference_cache,load_reference_cache
+                from calendar_a50 import (reference_schedule,apply_reference,save_reference_cache,
+                                          load_reference_cache,normalize_sg_holiday_html)
                 require(records[0]['status']=='ok' and records[2]['status']=='ok','a50_identity_or_contract_source_unavailable')
-                if records[1]['status']=='ok':
-                    reference=reference_schedule(records[0]['text'],records[1]['text'],records[2]['text'],now.date())
-                    save_reference_cache(root,records[0]['text'],records[1]['text'],records[2]['text'],
-                                         [r['sha256'] for r in records],spec['urls'],now)
+                identity=records[0]['text'];contracts=records[2]['text']
+                alternate=spec.get('holidayAlternativeUrl')
+                alternate_urls=[[spec['urls'][0],alternate,spec['urls'][2]]] if alternate else []
+                reference=None;primary_rejection=None
+                selected_urls=spec['urls'];holiday=records[1];holiday_html=holiday.get('text','')
+                if holiday['status']=='ok':
+                    try:reference=reference_schedule(identity,holiday_html,contracts,now.date())
+                    except ValueError as exc:
+                        # Only an expired rolling table may try the alternate.
+                        # An identity/format/conflict error remains fail-closed.
+                        if not alternate or str(exc) not in ('a50_reference_stale_or_disordered_table',
+                                                              'a50_reference_date_outside_rolling_window'):raise
+                        primary_rejection=str(exc);state['primaryReferenceRejected']=primary_rejection
+                if reference is None and alternate:
+                    _,backup=fetch_one(alternate)
+                    state['sourceResults'].append({k:v for k,v in backup.items() if k!='text'}|{'url':alternate})
+                    if backup['status']=='ok':
+                        holiday_html=normalize_sg_holiday_html(backup['text'],now.date())
+                        reference=reference_schedule(identity,holiday_html,contracts,now.date())
+                        selected_urls=alternate_urls[0];holiday=backup
+                if reference is not None:
+                    save_reference_cache(root,identity,holiday_html,contracts,
+                                         [records[0]['sha256'],holiday['sha256'],records[2]['sha256']],selected_urls,now)
+                    state['verifiedSourceUrls']=selected_urls
+                    state['referenceSourceUrl']=selected_urls[1]
                 else:
-                    reference,proof=load_reference_cache(root,records[0]['text'],records[2]['text'],records[2]['sha256'],spec['urls'],now)
+                    if primary_rejection:raise ValueError(primary_rejection)
+                    reference,proof=load_reference_cache(root,identity,contracts,records[2]['sha256'],spec['urls'],now,
+                                                         alternate_urls=alternate_urls)
                     state['referenceCache']=proof
+                    state['verifiedSourceUrls']=proof['verifiedSourceUrls']
+                    state['referenceSourceUrl']=proof['holidaySourceUrl']
                     state['recoverableSourceFailure']=True
                 candidates=apply_reference(bundle['calendars'][key],reference,now.date())
                 state.update(sourceMode='third_party_cfd_reference',evidenceLevel='third_party_reference',

@@ -29,6 +29,18 @@ def html(row=None,header=None):
         '<tr>'+''.join('<td>'+escape(cell)+'</td>' for cell in row)+'</tr>' for row in rows)+'</table>© FOREX.COM 2026'
 
 
+SG_URL='https://www.forex.com/en-sg/help-and-support/market-trading-hours/'
+SG_HEADER=['Name','Wed 16 Dec','Thu 24 Dec','Fri 25 Dec','Mon 28 Dec','Wed 30 Dec','Thu 31 Dec']
+SG_ROW=['China A50','normal hours','normal hours','NO TRADING','normal hours','normal hours','normal hours']
+SG_NOW=datetime(2026,11,30,18,tzinfo=ZoneInfo('Asia/Shanghai'))
+
+
+def sg_html(row=None,header=None):
+    return ('Market hours and holidays Upcoming Holidays All times listed are SGT.'
+            +'<table>'+''.join('<tr>'+''.join('<td>'+escape(cell)+'</td>' for cell in r)+'</tr>'
+                                for r in (header or SG_HEADER,row or SG_ROW))+'</table> © FOREX.COM 2026')
+
+
 def baseline():
     data=r.validate(r.seed_path().read_bytes())['data']
     cal=data['calendars']['A50_CFD'];cal['years'].update(a50_unknown_provider_calendar(cal,IDENTITY,'2026-10-24'))
@@ -36,6 +48,49 @@ def baseline():
 
 
 class A50ReferenceTests(unittest.TestCase):
+    def test_singapore_holiday_table_keeps_product_clock_and_window(self):
+        normalized=a.normalize_sg_holiday_html(sg_html(),SG_NOW.date())
+        ref=a.reference_schedule(IDENTITY,normalized,SPEC,SG_NOW.date())
+        self.assertEqual(('2026-12-01','2026-12-31'),(ref['start'],ref['end']))
+        self.assertEqual('CLOSED',ref['exceptions']['2026-12-25'])
+        self.assertEqual('NORMAL',ref['exceptions']['2026-12-24'])
+        self.assertEqual(['09:00-16:30','17:00-05:15+1'],ref['regularSessions'])
+        for body in (sg_html(row=['MSCI China A50 Connect']+SG_ROW[1:]),
+                     sg_html(header=['Name','Mon 16 Dec']+SG_HEADER[2:]),
+                     sg_html().replace('SGT','GMT'),
+                     sg_html().replace('2026','2025')):
+            with self.assertRaises(ValueError):a.normalize_sg_holiday_html(body,SG_NOW.date())
+        partial=SG_ROW.copy();partial[2]='CLOSE 12.30PM'
+        ref=a.reference_schedule(IDENTITY,a.normalize_sg_holiday_html(sg_html(partial),SG_NOW.date()),SPEC,SG_NOW.date())
+        self.assertEqual('UNKNOWN',ref['exceptions']['2026-12-24'])
+
+    def test_singapore_fallback_publishes_and_caches_real_source_identity(self):
+        spec=s.SOURCES['A50_CFD'];self.assertEqual(SG_URL,spec['holidayAlternativeUrl'])
+        sources={spec['urls'][0]:IDENTITY,spec['urls'][2]:SPEC,SG_URL:sg_html()}
+        with tempfile.TemporaryDirectory() as td,patch.dict(s.SOURCES,{'A50_CFD':spec},clear=True):
+            root=Path(td);before=baseline();rev=before['revision']
+            (root/'calendars/releases').mkdir(parents=True);path='calendars/releases/'+rev+'.json'
+            (root/path).write_bytes(r.canonical(before['data']))
+            (root/'calendars/current.json').write_bytes(r.canonical({'schemaVersion':1,'sha256':rev,'path':path}))
+            def fetch(url):
+                if url not in sources:raise OSError('primary unavailable')
+                return sources[url].encode()
+            result=s.sync(root,force=True,now=SG_NOW,fetch=fetch)
+            self.assertEqual(['A50_CFD:2026'],result['changedCalendars'])
+            state=json.loads((root/'calendars/health.json').read_bytes())['calendars']['A50_CFD']
+            self.assertEqual(SG_URL,state['referenceSourceUrl'])
+            self.assertEqual('2026-12-31',state['referenceValidThrough'])
+            active=ops.snapshot(root)[1]
+            self.assertEqual(0,ops.impact(before,active,SG_NOW.date())['historicalChangedDays'])
+            for day,kind in (('2026-11-30','UNKNOWN'),('2026-12-01','NORMAL'),
+                             ('2026-12-25','CLOSED'),('2026-12-31','NORMAL'),('2027-01-01','UNKNOWN')):
+                self.assertEqual(kind,r.day_rule(active,'A50_CFD',day)['kind'])
+            del sources[SG_URL]
+            s.sync(root,force=True,now=SG_NOW+timedelta(days=1),fetch=fetch)
+            cache_state=json.loads((root/'calendars/health.json').read_bytes())['calendars']['A50_CFD']
+            self.assertEqual(SG_URL,cache_state['referenceCache']['holidaySourceUrl'])
+            self.assertEqual('2026-12-31',cache_state['referenceValidThrough'])
+
     def test_cache_is_bounded_and_cannot_extend_original_window(self):
         import hashlib
         hashes=[hashlib.sha256(x.encode()).hexdigest() for x in (IDENTITY,html(),SPEC)]

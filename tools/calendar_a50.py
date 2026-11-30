@@ -10,6 +10,55 @@ import unicodedata
 from calendar_runtime import require
 
 
+def normalize_sg_holiday_html(holiday_html, today):
+    """Normalize the official Singapore holiday table, not its different clock.
+
+    The raw source hash and exact URL are preserved by the existing cache.
+    Product, timezone, current-year footer and weekday/date agreement are
+    required before converting the source's presentation to the CN schema.
+    """
+    from html import escape
+    from calendar_sync import Page
+    plain=Page(holiday_html).plain()
+    require('market hours and holidays' in plain.lower()
+            and 'upcoming holidays' in plain.lower()
+            and 'all times listed are sgt' in plain.lower()
+            and re.search(r'©\s*FOREX\.COM\s*'+str(today.year),plain,re.I),
+            'a50_sg_reference_page_scope_or_year_invalid')
+    months=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec')
+    weekdays=('Mon','Tue','Wed','Thu','Fri','Sat','Sun')
+    tables=[]
+    for table in re.findall(r'<table\b[^>]*>.*?</table>',holiday_html,re.I|re.S):
+        rows=Page(table).rows
+        selected=[row for row in rows if row and row[0]=='China A50']
+        if not selected:continue
+        require(len(selected)==1 and rows and rows[0][0]=='Name',
+                'a50_sg_reference_product_table_ambiguous')
+        header=rows[0][1:];values=selected[0][1:]
+        require(4<=len(header)<=40 and len(header)==len(values),'a50_sg_reference_table_incomplete')
+        translated=['产品名称']
+        for cell in header:
+            found=re.fullmatch(r'(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)',cell)
+            require(found is not None,'a50_sg_reference_date_format_changed')
+            month=months.index(found[3])+1;day_number=int(found[2]);options=[]
+            for year in (today.year-1,today.year,today.year+1):
+                try:day=date(year,month,day_number)
+                except ValueError:continue
+                if -45<=(day-today).days<=62:options.append(day)
+            require(len(options)==1 and weekdays[options[0].weekday()]==found[1],
+                    'a50_sg_reference_weekday_or_year_mismatch')
+            translated.append(f'{month}月{day_number}日')
+        values=['中国A50指数']+[
+            '照常' if value.strip().lower()=='normal hours' else
+            '休市' if value.strip().lower()=='no trading' else '未核验特殊时段'
+            for value in values]
+        tables.append('<table>'+''.join('<tr>'+''.join('<td>'+escape(cell)+'</td>' for cell in row)+'</tr>'
+                                       for row in (translated,values))+'</table>')
+    require(bool(tables),'a50_sg_reference_product_table_missing')
+    return ('交易时间和节假日安排 即将到来的节假日 北京时间(GMT+8) '
+            +''.join(tables)+' © FOREX.COM '+str(today.year))
+
+
 def save_reference_cache(root, identity, holiday_html, contracts, source_hashes, urls, now):
     """Persist only a successfully parsed live reference; cache hits never renew it."""
     import hashlib
@@ -37,7 +86,7 @@ def save_reference_cache(root, identity, holiday_html, contracts, source_hashes,
     return digest
 
 
-def load_reference_cache(root, identity, contracts, contract_hash, urls, now):
+def load_reference_cache(root, identity, contracts, contract_hash, urls, now, *, alternate_urls=()):
     import hashlib,json
     from datetime import datetime
     directory=root/'calendars/a50-reference-cache'
@@ -47,7 +96,7 @@ def load_reference_cache(root, identity, contracts, contract_hash, urls, now):
     require(hashlib.sha256(raw).hexdigest()==digest,'a50_cache_digest_mismatch')
     obj=json.loads(raw);stamp=datetime.fromisoformat(obj['checkedAt'])
     require(stamp.tzinfo is not None and 0<=(now-stamp).total_seconds()<=7*86400,'a50_cache_expired')
-    require(obj.get('schemaVersion')==1 and obj.get('urls')==urls
+    require(obj.get('schemaVersion')==1 and obj.get('urls') in [urls,*alternate_urls]
             and len(obj.get('sourceSha256',[]))==3
             and all(re.fullmatch('[0-9a-f]{64}',h) for h in obj['sourceSha256'])
             and obj['sourceSha256'][2]==contract_hash,'a50_cache_source_scope_changed')
@@ -55,7 +104,8 @@ def load_reference_cache(root, identity, contracts, contract_hash, urls, now):
     reference['start']=(now.date()+timedelta(days=1)).isoformat()
     require(reference['start']<=reference['end'],'a50_cache_reference_window_expired')
     return reference,{'mode':'validated_reference_cache','sourceCheckedAt':obj['checkedAt'],
-                      'sourceSha256':obj['sourceSha256'][1],'cacheSha256':digest,'maximumAgeDays':7}
+                      'sourceSha256':obj['sourceSha256'][1],'cacheSha256':digest,'maximumAgeDays':7,
+                       'verifiedSourceUrls':obj['urls'],'holidaySourceUrl':obj['urls'][1]}
 
 
 def reference_schedule(identity, holiday_html, contracts, today):
