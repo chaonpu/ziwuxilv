@@ -26,14 +26,13 @@ jobs:
               with urlopen(req,timeout=25) as r: return r.read(2000000)
           import json
           from urllib.parse import urlencode
-          for symbol in ('YM','NQ','SI'):
-              params=dict(pageNumber=1,pageSize=70,cleared='Futures',searchString=symbol,sortAsc='true',fromEventDate='2026-12-23',toEventDate='2026-12-26')
-              uri='https://www.cmegroup.com/services/trading-hours-by-product?'+urlencode(params)
-              try:
-                  obj=json.loads(read(uri))
-                  print('MATCHES',symbol,[(r['id'],r['globex'],r['name']) for r in obj['products'] if r['globex']==symbol])
-              except Exception as exc:print('QUERY_ERROR',symbol,repr(exc))
-          print('TIMEZONE',re.findall(r'.{0,75}(?:Central Time|Chicago time|Central Standard|times are|timezone).{0,80}',html,re.I)[-20:])
+          for start,end in [('2026-12-23','2026-12-26'),('2026-12-30','2027-01-02')]:
+              params=dict(id='133,146,318,437,458,425',pageNumber=1,pageSize=7,cleared='Futures',sortAsc='true',fromEventDate=start,toEventDate=end)
+              uri='https://www.cmegroup.com/services/trading-hours-by-product?'+urlencode(params,safe=',')
+              raw=read(uri)
+              print('SHEET',uri,hashlib.sha256(raw).hexdigest())
+              for row in json.loads(raw)['products']:
+                  print('PRODUCT',row['globex'],row['prodGroup'],[(d['eventDate'],d['groupCode'],[(e['tradingDate'],e['eventTime'],e['marketEventType']) for e in d['events']]) for d in row['tradingHours']['schedules']])
           PYTHON
       - name: Record source check on evidence branch
         if: always()
