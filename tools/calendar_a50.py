@@ -160,6 +160,63 @@ def reference_schedule(identity, holiday_html, contracts, today):
             'dateResolution':'upcoming_month_day_relative_to_check','maximumHorizonDays':45}
 
 
+def load_reviewed_reference(root, digest, identity, contracts, urls, alternate, now):
+    """Bounded reviewed public holiday rows, never raw HTTP proof.
+
+    Both registered regional holiday tables must agree. The evidence hash
+    binds the recorded normalized facts, not an unavailable HTTP response.
+    The current Sina identity and Chinese contract are still validated.
+    """
+    import hashlib,json
+    from html import escape
+    require(isinstance(digest,str) and re.fullmatch('[0-9a-f]{64}',digest),
+            'a50_review_digest_invalid')
+    raw=(root/'calendars/a50-reviewed'/(digest+'.json')).read_bytes()
+    require(hashlib.sha256(raw).hexdigest()==digest,'a50_review_digest_mismatch')
+    obj=json.loads(raw);reviewed=date.fromisoformat(obj['reviewDate'])
+    end=date.fromisoformat(obj['validThrough'])
+    require(obj.get('schemaVersion')==1 and obj.get('calendarId')=='A50_CFD'
+            and obj.get('evidenceKind')=='reviewed_public_page_rows_not_raw_http'
+            and obj.get('provider')=='FOREX.com'
+            and obj.get('quoteInstrument')=='SINA:CHA50CFD'
+            and obj.get('referenceInstrument')=='FOREX.com:CHINAA50 CFD'
+            and obj.get('timezone')=='Asia/Shanghai','a50_review_scope_invalid')
+    require(0<=(now.date()-reviewed).days<=7 and now.date()<end
+            and (end-reviewed).days<=45,'a50_review_expired')
+    rows=obj['observations']
+    require(isinstance(rows,list) and len(rows)==2 and alternate and
+            [row['url'] for row in rows]==[urls[1],alternate]
+            and [row['timezone'] for row in rows]==['GMT+8','SGT']
+            and all(row['product']=='China A50' for row in rows),
+            'a50_review_source_scope_invalid')
+    dates=rows[0]['dates'];states=rows[0]['states']
+    require(dates==rows[1]['dates'] and states==rows[1]['states']
+            and 4<=len(dates)<=40 and len(dates)==len(states)
+            and all(value in ('NORMAL','CLOSED','UNKNOWN') for value in states),
+            'a50_review_rows_conflict')
+    parsed=[date.fromisoformat(value) for value in dates]
+    require(parsed==sorted(set(parsed)) and parsed[-1]==end
+            and reviewed<parsed[0]<=reviewed+timedelta(days=31),
+            'a50_review_dates_invalid')
+    labels={'NORMAL':'照常','CLOSED':'休市','UNKNOWN':'未核验特殊时段'}
+    header=['产品名称']+[f'{day.month}月{day.day}日' for day in parsed]
+    row=['中国A50指数']+[labels[value] for value in states]
+    # Internal parser representation; never saved in the raw-source cache.
+    body='交易时间和节假日安排 即将到来的节假日 北京时间(GMT+8) <table>'+''.join(
+        '<tr>'+''.join('<td>'+escape(cell)+'</td>' for cell in cells)+'</tr>'
+        for cells in (header,row))+'</table> © FOREX.COM '+str(reviewed.year)
+    reference=reference_schedule(identity,body,contracts,reviewed)
+    require(reference['end']==end.isoformat() and
+            reference['exceptions']==dict(zip(dates,states)),'a50_review_window_mismatch')
+    reference['start']=(now.date()+timedelta(days=1)).isoformat()
+    reference.update(reviewMode='reviewed_public_page_rows',reviewDate=reviewed.isoformat(),
+                     reviewEvidenceSha256=digest)
+    proof={'mode':'reviewed_public_page_rows','reviewDate':reviewed.isoformat(),
+           'evidenceSha256':digest,'validThrough':end.isoformat(),
+           'maximumReuseDays':7,'verifiedSourceUrls':[urls[0],urls[1],alternate,urls[2]]}
+    return reference,proof
+
+
 def apply_reference(calendar, schedule, today):
     """Only explicit daily reference overrides resolve future UNKNOWN entries."""
     from calendar_sync import blank

@@ -48,6 +48,48 @@ def baseline():
 
 
 class A50ReferenceTests(unittest.TestCase):
+    def test_reviewed_public_rows_publish_only_future_on_both_holiday_transport_failures(self):
+        spec=s.SOURCES['A50_CFD']
+        digest=spec['reviewedHolidaySha256']
+        evidence=(Path(__file__).resolve().parents[1]/'calendars/a50-reviewed'/(digest+'.json')).read_bytes()
+        sources={spec['urls'][0]:IDENTITY,spec['urls'][2]:SPEC}
+        with tempfile.TemporaryDirectory() as td,patch.dict(s.SOURCES,{'A50_CFD':spec},clear=True):
+            root=Path(td);before=baseline();rev=before['revision']
+            (root/'calendars/releases').mkdir(parents=True);path='calendars/releases/'+rev+'.json'
+            (root/path).write_bytes(r.canonical(before['data']))
+            (root/'calendars/current.json').write_bytes(r.canonical({'schemaVersion':1,'sha256':rev,'path':path}))
+            folder=root/'calendars/a50-reviewed';folder.mkdir()
+            proof_path=folder/(digest+'.json');proof_path.write_bytes(evidence)
+            def fetch(url):
+                if url not in sources:raise OSError('holiday source unavailable')
+                return sources[url].encode()
+            result=s.sync(root,force=True,now=SG_NOW,fetch=fetch)
+            self.assertEqual(['A50_CFD:2026'],result['changedCalendars'])
+            state=json.loads((root/'calendars/health.json').read_bytes())['calendars']['A50_CFD']
+            self.assertEqual('reviewed_third_party_cfd_reference',state['sourceMode'])
+            self.assertEqual(digest,state['reviewedHolidayReference']['evidenceSha256'])
+            self.assertNotIn('lastSourceSuccessAt',state)
+            self.assertFalse((root/'calendars/a50-reference-cache/current.json').exists())
+            self.assertEqual('2026-12-31',state['referenceValidThrough'])
+            active=ops.snapshot(root)[1]
+            self.assertEqual(0,ops.impact(before,active,SG_NOW.date())['historicalChangedDays'])
+            for day,kind in (('2026-11-30','UNKNOWN'),('2026-12-01','NORMAL'),
+                             ('2026-12-25','CLOSED'),('2026-12-31','NORMAL'),('2027-01-01','UNKNOWN')):
+                self.assertEqual(kind,r.day_rule(active,'A50_CFD',day)['kind'])
+            def load(now=SG_NOW,identity=IDENTITY,contracts=SPEC):
+                return a.load_reviewed_reference(root,digest,identity,contracts,spec['urls'],SG_URL,now)
+            with self.assertRaises(ValueError):load(now=SG_NOW+timedelta(days=8))
+            with self.assertRaises(ValueError):load(identity=IDENTITY.replace('CHA50CFD','MCA'))
+            with self.assertRaises(ValueError):load(contracts=SPEC.replace('05:15','04:00',1))
+            proof_path.write_bytes(evidence+b' ')
+            with self.assertRaises(ValueError):load()
+            proof_path.write_bytes(evidence)
+            sources[spec['urls'][1]]='reachable changed format'
+            held=s.sync(root,force=True,now=SG_NOW,fetch=fetch)
+            self.assertEqual('held_preserving_active_calendar',held['results']['A50_CFD'])
+            self.assertEqual(result['activeRevision'],held['activeRevision'])
+
+
     def test_singapore_holiday_table_keeps_product_clock_and_window(self):
         normalized=a.normalize_sg_holiday_html(sg_html(),SG_NOW.date())
         ref=a.reference_schedule(IDENTITY,normalized,SPEC,SG_NOW.date())

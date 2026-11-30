@@ -534,7 +534,7 @@ def sync(root=ROOT, *, now=None, force=False, fetch=source_get):
                 state['sourceMode']='provider_uncertainty_policy'
             elif spec['adapter']=='a50-cfd-reference':
                 from calendar_a50 import (reference_schedule,apply_reference,save_reference_cache,
-                                          load_reference_cache,normalize_sg_holiday_html)
+                                          load_reference_cache,normalize_sg_holiday_html,load_reviewed_reference)
                 require(records[0]['status']=='ok' and records[2]['status']=='ok','a50_identity_or_contract_source_unavailable')
                 identity=records[0]['text'];contracts=records[2]['text']
                 alternate=spec.get('holidayAlternativeUrl')
@@ -563,14 +563,27 @@ def sync(root=ROOT, *, now=None, force=False, fetch=source_get):
                     state['referenceSourceUrl']=selected_urls[1]
                 else:
                     if primary_rejection:raise ValueError(primary_rejection)
-                    reference,proof=load_reference_cache(root,identity,contracts,records[2]['sha256'],spec['urls'],now,
-                                                         alternate_urls=alternate_urls)
-                    state['referenceCache']=proof
+                    try:
+                        reference,proof=load_reference_cache(root,identity,contracts,records[2]['sha256'],spec['urls'],now,
+                                                              alternate_urls=alternate_urls)
+                    except (ValueError,OSError) as cache_error:
+                        digest=spec.get('reviewedHolidaySha256')
+                        # Both holiday sources must have failed transport.
+                        # Do not mask reachable but conflicting/changed pages.
+                        if not (isinstance(digest,str) and re.fullmatch('[0-9a-f]{64}',digest)
+                                and alternate and records[1]['status']=='unavailable'
+                                and backup['status']=='unavailable'
+                                and (root/'calendars/a50-reviewed'/(digest+'.json')).is_file()):raise
+                        reference,proof=load_reviewed_reference(root,digest,identity,contracts,spec['urls'],alternate,now)
+                        state['reviewedHolidayReference']=proof
+                        state['cacheRejection']=str(cache_error)[:120]
+                    else:
+                        state['referenceCache']=proof
+                        state['referenceSourceUrl']=proof['holidaySourceUrl']
                     state['verifiedSourceUrls']=proof['verifiedSourceUrls']
-                    state['referenceSourceUrl']=proof['holidaySourceUrl']
                     state['recoverableSourceFailure']=True
                 candidates=apply_reference(bundle['calendars'][key],reference,now.date())
-                state.update(sourceMode='third_party_cfd_reference',evidenceLevel='third_party_reference',
+                state.update(sourceMode='reviewed_third_party_cfd_reference' if state.get('reviewedHolidayReference') else 'third_party_cfd_reference',evidenceLevel='third_party_reference',
                              referenceProvider=reference['provider'],referenceValidFrom=reference['start'],
                              referenceValidThrough=reference['end'],providerScheduleVerified=False)
             elif spec['adapter']=='china-pair':
@@ -795,6 +808,8 @@ def sync(root=ROOT, *, now=None, force=False, fetch=source_get):
             if spec['adapter']=='a50-cfd-reference':
                 state['status']='published_third_party_reference' if any(c.startswith(key+':') for c in changed) else 'verified_third_party_reference'
                 state['reason']='forex_com_cfd_reference_not_sina_provider_guarantee;bounded_by_published_holiday_window'
+                if state.get('reviewedHolidayReference'):
+                    state['reason']='reviewed_public_holiday_rows;both_live_holiday_sources_unavailable;not_sina_provider_guarantee'
                 if held:state['heldYears']=held
             elif held:
                 state['heldYears']=held
@@ -812,8 +827,8 @@ def sync(root=ROOT, *, now=None, force=False, fetch=source_get):
                 state['status']='published_unknown_provider_calendar' if any(c.startswith(key+':') for c in changed) else 'preserving_unknown_provider_calendar'
                 state['reason']='a50_provider_annual_schedule_unverified_future_dates_unknown'
             state.setdefault('status','verified_no_change' if not any(c.startswith(key+':') for c in changed) else 'published')
-            if not state.get('reviewedFallbackVenues') and not state.get('cachedVenues') and not state.get('referenceCache') and not uncertainty_only:state['lastSourceSuccessAt']=now.isoformat(timespec='seconds')
-            if candidates and not uncertainty_only:state['lastVerifiedAt']=now.isoformat(timespec='seconds')
+            if not state.get('reviewedFallbackVenues') and not state.get('cachedVenues') and not state.get('referenceCache') and not state.get('reviewedHolidayReference') and not uncertainty_only:state['lastSourceSuccessAt']=now.isoformat(timespec='seconds')
+            if candidates and not uncertainty_only and not state.get('reviewedHolidayReference'):state['lastVerifiedAt']=now.isoformat(timespec='seconds')
         except (ValueError,KeyError,TypeError,UnicodeError,OSError) as exc:
             bundle['calendars'][key]['years']=original_years
             changed=[c for c in changed if not c.startswith(key+':')]
