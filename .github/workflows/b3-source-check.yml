@@ -11,45 +11,27 @@ jobs:
       - uses: actions/checkout@v4
       - name: Read official circular
         run: |
-          curl -fsSL 'https://www.ice.com/publicdocs/Trading_Schedule.pdf' -o ice.pdf
-          if ! command -v pdftotext; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
-          pdftotext -raw -f 9 -l 12 ice.pdf ice.txt
-          sha256sum ice.pdf
-          PYTHONPATH=tools python - <<'PYTHON'
-          from unittest.mock import patch
-          from pathlib import Path
-          from copy import deepcopy
-          from calendar_sync import sync, should_check
-          from calendar_ops import snapshot, impact
-          from calendar_runtime import day_rule
-          from datetime import date
-          root=Path.cwd()
-          _,before=snapshot(root)
-          def select(cal,health,now,force,**kwargs):
-              if kwargs['adapter']=='ice-brent-pdf':
-                  return should_check(cal,health,now,force,**kwargs)
-              return False,'independent_batch'
-          with patch('calendar_sync.should_check',select):
-              result=sync(root,force=True)
-          print(result)
-          _,after=snapshot(root)
-          changed=impact(before,after,date.today())
-          print(changed)
-          assert result['changedCalendars']==['ICE_BRENT:2026']
-          assert changed['historicalChangedDays']==0 and changed['changedDays']==3
-          assert day_rule(after,'ICE_BRENT','2026-12-24')['closeMinute']==1140
-          assert day_rule(after,'ICE_BRENT','2026-12-28')['kind']=='NORMAL'
-          assert day_rule(after,'ICE_BRENT','2026-12-31')['closeMinute']==1200
-          PYTHON
+          python -m pip install -q playwright
           python - <<'PYTHON'
-          from urllib.request import Request,urlopen
-          import re
-          req=Request('https://www.cmegroup.com/trading-hours.html',headers={'User-Agent':'Mozilla/5.0 ZiWuXiLv-Calendar/1.0'})
-          with urlopen(req,timeout=20) as r:
-              html=r.read().decode()
-          for x in re.findall(r'<script[^>]+src="([^"]+)"',html):
-              if 'cme' in x or 'clientlib' in x: print(x)
-          for x in re.findall(r'.{0,110}(?:xlsx|downloadable|tradinghours|trading-hours-api|data-api).{0,150}',html,re.I): print(x)
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser=p.chromium.launch(channel="chrome")
+              page=browser.new_page()
+              seen=set()
+              def inspect(response):
+                  url=response.url
+                  if 'cmegroup.com' in url and response.request.resource_type in ('xhr','fetch') and url not in seen:
+                      seen.add(url)
+                      print(response.status,url.split('?')[0][:240])
+              page.on('response',inspect)
+              page.goto('https://www.cmegroup.com/trading-hours.html',wait_until='domcontentloaded',timeout=60000)
+              page.wait_for_timeout(10000)
+              print('TITLE',page.title())
+              print('INPUTS',page.locator('input').evaluate_all("(els)=>els.map(e=>[e.type,e.name,e.placeholder,e.id])"))
+              print('FRAMES',[f.url.split('?')[0] for f in page.frames])
+              print('DATE FIELDS',page.get_by_text('DATE',exact=True).count())
+              print('DOWNLOADS',[x for x in page.locator('a[href]').evaluate_all("(els)=>els.map(e=>[e.innerText,e.href])") if 'download' in x[0].lower() or '.xlsx' in x[1].lower()][:20])
+              browser.close()
           PYTHON
       - name: Record source check on evidence branch
         if: always()
