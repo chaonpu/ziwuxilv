@@ -1,20 +1,20 @@
 # 交易日历运行状态
 
-检查时间：2026-12-01T01:47:20+08:00
+检查时间：2026-12-01T02:08:06+08:00
 
-当前版本：`bfbd30bc649286dec0a4a66e6ca7aa6e7f00484b9023299f9223082c8bf84ab2`
+当前版本：`72074e6a21e7777b09701cbe28986320090e6ae57e509b18513a22a68213f2d8`
 
 | 市场/产品 | 适配能力 | 现有覆盖年份 | 本次解析年份 | 最近来源状态 | 待处理原因 |
 |---|---|---|---|---|---|
 | A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | 2026 | verified_third_party_reference | reviewed_public_holiday_rows;both_live_holiday_sources_unavailable;not_sina_provider_guarantee |
 | BR_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
-| CME_FUTURES | annual_partial_sessions | 2026 | 2026 | published_future_preserving_history | 2026:candidate_changes_past_dates |
-| CN_EQ | annual | 2026 | 2026 | verified_no_change | — |
+| CME_FUTURES | annual_partial_sessions | 2026 | 2026 | verified_future_preserving_history | 2026:candidate_changes_past_dates |
+| CN_EQ | annual | 2026 | — | held_preserving_active_calendar | official_source_unavailable |
 | CN_FUTURES | annual_with_validated_recovery | 2026 | 2026 | verified_with_reviewed_fallback | year_bounded_official_notice_review_used_for:DCE,CZCE,GFEX |
 | DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032 | 2026, 2027, 2028, 2029, 2030, 2031, 2032 | verified_no_change | — |
 | FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | verified_no_change | — |
 | HK_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
-| ICE_BRENT | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_changes_past_dates |
+| ICE_BRENT | annual_partial_sessions | 2026, 2027 | 2026, 2027 | published_future_preserving_history | 2026:candidate_changes_past_dates |
 | IN_EQ | annual_partial_sessions | 2026 | 2026 | verified_no_change | special_sunday_sessions_remain_unknown_until_verified_product_hours |
 | JP_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | KR_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
