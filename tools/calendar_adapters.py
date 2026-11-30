@@ -124,7 +124,7 @@ def parse_b3_circular(text, digest):
     return record
 
 
-def parse_ice_brent(text):
+def parse_ice_brent(text, digest=None):
     require('IFEU Trading Schedule: Oil, Utilities' in text and 'TRADING SCHEDULE KEY' in text,
             'ice_oil_product_schedule_missing')
     # -raw extraction preserves reading order; headers are removed, not dates.
@@ -177,7 +177,36 @@ def parse_ice_brent(text):
                 and any(d.startswith(year+'-12-') for d in seen), 'ice_annual_incomplete')
         out[year] = record
     require(bool(out), 'ice_annual_schedule_missing')
+    if digest == '518da0a932f71d81bd1f04b09ecd6598731531f90d587382dbcf3e3b23e0ac1e':
+        apply_ice_december_2026(out['2026'], text)
     return out
+
+
+def apply_ice_december_2026(record, text):
+    appendix=text.partition('Appendix 1\nTrading Hours: Christmas and New Year Holidays\n')[2]
+    days=re.split(r'(?m)^(?:Thursday|Friday|Monday) (24|25|28|31) December 2026\s*$',appendix)
+    require(days[1::2]==['24','25','28','31'],'ice_december_appendix_dates')
+    blocks=dict(zip(days[1::2],days[2::2]))
+    for day in ('24','31'):
+        block=blocks[day].partition('Trading ceases')[2]
+        product=re.search(r'(?m)^Brent Futures and Options\nWTI Futures and Options\n'
+                          r'(?:[^\n]*Futures(?: and Options)?\n){1,8}'
+                          r'\d{2}:\d{2}-\d{2}:\d{2} \(GMT\)\n'
+                          r'\d{2}:\d{2}-\d{2}:\d{2} \(ET\)\n'
+                          r'(\d{2}):(\d{2}) \(GMT\)\n(\d{2}):(\d{2}) \(ET\)',block)
+        require(product is not None,'ice_brent_trading_ceases_column_missing')
+        hh,mm,et_hh,et_mm=map(int,product.groups())
+        require(5<=hh<24 and 0<=mm<60 and (hh-5,mm)==(et_hh,et_mm),'ice_brent_clock_mismatch')
+        record['overrides']['2026-12-'+day]={'closeMinute':hh*60+mm}
+    require(blocks['25'].strip()=='The Exchange will be closed.' and
+            '2026-12-25' in record['holidays'],'ice_december_closure_conflict')
+    regular=' '.join(blocks['28'].split('\f',1)[0].split())
+    exceptions=('UK Natural Gas and Power Contracts UK Natural Gas 1st Line Contracts '
+                'UK Emissions Contracts IFEU Agricultural Commodity Contracts Precious Metal Contracts')
+    require(regular=='The Exchange will be OPEN for trading (Regular hours and Settlement periods) '
+            'except for the following contracts: '+exceptions,'ice_december_regular_scope')
+    record['overrides']['2026-12-28']={}
+    record['unknownDates']=[day for day in record['unknownDates'] if day not in record['overrides']]
 
 
 def parse_cme_affected_days(html):
