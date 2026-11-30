@@ -32,9 +32,21 @@ jobs:
               except Exception as exc:
                   print('ASSET',script,type(exc).__name__)
                   continue
-              for term in ['getTradingHoursData','getTradingHoursFilters','trading-hours/','tradingHours/','trading-hours?']:
-                  for match in list(re.finditer(re.escape(term),js,re.I))[:3]:
-                      print('FILTER',script,js[max(0,match.start()-190):match.end()+490])
+              if 'getTradingHoursData=function' in js:
+                  i=js.index('getTradingHoursData=function')
+                  print('FORMAT',js[i:i+1750])
+          import json
+          url='https://www.cmegroup.com/services/trading-hours-filters'
+          obj=json.loads(read(url))
+          print('FILTERS',str(obj)[:1200])
+          def walk(x):
+              if isinstance(x,dict):
+                  if any('2026-12-' in str(v) for v in x.values() if isinstance(v,str)):print('DEC',str(x)[:900])
+                  else:
+                      for v in x.values():walk(v)
+              if isinstance(x,list):
+                  for v in x:walk(v)
+          walk(obj)
           PYTHON
       - name: Record source check on evidence branch
         if: always()
