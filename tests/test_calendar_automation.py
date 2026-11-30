@@ -57,6 +57,15 @@ class AutomaticCalendarTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'sgx_official_rulebook_market_hours'):
             s.verify_sgx_cash_monitor([{'status':'ok','text':'unsupported browser'},*evidence[1:]])
 
+    def test_recovery_due_checks_only_risk_after_minimum_interval(self):
+        cal=r.validate(r.seed_path().read_bytes())['data']['calendars']['CN_EQ']
+        now=NOW.replace(month=12,day=20,hour=20)
+        state={'lastAttemptAt':(now-timedelta(hours=8)).isoformat(),'lastSourceSuccessAt':now.isoformat()}
+        self.assertEqual((True,'coverage_renewal_due'),s.should_check(cal,state,now,adapter='china-pair',recovery=True))
+        self.assertFalse(s.should_check(cal,state,now,adapter='china-pair')[0])
+        state['lastAttemptAt']=(now-timedelta(hours=2)).isoformat()
+        self.assertFalse(s.should_check(cal,state,now,adapter='china-pair',recovery=True)[0])
+
     def test_recovery_and_unverified_next_year_have_automatic_daily_checks(self):
         cal=r.validate(r.seed_path().read_bytes())['data']['calendars']['US_EQ']
         state={'lastAttemptAt':NOW.isoformat(),'parsedYears':['2026']}

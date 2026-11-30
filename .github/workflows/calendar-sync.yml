@@ -7,6 +7,10 @@ on:
         description: 立即检查全部已登记来源
         type: boolean
         default: false
+      recovery:
+        description: 仅按覆盖期限与来源失败策略追加补检（非强制全量）
+        type: boolean
+        default: false
       ops_request:
         description: 高级日历运维JSON；留空按正常规则检查
         type: string
@@ -52,9 +56,11 @@ jobs:
         if: inputs.ops_request == ''
         env:
           FORCE: ${{ (github.event_name == 'push' || inputs.force) && 'true' || 'false' }}
+          RECOVERY: ${{ inputs.recovery && 'true' || 'false' }}
         run: |
           args=()
           if [ "$FORCE" = true ]; then args+=(--force); fi
+          if [ "$RECOVERY" = true ]; then args+=(--recovery); fi
           python3 tools/calendar_sync.py "${args[@]}" | tee calendar-check.json
       - name: Run explicit calendar operations request
         if: inputs.ops_request != ''

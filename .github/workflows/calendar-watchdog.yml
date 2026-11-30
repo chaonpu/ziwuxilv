@@ -9,6 +9,8 @@ on:
         default: false
   schedule:
     - cron: '47 0 * * *'
+    # A bounded extra check after the normal morning source attempt.
+    - cron: '47 12 * * *'
   push:
     branches: [main]
     paths:

@@ -19,6 +19,7 @@ import urllib.request
 from urllib.parse import urlparse, urljoin, parse_qs, urlencode
 from zoneinfo import ZoneInfo
 from calendar_runtime import canonical, validate, require
+from calendar_watchdog import coverage_horizon, recovery_reason, automatically_publishable
 from calendar_automation import fetch_retry, discover_documents, future_record, save_venue_cache, load_venue_cache, sgx_cms_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -309,15 +310,21 @@ def verify_sgx_cash_monitor(records):
     return True
 
 
-def should_check(cal, health, now, force=False, *, adapter=None):
+def should_check(cal, health, now, force=False, *, adapter=None, recovery=False):
     next_year=str(now.year+1)
     missing=next_year not in cal['years'] or ('parsedYears' in health and next_year not in health['parsedYears'])
     rolling=adapter=='a50-cfd-reference'
-    daily=rolling or adapter=='sgx-cash-source-monitor' or (now.month>=10 and missing
-        and adapter!='source-monitor' and not (adapter or '').startswith('blocked-'))
+    policy={**health,'adapter':adapter or ''}
+    auto=automatically_publishable(policy)
+    near_end=auto and coverage_horizon(cal,now.date(),rolling=rolling)<=30
+    daily=rolling or adapter=='sgx-cash-source-monitor' or (auto and (near_end or now.month>=10 and missing))
     hours=24 if daily else 168
+    reason='rolling_reference_daily' if rolling else 'q4_missing_next_year' if daily and missing and now.month>=10 else 'coverage_renewal_daily' if near_end else 'weekly'
+    if recovery and not force:
+        extra=recovery_reason(cal,policy,now)
+        if extra:return True,extra
     previous=health.get('lastAttemptAt')
-    if not previous:return True,'rolling_reference_daily' if rolling else 'q4_missing_next_year' if daily else 'weekly'
+    if not previous:return True,reason
     try:
         prior=datetime.fromisoformat(previous)
         require(prior.tzinfo is not None,'ambiguous_check_timestamp')
@@ -331,7 +338,7 @@ def should_check(cal, health, now, force=False, *, adapter=None):
     # The weekly cron runs on Sunday, not the ISO Monday week boundary.
     week_start=lambda value:value.date()-timedelta(days=value.isoweekday()%7)
     period_changed=(now.date()>prior.date()) if daily else week_start(now)>week_start(prior)
-    return force or period_changed or age>=hours*3600, 'manual' if force else 'rolling_reference_daily' if rolling else 'q4_missing_next_year' if daily else 'weekly'
+    return force or period_changed or age>=hours*3600, 'manual' if force else reason
 
 
 class SameHostRedirect(urllib.request.HTTPRedirectHandler):
@@ -431,7 +438,7 @@ def accept(old, candidate, *, allow_unknown=False):
     return candidate
 
 
-def sync(root=ROOT, *, now=None, force=False, fetch=source_get):
+def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
     now=now or datetime.now(ZoneInfo('Asia/Shanghai'))
     index=json.loads((root/'calendars/current.json').read_bytes())
     raw=(root/index['path']).read_bytes();current=validate(raw)
@@ -443,7 +450,9 @@ def sync(root=ROOT, *, now=None, force=False, fetch=source_get):
     for key,cal in bundle['calendars'].items():
         state=health['calendars'].get(key,{})
         spec=SOURCES.get(key,{'adapter':'source-monitor','urls':list(dict.fromkeys(s for r in cal['years'].values() for s in r['sources']))})
-        due,reason=should_check(cal,state,now,force,adapter=spec['adapter'] if spec.get('publishEnabled',True) else 'source-monitor')
+        policy={**state,'capability':spec.get('capability',state.get('capability')),
+                'automaticFutureOnly':spec.get('automaticFutureOnly',False)}
+        due,reason=should_check(cal,policy,now,force,adapter=spec['adapter'] if spec.get('publishEnabled',True) else 'source-monitor',recovery=recovery)
         if not due:continue
         retained=[u for u in state.get('discovery',{}).get('urls',[]) if isinstance(u,str)
                   and any(re.fullmatch(p,u) for p in spec.get('documentPatterns',[]))]
@@ -504,7 +513,12 @@ def sync(root=ROOT, *, now=None, force=False, fetch=source_get):
                     result['formatHints']['tableRows']=[row for table in obj['tables'] for row in table][:24]
             return url,result
         except Exception as exc:
-            return url,{'status':'unavailable','reason':type(exc).__name__}
+            result={'status':'unavailable','reason':type(exc).__name__}
+            code=getattr(exc,'code',None)
+            if type(code) is int and 100<=code<=599:result['httpStatus']=code
+            if isinstance(exc,ValueError) and re.fullmatch(r'[a-zA-Z0-9_:-]{1,120}',str(exc)):
+                result['detail']=str(exc)
+            return url,result
     with ThreadPoolExecutor(max_workers=4) as pool:results=dict(pool.map(fetch_one,urls))
     changed=[];checked=[]
     for key,(spec,reason) in active.items():
@@ -513,6 +527,7 @@ def sync(root=ROOT, *, now=None, force=False, fetch=source_get):
         state={'lastAttemptAt':now.isoformat(timespec='seconds'),'cadence':reason,
                'adapter':spec['adapter'],'sourceResults':[{k:v for k,v in r.items() if k!='text'}|{'url':u} for u,r in zip(spec['urls'],records)]}
         if spec.get('capability'):state['capability']=spec['capability']
+        state['automaticFutureOnly']=spec.get('automaticFutureOnly',False)
         if spec.get('venueUrls'):state['venueSourceUrls']=spec['venueUrls']
         if key in discoveries:state['discovery']=discoveries[key]
         # A failed attempt must not erase the last successful source/verification
@@ -827,13 +842,22 @@ def sync(root=ROOT, *, now=None, force=False, fetch=source_get):
                 state['status']='published_unknown_provider_calendar' if any(c.startswith(key+':') for c in changed) else 'preserving_unknown_provider_calendar'
                 state['reason']='a50_provider_annual_schedule_unverified_future_dates_unknown'
             state.setdefault('status','verified_no_change' if not any(c.startswith(key+':') for c in changed) else 'published')
-            if not state.get('reviewedFallbackVenues') and not state.get('cachedVenues') and not state.get('referenceCache') and not state.get('reviewedHolidayReference') and not uncertainty_only:state['lastSourceSuccessAt']=now.isoformat(timespec='seconds')
+            degraded=bool(state.get('reviewedFallbackVenues') or state.get('cachedVenues') or
+                          state.get('referenceCache') or state.get('reviewedHolidayReference') or state.get('failedSourceYears'))
+            if degraded and any(r['status']=='unavailable' for r in state['sourceResults']):
+                state['recoverableSourceFailure']=True
+            if not degraded and not uncertainty_only:state['lastSourceSuccessAt']=now.isoformat(timespec='seconds')
             if candidates and not uncertainty_only and not state.get('reviewedHolidayReference'):state['lastVerifiedAt']=now.isoformat(timespec='seconds')
         except (ValueError,KeyError,TypeError,UnicodeError,OSError) as exc:
             bundle['calendars'][key]['years']=original_years
             changed=[c for c in changed if not c.startswith(key+':')]
             state['status']='held_preserving_active_calendar';state['reason']=str(exc)[:200]
-            state['recoverableSourceFailure']=any(r['status']=='unavailable' for r in records)
+            state['recoverableSourceFailure']=any(r['status']=='unavailable' for r in state['sourceResults'])
+        if state.get('recoverableSourceFailure'):
+            prior=previous.get('sourceFailureStreak',0)
+            state['sourceFailureStreak']=(prior if type(prior) is int and prior>=0 else 0)+1
+            state['sourceFailureSince']=previous.get('sourceFailureSince') or state['lastAttemptAt']
+        else:state['sourceFailureStreak']=0
         health['calendars'][key]=state;checked.append(key)
     new_raw=canonical(bundle);snapshot=validate(new_raw)
     # The seed is canonical; checks alone never change the active revision.
@@ -868,8 +892,10 @@ def sync(root=ROOT, *, now=None, force=False, fetch=source_get):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--force',action='store_true');args=parser.parse_args()
-    result=sync(force=args.force)
+    parser=argparse.ArgumentParser();parser.add_argument('--force',action='store_true')
+    parser.add_argument('--recovery',action='store_true',help='bounded coverage/source recovery for eligible calendars')
+    args=parser.parse_args()
+    result=sync(force=args.force,recovery=args.recovery)
     print(json.dumps(result,ensure_ascii=False,sort_keys=True))
     if __import__('os').environ.get('GITHUB_STEP_SUMMARY'):
         with open(__import__('os').environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as stream:
