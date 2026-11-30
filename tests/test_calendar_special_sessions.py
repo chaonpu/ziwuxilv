@@ -45,6 +45,39 @@ class CmeSpecialWindowsTest(unittest.TestCase):
         with self.assertRaises(CalendarUnavailable):
             validate(canonical(self.bundle))
 
+    def test_december_globex_groups_require_all_six_futures_and_agree(self):
+        from calendar_adapters import parse_cme_december_products
+        from calendar_ops import impact
+        groups={'ES':133,'NQ':146,'YM':318,'GC':437,'SI':458,'CL':425}
+        products=[]
+        def event(day,clock,kind):
+            return {'tradingDate':'2026-12-'+day,'eventTime':clock,'marketEventType':kind}
+        for symbol,product_id in groups.items():
+            clock='12:15' if symbol in ('ES','NQ','YM') else '12:45'
+            days={'23':[event('23','16:00','closed'),event('24','16:45','preopen'),event('24','17:00','open')],
+                  '24':[event('24',clock,'closed')],'25':[],'26':[]}
+            products.append({'id':product_id,'globex':symbol,'foi':'Futures','prodGroup':symbol,
+                             'tradingHours':{'schedules':[{'groupCode':symbol,'eventDate':'2026-12-'+day,
+                                                         'events':events} for day,events in days.items()]}})
+        payload={'props':{'hasEvents':True,'total':6,'pageTotal':1},'products':products}
+        def parse(obj):return parse_cme_december_products(json.dumps(obj),'2026-12-23')
+        windows=parse(payload)
+        self.assertEqual(795,windows['2026-12-24']['EQUITY_INDEX'][0]['endMinute'])
+        self.assertEqual(825,windows['2026-12-24']['METALS_ENERGY'][0]['endMinute'])
+        self.assertEqual([{'startMinute':0,'endMinute':1440,'tone':'CLOSED'}],windows['2026-12-25']['METALS_ENERGY'])
+        before=validate(canonical(self.bundle))
+        self.record['specialSessions'].update(windows)
+        assessment=impact(before,validate(canonical(self.bundle)),date(2026,12,1))
+        self.assertEqual({'CME_FUTURES':3},assessment['byCalendar'])
+        self.assertEqual(0,assessment['historicalChangedDays'])
+        changes=[('eventTime','12:14'),('marketEventType','settlement'),('tradingDate','2026-12-25')]
+        for field,value in changes:
+            broken=copy.deepcopy(payload)
+            broken['products'][0]['tradingHours']['schedules'][1]['events'][0][field]=value
+            with self.assertRaises(ValueError):parse(broken)
+        products.pop()
+        with self.assertRaises(ValueError):parse(payload)
+
     def test_automatic_affected_day_refresh_keeps_audited_hours(self):
         parsed = copy.deepcopy(self.record)
         parsed.pop("specialSessions")

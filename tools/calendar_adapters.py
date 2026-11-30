@@ -209,6 +209,57 @@ def apply_ice_december_2026(record, text):
     record['unknownDates']=[day for day in record['unknownDates'] if day not in record['overrides']]
 
 
+def parse_cme_december_products(text, start):
+    """Two reviewed four-day Globex schedules, expressed on New York civil dates."""
+    import json
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    require(start in ('2026-12-23','2026-12-30'), 'cme_unreviewed_event_window')
+    dates=[(date.fromisoformat(start)+timedelta(days=i)).isoformat() for i in range(4)]
+    groups={'ES':'EQUITY_INDEX','NQ':'EQUITY_INDEX','YM':'EQUITY_INDEX',
+            'GC':'METALS_ENERGY','SI':'METALS_ENERGY','CL':'METALS_ENERGY'}
+    ids={'ES':133,'NQ':146,'YM':318,'GC':437,'SI':458,'CL':425}
+    obj=json.loads(text)
+    require(isinstance(obj,dict) and isinstance(obj.get('props'),dict)
+            and obj['props'].get('hasEvents') is True and obj['props'].get('total')==6
+            and obj['props'].get('pageTotal')==1 and isinstance(obj.get('products'),list)
+            and len(obj['products'])==6, 'cme_product_response_incomplete')
+    result={}
+    seen=set()
+    for product in obj['products']:
+        symbol=product.get('globex')
+        require(symbol in ids and symbol not in seen and product.get('foi')=='Futures'
+                and product.get('id')==ids[symbol] and product.get('prodGroup')==symbol,
+                'cme_globex_product_identity')
+        seen.add(symbol)
+        schedules=product['tradingHours']['schedules']
+        require([r['eventDate'] for r in schedules]==dates and all(r['groupCode']==symbol for r in schedules),
+                'cme_product_event_dates')
+        prior,holiday,following,saturday=[r['events'] for r in schedules]
+        require([(e['tradingDate'],e['eventTime'],e['marketEventType']) for e in prior]==[
+                    (dates[0],'16:00','closed'),(dates[1],'16:45','preopen'),(dates[1],'17:00','open')]
+                and len(holiday)==1 and holiday[0]['marketEventType']=='closed'
+                and holiday[0]['tradingDate']==dates[1] and following==[] and saturday==[],
+                'cme_holiday_event_sequence')
+        clock=holiday[0]['eventTime']
+        require(re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',clock) is not None,'cme_invalid_event_clock')
+        ct=datetime.fromisoformat(dates[1]+'T'+clock).replace(tzinfo=ZoneInfo('America/Chicago'))
+        ny=ct.astimezone(ZoneInfo('America/New_York'))
+        minute=ny.hour*60+ny.minute
+        require(ny.date()==ct.date() and minute>0,'cme_close_outside_local_day')
+        for day in dates[1:]:
+            if not day.startswith('2026-12-'):continue
+            windows=([{'startMinute':0,'endMinute':minute,'tone':'OPEN'},
+                      {'startMinute':minute,'endMinute':1440,'tone':'CLOSED'}] if day==dates[1]
+                     else [{'startMinute':0,'endMinute':1440,'tone':'CLOSED'}])
+            by_group=result.setdefault(day,{})
+            group=groups[symbol]
+            require(by_group.get(group,windows)==windows,'cme_product_group_disagrees')
+            by_group[group]=windows
+    return result
+
+
 def parse_cme_affected_days(html):
     out = {}
     # Globex only: floor, clearing, BrokerTec and EBS are different calendars.

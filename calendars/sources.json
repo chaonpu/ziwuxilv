@@ -34,7 +34,9 @@
       "blockReason": "product_specific_holiday_hours_remain_unknown",
       "capability": "annual_partial_sessions",
       "urls": [
-        "https://www.cmegroup.com/trading-hours.html"
+        "https://www.cmegroup.com/trading-hours.html",
+        "https://www.cmegroup.com/services/trading-hours-by-product?id=133,146,318,437,458,425&pageNumber=1&pageSize=7&cleared=Futures&sortAsc=true&fromEventDate=2026-12-23&toEventDate=2026-12-26",
+        "https://www.cmegroup.com/services/trading-hours-by-product?id=133,146,318,437,458,425&pageNumber=1&pageSize=7&cleared=Futures&sortAsc=true&fromEventDate=2026-12-30&toEventDate=2027-01-02"
       ]
     },
     "CN_EQ": {
