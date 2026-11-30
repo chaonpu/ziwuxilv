@@ -1,12 +1,12 @@
 # 交易日历运行状态
 
-检查时间：2026-11-30T17:54:24+08:00
+检查时间：2026-11-30T18:30:27+08:00
 
-当前版本：`a5980954dadedb7f4955b11dd6348e4c86fc04fb75c408aaa79223e2983d6bc7`
+当前版本：`e80d84f434740dbdb4ceb321f4d57e335aa62d7a27f23a0dbae1b428ad212499`
 
 | 市场/产品 | 适配能力 | 现有覆盖年份 | 本次解析年份 | 最近来源状态 | 待处理原因 |
 |---|---|---|---|---|---|
-| A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | — | held_preserving_active_calendar | a50_cache_expired |
+| A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | 2026 | published_third_party_reference | reviewed_public_holiday_rows;both_live_holiday_sources_unavailable;not_sina_provider_guarantee |
 | BR_EQ | annual | 2026 | 2026 | verified_no_change | — |
 | CME_FUTURES | annual_partial_sessions | 2026 | 2026 | verified_future_preserving_history | 2026:candidate_changes_past_dates |
 | CN_EQ | annual | 2026 | 2026 | verified_no_change | — |
@@ -21,11 +21,11 @@
 | SA_EQ | annual_partial_sessions | 2026, 2027, 2028 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_removes_holiday |
 | SGX_NIKKEI | annual | 2026, 2027, 2028 | 2026 | verified_no_change | only_complete_official_vector_calendar_years_are_parsed |
 | SG_EQ | annual_partial_sessions | 2026, 2027 | — | verified_no_change | sgx_primary_trading_page_unsupported_in_cloud_no_automatic_year_rollover |
-| TW_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
+| TW_EQ | annual | 2026, 2027 | — | held_preserving_active_calendar | official_source_unavailable |
 | UK_EQ | annual | 2026, 2027, 2028 | 2027, 2028 | verified_no_change | — |
 | US_EQ | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | official_source_unavailable |
 
-A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-10-31 至 2026-11-27；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
+A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-12-01 至 2026-12-31；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
 
 自动维护：发现、校验、未来发布、失败恢复均无需手动派发；今天及历史日期保持不变。
 提供方日历未核准：无。缺失或冲突资料不会被当作已确认时段。
