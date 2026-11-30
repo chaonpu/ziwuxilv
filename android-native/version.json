@@ -1,10 +1,10 @@
 {
-  "versionCode": 228,
-  "versionName": "3.4.5",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.4.5/ziwuxilv-native-v3.4.5.apk",
-  "apkSha256": "bd065d495a87b32d844150528041f7760a924767e0d976591210715de525f66f",
+  "versionCode": 229,
+  "versionName": "3.4.6",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.4.6/ziwuxilv-native-v3.4.6.apk",
+  "apkSha256": "86ea9cf9817435bcfbf73f20903f0157badde0eb130f48970cf44b8ef01b19c4",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "341ffb1f5a0571fa7b8f422463231e59f6c123b3",
-  "updateLog": "v3.4.5：\n1. 重新设计讨论区顶部，将标题、数量、排序和刷新合并为操作栏，来源使用紧凑选中标签，社区入口集中展示。\n2. 补齐上证指数等九个已验证指数，以及A股场内基金、美股ETF的新浪讨论来源，统一入口规则。\n3. 修正场内基金在不同社区的代码映射，避免基金与同号债券讨论混淆，并修复帖子提及其他证券时被误拒绝的问题。\n4. 历史日期按源站实际信息显示，打开详情后补全可取得的真实年份；保留跨年先后顺序，移除“未核验”提示。",
+  "sourceCommit": "67f90cb99c5c3cb344c77239ad5abc66d06e6f35",
+  "updateLog": "v3.4.6：\n1. 扩展港股、B股、可转债、国内外指数、期货、商品、外汇和期权讨论适配，区分对应社区与同品种讨论。\n2. 新浪帖子在列表阶段直接显示完整发布时间，修复旧帖需点击后补时间及点击后时间变化的问题。\n3. 新增同花顺公开热门讨论，按证券代码和市场匹配，可读取公开原帖正文并显示真实评论数。\n4. 修复刷新与历史分页缓存衔接，校验来源社区身份；比特币增加新浪币种社区，暂无对应来源的标的如实提示。",
   "forceUpdate": false
 }
