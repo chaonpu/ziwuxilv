@@ -108,6 +108,22 @@ class ExtendedAdaptersTests(unittest.TestCase):
         self.assertIn('2026-11-27',unknown['2026']['unknownDates'])
         with self.assertRaises(ValueError):a.parse_ice_brent('ICE homepage')
 
+    def test_ice_december_trading_ceases_column_and_regular_day(self):
+        appendix=(FIX/'ice-brent-december-2026.txt').read_text()
+        digest='518da0a932f71d81bd1f04b09ecd6598731531f90d587382dbcf3e3b23e0ac1e'
+        source=ice()+'\n'+appendix
+        record=a.parse_ice_brent(source,digest)['2026']
+        self.assertEqual({'closeMinute':1140},record['overrides']['2026-12-24'])
+        self.assertEqual({'closeMinute':1200},record['overrides']['2026-12-31'])
+        self.assertEqual({},record['overrides']['2026-12-28'])
+        self.assertIn('2026-12-25',record['holidays'])
+        self.assertNotIn('2026-12-28',record['unknownDates'])
+        for change in [('Trading ceases','Settlement'),('19:00 (GMT)','18:30 (GMT)'),
+                       ('Precious Metal Contracts','Brent Futures and Options')]:
+            with self.assertRaises(ValueError):
+                a.parse_ice_brent(source.replace(*change),digest)
+        self.assertIn('2026-12-24',a.parse_ice_brent(source,'changed')['2026']['unknownDates'])
+
     def test_cme_global_holidays_are_unknown_instead_of_uniform_product_closures(self):
         parsed=a.parse_cme_affected_days(cme())
         self.assertEqual({'2026'},set(parsed));self.assertFalse(parsed['2026']['holidays'])
