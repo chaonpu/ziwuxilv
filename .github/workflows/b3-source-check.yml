@@ -1,50 +1,31 @@
-name: Verify automatic calendar discovery
+name: Read back automatic calendar discovery release
 on:
   push:
     branches: [check/b3-official-pdf]
 permissions:
   contents: read
 jobs:
-  check:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: fix/discover-official-schedules
-      - run: |
-          if ! command -v pdftotext; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
-          python -m unittest discover -s tests -p 'test_calendar_*.py'
+        with: {ref: main}
       - run: |
           PYTHONPATH=tools python - <<'PY'
-          from unittest.mock import patch
-          from calendar_sync import sync,should_check
-          from calendar_ops import impact,snapshot
-          from pathlib import Path
-          import json
+          from calendar_runtime import remote,day_rule
+          from calendar_ops import impact
           from datetime import date
-          root=Path.cwd()
-          _,before=snapshot(root)
-          def select(cal,state,now,force,**kw):
-              return should_check(cal,state,now,force,**kw) if kw['adapter'] in ('b3-equities-annual','ice-brent-pdf','cme-globex-affected-days') else (False,'separate')
-          with patch('calendar_sync.should_check',select):
-              print('RESULT',sync(root,force=True))
-          h=json.loads((root/'calendars/health.json').read_bytes())['calendars']
-          for k in ('BR_EQ','CME_FUTURES','ICE_BRENT'):
-              print('STATE',k,{f:h[k].get(f) for f in ('circularDiscovery','verifiedProductWindows','failedProductWindows','appendixVerifiedYears','failedSourceYears','status','reason')})
-          _,after=snapshot(root)
-          diff=impact(before,after,date.today())
-          print('DIFF',diff['byCalendar'],diff['historicalChangedDays'],after['revision'])
-          assert diff['historicalChangedDays']==0 and diff['byCalendar']=={'ICE_BRENT':4}
-          assert h['BR_EQ']['circularDiscovery']['2027']['status']=='verified_official_circular'
-          assert h['CME_FUTURES']['verifiedProductWindows']=={'2026-12-24':['2026-12-24','2026-12-25','2026-12-26'],'2026-12-31':['2026-12-31']}
-          assert h['ICE_BRENT']['appendixVerifiedYears']==['2026','2027']
-          old=before['data']['calendars'];new=after['data']['calendars']
-          assert all(new[k]==v for k,v in old.items() if k!='ICE_BRENT')
-          assert new['ICE_BRENT']['years']['2026']==old['ICE_BRENT']['years']['2026']
-          from calendar_runtime import day_rule
-          expected={24:780,27:None,28:None,31:1200}
-          for day,minute in expected.items():
-              rule=day_rule(after,'ICE_BRENT',f'2027-12-{day}')
+          prior='bfbd30bc649286dec0a4a66e6ca7aa6e7f00484b9023299f9223082c8bf84ab2'
+          raw,active=remote()
+          pinned,_=remote(active['revision'])
+          _,old=remote(prior)
+          assert raw==pinned
+          delta=impact(old,active,date.today())
+          assert delta['historicalChangedDays']==0 and delta['byCalendar']=={'ICE_BRENT':4}
+          for k in ('BR_EQ','CME_FUTURES','A50_CFD'):
+              assert active['data']['calendars'][k]==old['data']['calendars'][k]
+          for d,minute in [(24,780),(27,None),(28,None),(31,1200)]:
+              rule=day_rule(active,'ICE_BRENT',f'2027-12-{d}')
               assert rule['kind']=='NORMAL' and rule.get('closeMinute')==minute
-              print('VERIFIED',day,rule)
+          print('PUBLIC_READBACK',active['revision'],len(raw),delta['byCalendar'],delta['historicalChangedDays'])
           PY
