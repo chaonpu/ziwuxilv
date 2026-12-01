@@ -268,8 +268,21 @@ def recover(report, env, send=request, *, drill=False):
 
 def wait_recovery(run_id, read, *, timeout=780):
     deadline = time.monotonic() + timeout
+    path = '/repos/' + REPO + '/actions/runs/' + str(run_id)
+    # The dispatch response can expose the ID before the run detail is visible.
+    visibility_retries = 4
     while time.monotonic() < deadline:
-        run = read('/repos/' + REPO + '/actions/runs/' + str(run_id))
+        try:
+            run = read(path)
+        except urllib.error.HTTPError as exc:
+            if exc.code != 404 or not visibility_retries:
+                raise
+            visibility_retries -= 1
+            print(json.dumps({'event': 'calendar_recovery_awaiting_visibility',
+                              'recoveryRunId': run_id, 'retryInSeconds': 15}), flush=True)
+            time.sleep(15)
+            continue
+        visibility_retries = 0
         if (run.get('id') != run_id or run.get('head_branch') != 'main'
                 or run.get('event') != 'workflow_dispatch' or run.get('run_attempt') != 1
                 or run.get('path', '').split('@')[0] != '.github/workflows/' + WORKFLOW):
@@ -306,6 +319,7 @@ def main():
         parser.error('--drill requires --recover')
     token = os.environ.get('GH_TOKEN', '')
     read = lambda path: request(path, token=token)
+    report = {}
     try:
         report = inspect_remote(read)
         if args.recover:
@@ -328,9 +342,14 @@ def main():
                      or report.get('recoveryResult', 'success') != 'success'
                      or (report['recoveryDecision'] == 'recovery_due' and not args.recover)) else 0
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        print(json.dumps({'status': 'unavailable', 'reason': type(exc).__name__,
-                          'httpStatus': getattr(exc, 'code', None), 'dispatched': 0}), flush=True)
-        print('::error title=交易日历监测不可用::无法确认最新状态；未盲目重试补检。')
+        error = {'status': 'unavailable', 'reason': type(exc).__name__,
+                 'httpStatus': getattr(exc, 'code', None)}
+        if report.get('recoveryRunId'):
+            emit({**report, **error})
+            print('::error title=交易日历监测不可用::补检已派发，后续状态读取失败。请查看摘要中的补检运行。')
+        else:
+            print(json.dumps({**error, 'dispatched': 0}), flush=True)
+            print('::error title=交易日历监测不可用::无法确认最新状态；未盲目重试补检。')
         return 2
 
 
