@@ -1,10 +1,10 @@
 {
-  "versionCode": 235,
-  "versionName": "3.5.1",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.1/ziwuxilv-native-v3.5.1.apk",
-  "apkSha256": "ec3d667d8d26ea31ceae09db3aadf186a9103d70006ced4d6fef0ea48a1faed3",
+  "versionCode": 236,
+  "versionName": "3.5.2",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.2/ziwuxilv-native-v3.5.2.apk",
+  "apkSha256": "d8e1a413f3da1f316f2dc16821ee16cb6bf2a192ffa8efdd20133218bcc42df9",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "9a989e5490df44977b068352fbadd3b7aa3b920d",
-  "updateLog": "v3.5.1：\n修复费城半导体指数常规分时收盘点与新浪后续指数修订报价不同时整图不可用的问题。保留真实原生分时，终值由同源日K独立确认后按原报价时间单独展示，不回填交易分钟、不虚构成交量、不放宽盘中及日K校验。",
+  "sourceCommit": "4d69bb48f7bef8d41b7b6a608c20341a7799e797",
+  "updateLog": "v3.5.2：\n优化费城半导体指数收盘分时显示：同源日K确认的最终指数修订点压缩非交易时间并连续接入原生曲线，消除收盘后的空白和孤立末点。保留真实分时、收盘及修订时间，不补造分钟或成交量，实际交易分钟缺口仍正常告警。",
   "forceUpdate": false
 }
