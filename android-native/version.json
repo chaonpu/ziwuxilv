@@ -1,10 +1,10 @@
 {
-  "versionCode": 232,
-  "versionName": "3.4.9",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.4.9/ziwuxilv-native-v3.4.9.apk",
-  "apkSha256": "dbc7974efc93e2f22dbbc066e923d3683935a9e44ac6eb8cd629a7adf4975fa4",
+  "versionCode": 234,
+  "versionName": "3.5.0",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.0/ziwuxilv-native-v3.5.0.apk",
+  "apkSha256": "ee3f42dec6dd57cde680a995c0259eb0b760edb0052d5f1897ad8503951de70c",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "51ba849006a6fd4775adc2bc69b11a4b1d01dc3f",
-  "updateLog": "v3.4.9：\n全市场交易日历临近未知日期时自动缩短检查间隔，APP持续前台使用时也检查公共日历；修复丢失缓存与旧ETag造成的日历更新阻塞。稳定A50实时活动证据与行情判断时钟，不延长180秒有效期、不覆盖明确休市、不修改历史日历。",
+  "sourceCommit": "64d75b662e488099bd1845b6eed45751f9cbf66b",
+  "updateLog": "v3.5.0：\n修复A50期货CFD相邻夜盘和日盘原生分时在参考日历待核验时退化成24小时坐标的问题；用原始同源成交证据恢复常规休盘压缩，保留真实采样缺口、全部有效原始价格和成交量，不更改交易日历或行情状态。保留费城半导体指数收盘报价核验及冷启动加载修复。",
   "forceUpdate": false
 }
