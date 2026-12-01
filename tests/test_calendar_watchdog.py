@@ -287,6 +287,56 @@ class WatchdogTests(unittest.TestCase):
         self.assertEqual(result['recoveryDecision'], 'dispatch_response_uncertain_no_retry')
         self.assertEqual(calls, [1])
 
+    def test_new_recovery_run_becomes_visible_after_404(self):
+        path = '/repos/chaonpu/ziwuxilv/actions/runs/9'
+        queued = {**self.sample_run(9, 'queued', None), 'run_attempt': 1}
+        completed = {**self.sample_run(9), 'run_attempt': 1}
+        read = MagicMock(side_effect=[HTTPError(path, 404, 'missing', {}, None), queued, completed])
+        with patch.object(watch.time, 'sleep') as sleep:
+            self.assertEqual(watch.wait_recovery(9, read), 'success')
+        self.assertEqual([call.args for call in read.call_args_list], [(path,)] * 3)
+        self.assertEqual(sleep.call_count, 2)
+
+    def test_new_recovery_run_persistent_404_has_a_bounded_visibility_window(self):
+        path = '/repos/chaonpu/ziwuxilv/actions/runs/9'
+        read = MagicMock(side_effect=[HTTPError(path, 404, 'missing', {}, None) for _ in range(5)])
+        with patch.object(watch.time, 'sleep') as sleep, self.assertRaises(HTTPError) as error:
+            watch.wait_recovery(9, read)
+        self.assertEqual(error.exception.code, 404)
+        self.assertEqual([call.args for call in read.call_args_list], [(path,)] * 5)
+        self.assertEqual([call.args for call in sleep.call_args_list], [(15,)] * 4)
+
+    def test_recovery_does_not_retry_denied_access_or_a_disappearing_run(self):
+        path = '/repos/chaonpu/ziwuxilv/actions/runs/9'
+        queued = {**self.sample_run(9, 'queued', None), 'run_attempt': 1}
+        for code, prior in ((401, []), (403, []), (404, [queued])):
+            read = MagicMock(side_effect=[*prior, HTTPError(path, code, 'unavailable', {}, None)])
+            with self.subTest(code=code), patch.object(watch.time, 'sleep') as sleep, \
+                    self.assertRaises(HTTPError) as error:
+                watch.wait_recovery(9, read)
+            self.assertEqual(error.exception.code, code)
+            self.assertEqual([call.args for call in read.call_args_list], [(path,)] * (len(prior) + 1))
+            self.assertEqual(sleep.call_count, len(prior))
+
+    def test_tracking_errors_preserve_the_confirmed_dispatch_in_the_final_report(self):
+        report = {**self.assess(), 'recoveryDecision': 'recovery_due'}
+        accepted = {**report, 'recoveryDecision': 'recovery_dispatched', 'dispatched': 1, 'recoveryRunId': 9}
+        for stage in ('wait', 'recheck'):
+            error = HTTPError('https://api.github.com', 403, 'unavailable', {}, None)
+            with self.subTest(stage=stage), patch.object(sys, 'argv', ['watchdog', '--recover']), \
+                    patch.object(watch, 'inspect_remote', side_effect=[report, error]) as inspect, \
+                    patch.object(watch, 'recover', return_value=accepted.copy()) as recover, \
+                    patch.object(watch, 'wait_recovery', side_effect=[error if stage == 'wait' else 'success']), \
+                    patch('builtins.print') as output:
+                self.assertEqual(watch.main(), 2)
+                recover.assert_called_once()
+                self.assertEqual(inspect.call_count, 1 if stage == 'wait' else 2)
+                records = [json.loads(call.args[0]) for call in output.call_args_list
+                           if call.args and str(call.args[0]).startswith('{')]
+                self.assertEqual(records[-1]['status'], 'unavailable')
+                self.assertEqual(records[-1]['dispatched'], 1)
+                self.assertEqual(records[-1]['recoveryRunId'], 9)
+
     def test_snapshot_and_health_are_read_at_same_commit_and_blob_checked(self):
         commit = 'a' * 40
         revision = self.snapshot['revision']
