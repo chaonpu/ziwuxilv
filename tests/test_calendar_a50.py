@@ -102,6 +102,39 @@ class A50ReferenceTests(unittest.TestCase):
         ref=a.reference_schedule(IDENTITY,a.normalize_au_holiday_html(partial,SG_NOW.date()),SPEC,SG_NOW.date())
         self.assertEqual('UNKNOWN',ref['exceptions']['2026-12-25'])
 
+    def test_canada_fallback_preserves_reference_scope_and_never_imports_et_clocks(self):
+        ca_url='https://www.forex.com/en-ca/help-and-support/market-trading-hours/'
+        spec=s.SOURCES['A50_CFD']
+        self.assertIn(ca_url,spec['holidayAdditionalUrls'])
+        body=sg_html().replace('Upcoming Holidays All times listed are SGT.',
+                                'All times listed below are ET:')
+        normalized=a.normalize_ca_holiday_html(body,SG_NOW.date())
+        ref=a.reference_schedule(IDENTITY,normalized,SPEC,SG_NOW.date())
+        self.assertEqual('CLOSED',ref['exceptions']['2026-12-25'])
+        self.assertEqual('2026-12-31',ref['end'])
+        self.assertEqual(['09:00-16:30','17:00-05:15+1'],ref['regularSessions'])
+        partial=body.replace('NO TRADING','CLOSE 1PM')
+        ref=a.reference_schedule(IDENTITY,a.normalize_ca_holiday_html(partial,SG_NOW.date()),SPEC,SG_NOW.date())
+        self.assertEqual('UNKNOWN',ref['exceptions']['2026-12-25'])
+        for invalid in (body.replace(' ET:', ' GMT:'),body.replace('China A50','MSCI China A50 Connect')):
+            with self.assertRaises(ValueError):a.normalize_ca_holiday_html(invalid,SG_NOW.date())
+        sources={spec['urls'][0]:IDENTITY,spec['urls'][2]:SPEC,ca_url:body}
+        with tempfile.TemporaryDirectory() as td,patch.dict(s.SOURCES,{'A50_CFD':spec},clear=True):
+            root=Path(td);before=baseline();rev=before['revision']
+            (root/'calendars/releases').mkdir(parents=True);path='calendars/releases/'+rev+'.json'
+            (root/path).write_bytes(r.canonical(before['data']))
+            (root/'calendars/current.json').write_bytes(r.canonical({'schemaVersion':1,'sha256':rev,'path':path}))
+            def fetch(url):
+                if url not in sources:raise OSError('other region unavailable')
+                return sources[url].encode()
+            result=s.sync(root,force=True,now=SG_NOW,fetch=fetch)
+            self.assertEqual(['A50_CFD:2026'],result['changedCalendars'])
+            state=json.loads((root/'calendars/health.json').read_bytes())['calendars']['A50_CFD']
+            self.assertEqual(ca_url,state['referenceSourceUrl'])
+            self.assertFalse(state['providerScheduleVerified'])
+            self.assertEqual(SG_NOW.isoformat(timespec='seconds'),state['lastSourceSuccessAt'])
+            self.assertEqual(0,ops.impact(before,ops.snapshot(root)[1],SG_NOW.date())['historicalChangedDays'])
+
     def test_singapore_holiday_table_keeps_product_clock_and_window(self):
         normalized=a.normalize_sg_holiday_html(sg_html(),SG_NOW.date())
         ref=a.reference_schedule(IDENTITY,normalized,SPEC,SG_NOW.date())

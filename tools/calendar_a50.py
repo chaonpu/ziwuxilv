@@ -18,8 +18,12 @@ def normalize_au_holiday_html(holiday_html,today):
     return normalize_regional_holiday_html(holiday_html,today,'AU')
 
 
+def normalize_ca_holiday_html(holiday_html,today):
+    return normalize_regional_holiday_html(holiday_html,today,'CA')
+
+
 def normalize_regional_holiday_html(holiday_html, today, region):
-    """Normalize the official Singapore holiday table, not its different clock.
+    """Normalize a registered regional holiday table, not its different clock.
 
     The raw source hash and exact URL are preserved by the existing cache.
     Product, timezone, current-year footer and weekday/date agreement are
@@ -32,7 +36,9 @@ def normalize_regional_holiday_html(holiday_html, today, region):
     scope=(region=='SG' and 'market hours and holidays' in lower and 'upcoming holidays' in lower
            and 'all times listed are sgt' in lower) or (
            region=='AU' and 'forex.com trading hours' in lower and 'market holidays' in lower
-           and 'all times listed below are aest' in lower)
+           and 'all times listed below are aest' in lower) or (
+           region=='CA' and 'market hours and holidays' in lower
+           and 'all times listed below are et' in lower)
     require(scope and re.search(r'©\s*FOREX\.COM\s*'+str(today.year),plain,re.I),
             'a50_sg_reference_page_scope_or_year_invalid')
     months=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec')

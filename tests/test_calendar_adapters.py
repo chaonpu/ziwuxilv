@@ -39,6 +39,12 @@ class AnnualAdaptersTests(unittest.TestCase):
         for body in (table(rows),scope+table(rows[:-4]),scope+table(rows+rows[-1:])):
             with self.assertRaises(ValueError):sync.parse_nasdaq_market_activity(body)
 
+    def test_twse_uses_current_official_rwd_language_endpoints(self):
+        self.assertEqual(sync.SOURCES['TW_EQ']['urls'],[
+            'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json',
+            'https://www.twse.com.tw/rwd/en/holidaySchedule/holidaySchedule?response=json'])
+        self.assertTrue(sync.SOURCES['TW_EQ']['yearQuery'])
+
     def test_twse_two_languages_agree_and_open_days_are_not_holidays(self):
         first=sync.parse_twse(json.dumps(fixture('twse-2026-zh.json')))
         second=sync.parse_twse(json.dumps(fixture('twse-2026-en.json')),english=True)

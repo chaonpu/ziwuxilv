@@ -596,7 +596,8 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 state['sourceMode']='provider_uncertainty_policy'
             elif spec['adapter']=='a50-cfd-reference':
                 from calendar_a50 import (reference_schedule,apply_reference,save_reference_cache,
-                                          load_reference_cache,normalize_sg_holiday_html,normalize_au_holiday_html,load_reviewed_reference)
+                                          load_reference_cache,normalize_sg_holiday_html,normalize_au_holiday_html,
+                                           normalize_ca_holiday_html,load_reviewed_reference)
                 require(records[0]['status']=='ok' and records[2]['status']=='ok','a50_identity_or_contract_source_unavailable')
                 identity=records[0]['text'];contracts=records[2]['text']
                 alternate=spec.get('holidayAlternativeUrl')
@@ -618,7 +619,14 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                         _,backup=fetch_one(url);backup_records[url]=backup
                         state['sourceResults'].append({k:v for k,v in backup.items() if k!='text'}|{'url':url})
                         if backup['status']!='ok':continue
-                        normalizer=normalize_sg_holiday_html if url==alternate else normalize_au_holiday_html
+                        normalizers={
+                            '/en-sg/':normalize_sg_holiday_html,
+                            '/en-au/':normalize_au_holiday_html,
+                            '/en-ca/':normalize_ca_holiday_html,
+                        }
+                        region=next((p for p in normalizers if urlparse(url).path.startswith(p)),None)
+                        require(region is not None,'a50_reference_region_unregistered')
+                        normalizer=normalizers[region]
                         holiday_html=normalizer(backup['text'],now.date())
                         try:reference=reference_schedule(identity,holiday_html,contracts,now.date())
                         except ValueError as exc:

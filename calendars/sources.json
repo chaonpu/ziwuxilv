@@ -16,7 +16,8 @@
         "https://www.forex.com/cn/-/media/project/gain-capital/forex/documents/forms/fxall-g2-cfd-contract-details.pdf"
       ],
       "holidayAdditionalUrls": [
-        "https://www.forex.com/en-au/help-and-support/market-trading-hours/"
+        "https://www.forex.com/en-au/help-and-support/market-trading-hours/",
+        "https://www.forex.com/en-ca/help-and-support/market-trading-hours/"
       ]
     },
     "BR_EQ": {
@@ -204,7 +205,7 @@
       "adapter": "twse-pair",
       "automaticFutureOnly": true,
       "urls": [
-        "https://www.twse.com.tw/holidaySchedule/holidaySchedule?response=json",
+        "https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json",
         "https://www.twse.com.tw/rwd/en/holidaySchedule/holidaySchedule?response=json"
       ],
       "yearQuery": true

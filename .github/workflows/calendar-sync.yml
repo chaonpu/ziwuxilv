@@ -19,6 +19,9 @@ on:
     # Daily tick: normal sources remain weekly; Q4 missing official years and
     # transport failures recover daily. Unsupported providers remain weekly.
     - cron: '17 0 * * *'
+    # Independent afternoon recovery tick: only due sources, never force all.
+    # The same maintenance lock and minimum attempt interval prevent overlap.
+    - cron: '17 7 * * *'
   push:
     branches: [main]
     paths:
@@ -56,7 +59,7 @@ jobs:
         if: inputs.ops_request == ''
         env:
           FORCE: ${{ (github.event_name == 'push' || inputs.force) && 'true' || 'false' }}
-          RECOVERY: ${{ inputs.recovery && 'true' || 'false' }}
+          RECOVERY: ${{ (inputs.recovery || github.event.schedule == '17 7 * * *') && 'true' || 'false' }}
         run: |
           args=()
           if [ "$FORCE" = true ]; then args+=(--force); fi
