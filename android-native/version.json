@@ -1,10 +1,10 @@
 {
-  "versionCode": 234,
-  "versionName": "3.5.0",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.0/ziwuxilv-native-v3.5.0.apk",
-  "apkSha256": "ee3f42dec6dd57cde680a995c0259eb0b760edb0052d5f1897ad8503951de70c",
+  "versionCode": 235,
+  "versionName": "3.5.1",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.1/ziwuxilv-native-v3.5.1.apk",
+  "apkSha256": "ec3d667d8d26ea31ceae09db3aadf186a9103d70006ced4d6fef0ea48a1faed3",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "64d75b662e488099bd1845b6eed45751f9cbf66b",
-  "updateLog": "v3.5.0：\n修复A50期货CFD相邻夜盘和日盘原生分时在参考日历待核验时退化成24小时坐标的问题；用原始同源成交证据恢复常规休盘压缩，保留真实采样缺口、全部有效原始价格和成交量，不更改交易日历或行情状态。保留费城半导体指数收盘报价核验及冷启动加载修复。",
+  "sourceCommit": "9a989e5490df44977b068352fbadd3b7aa3b920d",
+  "updateLog": "v3.5.1：\n修复费城半导体指数常规分时收盘点与新浪后续指数修订报价不同时整图不可用的问题。保留真实原生分时，终值由同源日K独立确认后按原报价时间单独展示，不回填交易分钟、不虚构成交量、不放宽盘中及日K校验。",
   "forceUpdate": false
 }
