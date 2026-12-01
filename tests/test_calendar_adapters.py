@@ -3,7 +3,7 @@
 Fixtures contain only annual table cells/JSON, never full exchange webpages.
 """
 from copy import deepcopy
-from datetime import datetime
+from datetime import datetime,timedelta
 from html import escape
 import json
 from pathlib import Path
@@ -44,6 +44,40 @@ class AnnualAdaptersTests(unittest.TestCase):
             'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json',
             'https://www.twse.com.tw/rwd/en/holidaySchedule/holidaySchedule?response=json'])
         self.assertTrue(sync.SOURCES['TW_EQ']['yearQuery'])
+
+    def test_twse_alternating_transport_failure_uses_only_recent_opposite_language(self):
+        from calendar_twse import pair,load,pointer
+        import hashlib
+        now=datetime(2026,10,23,9,tzinfo=ZoneInfo('Asia/Shanghai'))
+        urls=[u+'&date=20260101' for u in sync.SOURCES['TW_EQ']['urls']]
+        def record(name):
+            body=json.dumps(fixture(name))
+            return {'status':'ok','text':body,'sha256':hashlib.sha256(body.encode()).hexdigest()}
+        zh=record('twse-2026-zh.json');en=record('twse-2026-en.json')
+        unavailable={'status':'unavailable'}
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            with self.assertRaisesRegex(ValueError,'twse_year_transport_unavailable'):
+                pair(root,urls,[zh,unavailable],'2026',now,sync.parse_twse)
+            self.assertTrue(pointer(root,urls[0]).is_file())
+            annual,proofs=pair(root,urls,[unavailable,en],'2026',now+timedelta(hours=8),sync.parse_twse)
+            self.assertEqual(18,len(annual['2026']['holidays']))
+            self.assertEqual(urls[0],proofs[0]['sourceUrl'])
+            self.assertEqual(now.isoformat(timespec='seconds'),proofs[0]['sourceCheckedAt'])
+            with self.assertRaisesRegex(ValueError,'twse_both_languages_unavailable'):
+                pair(root,urls,[unavailable,unavailable],'2026',now+timedelta(hours=9),sync.parse_twse)
+            # A reachable conflicting document must not be replaced by cache.
+            bad=deepcopy(zh);obj=json.loads(bad['text'])
+            obj['data']=[r for r in obj['data'] if r[0]!='2026-10-26']
+            bad['text']=json.dumps(obj);bad['sha256']=hashlib.sha256(bad['text'].encode()).hexdigest()
+            with self.assertRaisesRegex(ValueError,'twse_official_sources_conflict'):
+                pair(root,urls,[bad,en],'2026',now+timedelta(hours=9),sync.parse_twse)
+            with self.assertRaisesRegex(ValueError,'twse_cache_expired'):
+                load(root,urls[1],'2026',True,now+timedelta(days=4),sync.parse_twse)
+            invalid={'status':'ok','text':'<html>error</html>','sha256':'a'*64}
+            with self.assertRaises(ValueError):
+                pair(root,urls,[invalid,en],'2026',now+timedelta(hours=10),sync.parse_twse)
+            self.assertFalse(pointer(root,urls[0]).exists())
 
     def test_twse_two_languages_agree_and_open_days_are_not_holidays(self):
         first=sync.parse_twse(json.dumps(fixture('twse-2026-zh.json')))

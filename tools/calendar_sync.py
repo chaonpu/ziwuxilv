@@ -704,18 +704,18 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             elif spec['adapter']=='jpx-annual':
                 candidates=parse_jpx(records[0]['text'])
             elif spec['adapter']=='twse-pair':
-                candidates={};unpublished=[];failed={};verified={}
+                from calendar_twse import pair
+                candidates={};unpublished=[];failed={};verified={};cached={}
                 for i in range(0,len(records),2):
                     year=re.search(r'&date=(20\d{2})0101$',spec['urls'][i])[1]
                     try:
-                        require(all(r['status']=='ok' for r in records[i:i+2]),'twse_year_transport_unavailable')
-                        first=parse_twse(records[i]['text']);second=parse_twse(records[i+1]['text'],english=True)
-                        require(first.keys()==second.keys(),'twse_official_year_conflict')
+                        first,proofs=pair(root,spec['urls'][i:i+2],records[i:i+2],year,now,parse_twse)
                         if not first:unpublished.append(year);continue
-                        require(set(first)=={year} and set(first[year]['holidays'])==set(second[year]['holidays']),'twse_official_sources_conflict')
                         candidates[year]=first[year];verified[year]=spec['urls'][i:i+2]
-                    except (ValueError,KeyError,TypeError) as exc:failed[year]=str(exc)[:150]
-                state.update(unpublishedYears=unpublished,failedSourceYears=failed,verifiedSourceUrlsByYear=verified)
+                        if proofs:cached[year]=proofs
+                    except (ValueError,KeyError,TypeError,OSError) as exc:failed[year]=str(exc)[:150]
+                state.update(unpublishedYears=unpublished,failedSourceYears=failed,verifiedSourceUrlsByYear=verified,
+                             twseCachedSourceProofsByYear=cached)
                 require(bool(candidates),'twse_no_published_years')
             elif spec['adapter']=='lse-annual':candidates=parse_lse(records[0]['text'])
             elif spec['adapter']=='xetra-annual':candidates=parse_xetra(records[0]['text'])
@@ -1020,6 +1020,9 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             elif state.get('reviewedFallbackVenues'):
                 state['status']='published_with_reviewed_fallback' if any(c.startswith(key+':') for c in changed) else 'verified_with_reviewed_fallback'
                 state['reason']='year_bounded_official_notice_review_used_for:'+','.join(state['reviewedFallbackVenues'])
+            elif state.get('twseCachedSourceProofsByYear'):
+                state['status']='published_with_validated_cache' if any(c.startswith(key+':') for c in changed) else 'verified_with_validated_cache'
+                state['reason']='twse_live_and_cached_official_language_consensus'
             elif state.get('cachedVenues'):
                 state['status']='published_with_validated_cache' if any(c.startswith(key+':') for c in changed) else 'verified_with_validated_cache'
                 state['reason']='bounded_previous_official_parse_used_for:'+','.join(state['cachedVenues'])
@@ -1028,7 +1031,8 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 state['reason']='a50_provider_annual_schedule_unverified_future_dates_unknown'
             state.setdefault('status','verified_no_change' if not any(c.startswith(key+':') for c in changed) else 'published')
             degraded=bool(state.get('reviewedFallbackVenues') or state.get('cachedVenues') or
-                          state.get('referenceCache') or state.get('reviewedHolidayReference') or state.get('failedSourceYears'))
+                          state.get('referenceCache') or state.get('reviewedHolidayReference') or state.get('failedSourceYears') or
+                          state.get('twseCachedSourceProofsByYear'))
             if state.get('failedSourceYears'):
                 state['status']='published_with_held_years' if any(c.startswith(key+':') for c in changed) else 'verified_with_held_years'
                 state['reason']=('official_annual_document_requires_review' if key in ('BR_EQ','ICE_BRENT') and
