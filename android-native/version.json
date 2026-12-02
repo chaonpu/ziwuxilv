@@ -1,10 +1,10 @@
 {
-  "versionCode": 241,
-  "versionName": "3.5.7",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.7/ziwuxilv-native-v3.5.7.apk",
-  "apkSha256": "8cf8773f220a62f788d4e58bb393fcd61306ec0a7bb9a8f430fcd893c55b783f",
+  "versionCode": 242,
+  "versionName": "3.5.8",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.8/ziwuxilv-native-v3.5.8.apk",
+  "apkSha256": "5148a3534f8f248ea6ade0024d3a5501006b7a45fc8564f9eb4dba0b04a29f4a",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "467c27d6790f79013dddb5b66384814b997515b0",
-  "updateLog": "v3.5.7\n收益页合并为两张绩效卡，收益率与持仓只数或组合净值同排显示，行情状态行居中。\n自选页移除加入、删除和置顶后的文字提示。我的页模式切换和图表讨论区排序统一为圆点菜单。",
+  "sourceCommit": "1cca59793ba84582b9325155adf46f95307ffeb1",
+  "updateLog": "v3.5.8\n收益页行情状态靠左，收益日、估值或入账状态和详情图标靠右，状态行更贴近顶栏。\n广场点击或滑动切换分类时，选中项会完整滚入可见区域，排序控件固定在右侧。",
   "forceUpdate": false
 }
