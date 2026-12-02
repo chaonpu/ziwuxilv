@@ -1,10 +1,10 @@
 {
-  "versionCode": 242,
-  "versionName": "3.5.8",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.8/ziwuxilv-native-v3.5.8.apk",
-  "apkSha256": "5148a3534f8f248ea6ade0024d3a5501006b7a45fc8564f9eb4dba0b04a29f4a",
+  "versionCode": 243,
+  "versionName": "3.5.9",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.9/ziwuxilv-native-v3.5.9.apk",
+  "apkSha256": "166ff31b9a7b84631f182957d5e3281cc3fcfdbdb863e3ba1aaf9cf83d230247",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "1cca59793ba84582b9325155adf46f95307ffeb1",
-  "updateLog": "v3.5.8\n收益页行情状态靠左，收益日、估值或入账状态和详情图标靠右，状态行更贴近顶栏。\n广场点击或滑动切换分类时，选中项会完整滚入可见区域，排序控件固定在右侧。",
+  "sourceCommit": "378db42297d2096ff0dd0577c335c69ff6f2b1b1",
+  "updateLog": "v3.5.9\n收益日历的周期选项移到标题右侧，每月视图可查看所选年份的累计收益，每年视图直接显示各年收益。\n搜索结果右侧图标可加入或取消自选。排行榜使用与收益页一致的市场切换和紧凑状态行。\n改进横滑与下拉刷新的方向判定。",
   "forceUpdate": false
 }
