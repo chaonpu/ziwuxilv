@@ -1,10 +1,10 @@
 {
-  "versionCode": 236,
-  "versionName": "3.5.2",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.2/ziwuxilv-native-v3.5.2.apk",
-  "apkSha256": "d8e1a413f3da1f316f2dc16821ee16cb6bf2a192ffa8efdd20133218bcc42df9",
+  "versionCode": 237,
+  "versionName": "3.5.3",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.3/ziwuxilv-native-v3.5.3.apk",
+  "apkSha256": "7f654ce775116e0856202a7938c4802b4496ab2c2f083f38833a003ef904ce02",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "4d69bb48f7bef8d41b7b6a608c20341a7799e797",
-  "updateLog": "v3.5.2：\n优化费城半导体指数收盘分时显示：同源日K确认的最终指数修订点压缩非交易时间并连续接入原生曲线，消除收盘后的空白和孤立末点。保留真实分时、收盘及修订时间，不补造分钟或成交量，实际交易分钟缺口仍正常告警。",
+  "sourceCommit": "235c98b1ba0638d3b89c7b8451192f605744048c",
+  "updateLog": "v3.5.3\n行情、持仓和自选搜索详情统一接入东方财富、新浪与同花顺的讨论匹配，有可展示的帖子时才显示讨论区。\n统一各类标的的搜索与旧自选去重，修复中证红利、伯克希尔各股份类别、国内商品连续合约及A50期货CFD等重复项。",
   "forceUpdate": false
 }
