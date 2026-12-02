@@ -1,10 +1,10 @@
 {
-  "versionCode": 240,
-  "versionName": "3.5.6",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.6/ziwuxilv-native-v3.5.6.apk",
-  "apkSha256": "fb02d14616b8688da8cb3de6adab93292d3469bdd826eb5337f13073f73786da",
+  "versionCode": 241,
+  "versionName": "3.5.7",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.7/ziwuxilv-native-v3.5.7.apk",
+  "apkSha256": "8cf8773f220a62f788d4e58bb393fcd61306ec0a7bb9a8f430fcd893c55b783f",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "53ad48e66d978f7da8e49167424a0463acab361c",
-  "updateLog": "v3.5.6\n我的页顶栏支持模式切换，自选搜索支持一键清空和历史记录管理，广场排序固定在分类右侧，通知页移除公共顶栏，收益页紧凑展示市场状态与收益日期。",
+  "sourceCommit": "467c27d6790f79013dddb5b66384814b997515b0",
+  "updateLog": "v3.5.7\n收益页合并为两张绩效卡，收益率与持仓只数或组合净值同排显示，行情状态行居中。\n自选页移除加入、删除和置顶后的文字提示。我的页模式切换和图表讨论区排序统一为圆点菜单。",
   "forceUpdate": false
 }
