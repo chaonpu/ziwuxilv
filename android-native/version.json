@@ -1,10 +1,10 @@
 {
-  "versionCode": 238,
-  "versionName": "3.5.4",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.4/ziwuxilv-native-v3.5.4.apk",
-  "apkSha256": "dff85fd6766263de9f84befa9f78aae3abf9c09af9032f8205810b9b0420e82f",
+  "versionCode": 239,
+  "versionName": "3.5.5",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.5/ziwuxilv-native-v3.5.5.apk",
+  "apkSha256": "e644174b6660e36395699d55a2f4163a0ed884b94081fcad18ed2689fdc76e47",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "a845af6d29516d9bac90fbfc643528c06d696d8a",
-  "updateLog": "v3.5.4\n移除市场讨论筛选栏下方逐个社区的“相关讨论”说明，让帖子列表更紧凑。",
+  "sourceCommit": "04585473fc65c02ef9960718461c99dda134a3f2",
+  "updateLog": "v3.5.5\n按页面整合顶栏操作，自选支持全页搜索与搜索历史，统一 A股和美股策略调仓通知。",
   "forceUpdate": false
 }
