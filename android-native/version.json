@@ -1,10 +1,10 @@
 {
-  "versionCode": 237,
-  "versionName": "3.5.3",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.3/ziwuxilv-native-v3.5.3.apk",
-  "apkSha256": "7f654ce775116e0856202a7938c4802b4496ab2c2f083f38833a003ef904ce02",
+  "versionCode": 238,
+  "versionName": "3.5.4",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.4/ziwuxilv-native-v3.5.4.apk",
+  "apkSha256": "dff85fd6766263de9f84befa9f78aae3abf9c09af9032f8205810b9b0420e82f",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "235c98b1ba0638d3b89c7b8451192f605744048c",
-  "updateLog": "v3.5.3\n行情、持仓和自选搜索详情统一接入东方财富、新浪与同花顺的讨论匹配，有可展示的帖子时才显示讨论区。\n统一各类标的的搜索与旧自选去重，修复中证红利、伯克希尔各股份类别、国内商品连续合约及A50期货CFD等重复项。",
+  "sourceCommit": "a845af6d29516d9bac90fbfc643528c06d696d8a",
+  "updateLog": "v3.5.4\n移除市场讨论筛选栏下方逐个社区的“相关讨论”说明，让帖子列表更紧凑。",
   "forceUpdate": false
 }
