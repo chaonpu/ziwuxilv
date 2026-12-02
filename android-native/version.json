@@ -1,10 +1,10 @@
 {
-  "versionCode": 239,
-  "versionName": "3.5.5",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.5/ziwuxilv-native-v3.5.5.apk",
-  "apkSha256": "e644174b6660e36395699d55a2f4163a0ed884b94081fcad18ed2689fdc76e47",
+  "versionCode": 240,
+  "versionName": "3.5.6",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.5.6/ziwuxilv-native-v3.5.6.apk",
+  "apkSha256": "fb02d14616b8688da8cb3de6adab93292d3469bdd826eb5337f13073f73786da",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "04585473fc65c02ef9960718461c99dda134a3f2",
-  "updateLog": "v3.5.5\n按页面整合顶栏操作，自选支持全页搜索与搜索历史，统一 A股和美股策略调仓通知。",
+  "sourceCommit": "53ad48e66d978f7da8e49167424a0463acab361c",
+  "updateLog": "v3.5.6\n我的页顶栏支持模式切换，自选搜索支持一键清空和历史记录管理，广场排序固定在分类右侧，通知页移除公共顶栏，收益页紧凑展示市场状态与收益日期。",
   "forceUpdate": false
 }
