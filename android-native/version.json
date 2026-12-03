@@ -1,10 +1,10 @@
 {
-  "versionCode": 246,
-  "versionName": "3.6.2",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.6.2/ziwuxilv-native-v3.6.2.apk",
-  "apkSha256": "a4c38667ab714acce8d4df9138f3bf84297f2c9b6dda6c472280c1991d7ef5dd",
+  "versionCode": 247,
+  "versionName": "3.6.3",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.6.3/ziwuxilv-native-v3.6.3.apk",
+  "apkSha256": "31b7fca221e97187cf1b22ef72e15c0b4f554af2c44be5afb541642d8ca76155",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "961a7a0110ba6b361a77fd44c4a70f1fdbf7cc41",
-  "updateLog": "v3.6.2\n图表底栏按核验结果、交易时段和数据覆盖显示六种状态图标。子午汐律弹窗支持点按关闭，发现更新时可在应用内更新或用浏览器直接下载正式 APK。",
+  "sourceCommit": "5f73b14d55bbcb463585c9f3c7b58fa7de232ade",
+  "updateLog": "v3.6.3\n统一自选、行情和持仓图表的交易时段与分时核验。修复美股盘前盘后跨日误警，适配沪深及港股竞价、港股半日市、跨夜合约与外汇和加密换日。来源详情增加应属交易日及源端时间。",
   "forceUpdate": false
 }
