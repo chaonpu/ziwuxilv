@@ -1,10 +1,10 @@
 {
-  "versionCode": 245,
-  "versionName": "3.6.1",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.6.1/ziwuxilv-native-v3.6.1.apk",
-  "apkSha256": "0f0ab3d9545db15d966b83a4a807f891d17c20880da53f64d0802749eea5f3b2",
+  "versionCode": 246,
+  "versionName": "3.6.2",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.6.2/ziwuxilv-native-v3.6.2.apk",
+  "apkSha256": "a4c38667ab714acce8d4df9138f3bf84297f2c9b6dda6c472280c1991d7ef5dd",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "37889c0665d1c28179c0b8450dc8097912ad5a63",
-  "updateLog": "v3.6.1\n修复 BRK.A、BRK.B、BF.B 等带点美股代码无法加载东方财富前复权日 K 的问题。图表按股份类别核对历史数据，策略信号使用对应类别的 K 线。",
+  "sourceCommit": "961a7a0110ba6b361a77fd44c4a70f1fdbf7cc41",
+  "updateLog": "v3.6.2\n图表底栏按核验结果、交易时段和数据覆盖显示六种状态图标。子午汐律弹窗支持点按关闭，发现更新时可在应用内更新或用浏览器直接下载正式 APK。",
   "forceUpdate": false
 }
