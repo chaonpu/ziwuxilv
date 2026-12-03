@@ -1,10 +1,10 @@
 {
-  "versionCode": 248,
-  "versionName": "3.6.4",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.6.4/ziwuxilv-native-v3.6.4.apk",
-  "apkSha256": "aec31eba0c8d404f89587a28a3b36b16958c0b9da07ef92584234591e807873c",
+  "versionCode": 249,
+  "versionName": "3.6.5",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.6.5/ziwuxilv-native-v3.6.5.apk",
+  "apkSha256": "66a9defc11566c269dc1859a81187c57bdc9d44562f8d021a0e511cec420978a",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "0f9483d4bb4290a9fe3afcf42469557d4e95b2cf",
-  "updateLog": "v3.6.4\n修复华住等标的在盘中切换分钟时误报“分时或报价时间待核验”的问题。分时按整分标记时，仍按实际报价和分时价格显示同步或等待更新，采样缺口和异常时间继续提示。",
+  "sourceCommit": "4ed24b053ec2d6d7b58557797ced879ccb68a8b5",
+  "updateLog": "v3.6.5\n统一盘中图表顶部报价与分时末点的价格和时间，优先采用较新的合格同源记录。支持使用通过交易日、昨收与开高低价校验的新浪报价更新当日暂定K，保留已确认的前复权历史。",
   "forceUpdate": false
 }
