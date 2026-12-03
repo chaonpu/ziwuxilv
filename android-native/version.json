@@ -1,10 +1,10 @@
 {
-  "versionCode": 247,
-  "versionName": "3.6.3",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.6.3/ziwuxilv-native-v3.6.3.apk",
-  "apkSha256": "31b7fca221e97187cf1b22ef72e15c0b4f554af2c44be5afb541642d8ca76155",
+  "versionCode": 248,
+  "versionName": "3.6.4",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.6.4/ziwuxilv-native-v3.6.4.apk",
+  "apkSha256": "aec31eba0c8d404f89587a28a3b36b16958c0b9da07ef92584234591e807873c",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "5f73b14d55bbcb463585c9f3c7b58fa7de232ade",
-  "updateLog": "v3.6.3\n统一自选、行情和持仓图表的交易时段与分时核验。修复美股盘前盘后跨日误警，适配沪深及港股竞价、港股半日市、跨夜合约与外汇和加密换日。来源详情增加应属交易日及源端时间。",
+  "sourceCommit": "0f9483d4bb4290a9fe3afcf42469557d4e95b2cf",
+  "updateLog": "v3.6.4\n修复华住等标的在盘中切换分钟时误报“分时或报价时间待核验”的问题。分时按整分标记时，仍按实际报价和分时价格显示同步或等待更新，采样缺口和异常时间继续提示。",
   "forceUpdate": false
 }
