@@ -1,10 +1,10 @@
 {
-  "versionCode": 244,
-  "versionName": "3.6.0",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.6.0/ziwuxilv-native-v3.6.0.apk",
-  "apkSha256": "a56d2cc3c518a8611a06cdecdf086bff705c04a335a53d0f45709d9ada0d882e",
+  "versionCode": 245,
+  "versionName": "3.6.1",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.6.1/ziwuxilv-native-v3.6.1.apk",
+  "apkSha256": "0f0ab3d9545db15d966b83a4a807f891d17c20880da53f64d0802749eea5f3b2",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "d95e46a4f2ea93f7a095e4fc10c3e006d07fc7b3",
-  "updateLog": "v3.6.0\n「我的」页新增子午汐律品牌弹窗，打开自动检查更新。\nA 股、美股、港股股票与场内 ETF 使用东方财富前复权历史，以核验过的腾讯报价更新当日 K。\n持仓名称和策略副图优先使用已核验历史，后台刷新并核实收盘信号。适配北交所代码及港股图表信号。",
+  "sourceCommit": "37889c0665d1c28179c0b8450dc8097912ad5a63",
+  "updateLog": "v3.6.1\n修复 BRK.A、BRK.B、BF.B 等带点美股代码无法加载东方财富前复权日 K 的问题。图表按股份类别核对历史数据，策略信号使用对应类别的 K 线。",
   "forceUpdate": false
 }
