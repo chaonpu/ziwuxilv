@@ -1,10 +1,10 @@
 {
-  "versionCode": 256,
-  "versionName": "3.7.2",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.2/ziwuxilv-native-v3.7.2.apk",
-  "apkSha256": "871a2fda52e16ca803ee3101b63a46e1532ef28103279029bb7cb0353d3da009",
+  "versionCode": 257,
+  "versionName": "3.7.3",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.3/ziwuxilv-native-v3.7.3.apk",
+  "apkSha256": "ef8ba760a7187a30c46a02299d1f038e7f0baaddca45114291c2290e60d0556f",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "242ee063502fac6b234639252fbbe85ad92ed52d",
-  "updateLog": "v3.7.2\n道指、纳指、标普500和费城半导体指数盘前显示上一交易日同源分时。延时指数开盘等待首笔数据时保留最近收盘报价和可核验的分时。修复部分美股报价时间反复待核验、BMBL及PDD等待同源日K、WFG异常行情与分时缺口。",
+  "sourceCommit": "8c3b2ffb72bb95a930959740c4de66a5b572568e",
+  "updateLog": "v3.7.3\n修复 WFG 等美股盘中报价字段冲突时的同源日K，统一费城半导体指数同一分钟内的顶部报价与分时末价。修正日经225期货CFD夜盘时段和跨周交易日归属，移除图表顶部的“高低截至”提示。",
   "forceUpdate": false
 }
