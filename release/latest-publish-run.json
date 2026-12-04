@@ -1,7 +1,7 @@
 {
-  "runId": 47394840909,
-  "status": "success",
-  "versionName": "3.7.2",
-  "versionCode": 256,
-  "sourceCommit": "242ee063502fac6b234639252fbbe85ad92ed52d"
+  "runId": 47405210280,
+  "status": "running",
+  "versionName": "3.7.3",
+  "versionCode": 257,
+  "sourceCommit": "8c3b2ffb72bb95a930959740c4de66a5b572568e"
 }
