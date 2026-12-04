@@ -1,10 +1,10 @@
 {
-  "versionCode": 253,
-  "versionName": "3.6.9",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.6.9/ziwuxilv-native-v3.6.9.apk",
-  "apkSha256": "9dce99d2ae9e81d588b5228fd32e935bfe06c62b013ff86969e36b496d4c6568",
+  "versionCode": 254,
+  "versionName": "3.7.0",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.0/ziwuxilv-native-v3.7.0.apk",
+  "apkSha256": "2d0d96310c3a5772a2b5756e042f12d2805ba619e82be9ae28fb1a2265d8fe61",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "199bd734123bdc9b4a9c491e03daa8395bb07fba",
-  "updateLog": "v3.6.9\n修复中芯国际等股票盘中日 K 停在前一交易日的问题，同源日 K 和成交量随已核验报价更新。恢复新浪美股分时成交量，常规报价显示实际交易时间，盘后报价单独计时。策略信号详情中，趋势或确认条件全部多头时，对应买入条件框显示为红色。",
+  "sourceCommit": "23e10671b7493402ef0d9d402ad5a1faddaeedfb",
+  "updateLog": "v3.7.0\n恒生指数、恒生科技指数与对应期货合并读取经济通报价。修复 A 股收盘日 K 停在上一交易日的问题，核对当日收盘量价并保留 ETF 价格精度。图表状态胶囊简写为「盘后」。概念／赛道和行业／跟踪标的按可用宽度同步缩放，长名称完整显示，两个胶囊始终保持同一行。",
   "forceUpdate": false
 }
