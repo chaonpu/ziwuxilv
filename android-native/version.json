@@ -1,10 +1,10 @@
 {
-  "versionCode": 255,
-  "versionName": "3.7.1",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.1/ziwuxilv-native-v3.7.1.apk",
-  "apkSha256": "1524bfa03272f5a50adc5a8ee82452546f321c0c4df49d85ec3c544e08b72c53",
+  "versionCode": 256,
+  "versionName": "3.7.2",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.2/ziwuxilv-native-v3.7.2.apk",
+  "apkSha256": "871a2fda52e16ca803ee3101b63a46e1532ef28103279029bb7cb0353d3da009",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "88564ac1e9ca752caf81dd1b668374e2c817cf09",
-  "updateLog": "v3.7.1\n恒指期货、恒科期货夜盘行情按下一交易日形成日K，收盘及重新打开图表后保留同合约量价，经济通补发原生日线后自动切换。行情页与持仓图表同步显示可核实的成交量，港股指数标注成交额，缺量时显示横线。",
+  "sourceCommit": "242ee063502fac6b234639252fbbe85ad92ed52d",
+  "updateLog": "v3.7.2\n道指、纳指、标普500和费城半导体指数盘前显示上一交易日同源分时。延时指数开盘等待首笔数据时保留最近收盘报价和可核验的分时。修复部分美股报价时间反复待核验、BMBL及PDD等待同源日K、WFG异常行情与分时缺口。",
   "forceUpdate": false
 }
