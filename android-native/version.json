@@ -1,10 +1,10 @@
 {
-  "versionCode": 251,
-  "versionName": "3.6.7",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.6.7/ziwuxilv-native-v3.6.7.apk",
-  "apkSha256": "fddcddcc0eebdc282a59ba36bb0e9015e26cb892d480183e035b15c8fa8de150",
+  "versionCode": 252,
+  "versionName": "3.6.8",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.6.8/ziwuxilv-native-v3.6.8.apk",
+  "apkSha256": "271505011a4d84fcf9d46121950d3f3348f291277056ccdbf5fe7347e77f5c72",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "cbeeaca7ef080af7eef8c39b8a7f8891513b42c4",
-  "updateLog": "v3.6.7\n修复持仓图表盘中成交量缺失。股票和场内 ETF 的当日日 K 与副图量柱随同一条有效报价更新，按交易日累计量刷新，收盘后衔接正式日 K。",
+  "sourceCommit": "1ee8f41079a3dbc2d51461c5294cf7157a7890dc",
+  "updateLog": "v3.6.8\n修正科创板股票的成交量单位，统一持仓、自选和图表量柱。分时顶部按图上末价和时间显示，并保留同源开高低。A 股、港股和美股前复权日 K 接入腾讯和新浪，先展示已核验历史，再补齐较早日线。",
   "forceUpdate": false
 }
