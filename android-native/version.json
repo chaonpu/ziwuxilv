@@ -1,10 +1,10 @@
 {
-  "versionCode": 254,
-  "versionName": "3.7.0",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.0/ziwuxilv-native-v3.7.0.apk",
-  "apkSha256": "2d0d96310c3a5772a2b5756e042f12d2805ba619e82be9ae28fb1a2265d8fe61",
+  "versionCode": 255,
+  "versionName": "3.7.1",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.1/ziwuxilv-native-v3.7.1.apk",
+  "apkSha256": "1524bfa03272f5a50adc5a8ee82452546f321c0c4df49d85ec3c544e08b72c53",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "23e10671b7493402ef0d9d402ad5a1faddaeedfb",
-  "updateLog": "v3.7.0\n恒生指数、恒生科技指数与对应期货合并读取经济通报价。修复 A 股收盘日 K 停在上一交易日的问题，核对当日收盘量价并保留 ETF 价格精度。图表状态胶囊简写为「盘后」。概念／赛道和行业／跟踪标的按可用宽度同步缩放，长名称完整显示，两个胶囊始终保持同一行。",
+  "sourceCommit": "88564ac1e9ca752caf81dd1b668374e2c817cf09",
+  "updateLog": "v3.7.1\n恒指期货、恒科期货夜盘行情按下一交易日形成日K，收盘及重新打开图表后保留同合约量价，经济通补发原生日线后自动切换。行情页与持仓图表同步显示可核实的成交量，港股指数标注成交额，缺量时显示横线。",
   "forceUpdate": false
 }
