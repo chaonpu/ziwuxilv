@@ -1,6 +1,6 @@
 # 交易日历运行状态
 
-检查时间：2026-12-05T16:29:56+08:00
+检查时间：2026-12-06T00:24:56+08:00
 
 当前版本：`990c56171f345762c8ca61cfede8ce6f8fd0b300263ba448d0ef16ebd38ab84a`
 
@@ -11,7 +11,7 @@
 | CME_FUTURES | annual_partial_sessions | 2026 | — | held_preserving_active_calendar | cme_globex_date_range_changed |
 | CN_EQ | annual | 2026 | 2026 | verified_no_change | — |
 | CN_FUTURES | annual_with_validated_recovery | 2026 | 2026 | verified_with_reviewed_fallback | year_bounded_official_notice_review_used_for:DCE,CZCE,GFEX |
-| DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | 2027, 2028, 2029, 2030, 2031, 2032, 2033 | published | — |
+| DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | 2027, 2028, 2029, 2030, 2031, 2032, 2033 | verified_no_change | — |
 | FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | verified_no_change | — |
 | HK_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | ICE_BRENT | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_changes_past_dates |
@@ -25,11 +25,11 @@
 | UK_EQ | annual | 2026, 2027, 2028 | 2027, 2028 | verified_no_change | — |
 | US_EQ | annual | 2026, 2027, 2028 | 2026 | verified_no_change | — |
 
-A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-12-06 至 2026-12-31；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
+A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-12-07 至 2026-12-31；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
 
 自动维护：发现、校验、未来发布、失败恢复均无需手动派发；今天及历史日期保持不变。
 提供方日历未核准：无。缺失或冲突资料不会被当作已确认时段。
 
-连续观察：44天；达到30天：是。
+连续观察：45天；达到30天：是。
 
 来源异常时继续使用覆盖目标日期的已核验日历。未知时段不推算。回滚及历史影响分析不自动改写账本。
