@@ -1,10 +1,10 @@
 {
-  "versionCode": 258,
-  "versionName": "3.7.4",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.4/ziwuxilv-native-v3.7.4.apk",
-  "apkSha256": "c178f28e19668b0a340317ee4ef621dce57cda1ffded7609243ca296996be99d",
+  "versionCode": 259,
+  "versionName": "3.7.5",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.5/ziwuxilv-native-v3.7.5.apk",
+  "apkSha256": "f124b8c02e3d2a1ca803e5a7836e6963808055c6f588eba4210a94500edc1175",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "55925171eca8c7e6bd0608edfe46f95479dc6aef",
-  "updateLog": "v3.7.4\n美股行情、持仓、自选和图表统一显示夜盘状态。同源夜盘有成交时显示参考价格、相对常规收盘的涨跌幅及北京时间。常规分时、日K和持仓收益沿用常规交易数据。",
+  "sourceCommit": "97335c288f64f18b2ea17d11d02632bf6437ee50",
+  "updateLog": "v3.7.5\n美股夜盘参考价、涨跌幅、成交时间和数据源移入图表「来源详情」。行情持仓卡片和自选列表沿用盘前、盘后样式显示夜盘报价，移除单独的北京时间行。",
   "forceUpdate": false
 }
