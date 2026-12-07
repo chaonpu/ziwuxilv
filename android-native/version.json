@@ -1,10 +1,10 @@
 {
-  "versionCode": 260,
-  "versionName": "3.7.6",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.6/ziwuxilv-native-v3.7.6.apk",
-  "apkSha256": "3edb75820fa8187f71201dd29f74141139cf5d2219d1b4772e4470d201f0fbdb",
+  "versionCode": 261,
+  "versionName": "3.7.7",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.7/ziwuxilv-native-v3.7.7.apk",
+  "apkSha256": "5e69f96f7e1c0c21b86a0e1527a3462b8491c63d80c10a4f9a72b52f85f90381",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "62bd2ac99e46c55d92aa3908a42199ff4cc6a299",
-  "updateLog": "v3.7.6\n修复美股四个现货指数休市期间的报价与图表读取。美股股票图表按交易时段显示夜盘、时段切换或盘前。收益页当前持仓移除重复的夜盘报价行。「待账本确认」按每只标的的入场、退出记录显示。",
+  "sourceCommit": "9ef8043c0ca09f04190a6399a8a5fc7b1f30ed8e",
+  "updateLog": "v3.7.7\n恢复富时中国A50期货CFD跨周末夜盘分时。韩国综合指数和日经225识别收盘集合竞价，保留原生收盘分钟及独立报价。修复印度SENSEX同一分钟内反复提示价格待核验。美股换仓期间按实际持仓统计只数和涨跌分布。",
   "forceUpdate": false
 }
