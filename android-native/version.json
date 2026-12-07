@@ -1,10 +1,10 @@
 {
-  "versionCode": 265,
-  "versionName": "3.8.1",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.1/ziwuxilv-native-v3.8.1.apk",
-  "apkSha256": "91d804c0357f24685baafc9d78cbf0acbac9b771b02e23603b64be3f9eb2b689",
+  "versionCode": 266,
+  "versionName": "3.8.2",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.2/ziwuxilv-native-v3.8.2.apk",
+  "apkSha256": "54cd65194bf104eb141121aa388eaad58ce10b1bb65ac3e2a1a1d4bf40bbc54d",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "c2fa8136e5ea150260f71c90210b0efc8fc742a4",
-  "updateLog": "v3.8.1\nA股与美股策略持仓的个股图表沿用当天最近一次完整仓位，报价暂缺时保留已显示的仓位。最近完整估值时间统一在详情中查看。收益曲线与每日收益日历等高显示，合并日期、估值点数和日历筛选行，为完整月份留出空间。",
+  "sourceCommit": "1c1f2dad79390859291660af2b41e02a47605ca5",
+  "updateLog": "v3.8.2\n调整 A 股和美股每日收益日历。日期保留在左上角，收益率、休市、基准和占位横线在日期下方居中显示。较长的收益率会自动缩小字号，保持单行。",
   "forceUpdate": false
 }
