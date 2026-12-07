@@ -1,10 +1,10 @@
 {
-  "versionCode": 261,
-  "versionName": "3.7.7",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.7/ziwuxilv-native-v3.7.7.apk",
-  "apkSha256": "5e69f96f7e1c0c21b86a0e1527a3462b8491c63d80c10a4f9a72b52f85f90381",
+  "versionCode": 262,
+  "versionName": "3.7.8",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.8/ziwuxilv-native-v3.7.8.apk",
+  "apkSha256": "5a974a2a4d19267bb72e35a9f68d171fadea10f27ac7a9c6feaa49f234b5d3f3",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "9ef8043c0ca09f04190a6399a8a5fc7b1f30ed8e",
-  "updateLog": "v3.7.7\n恢复富时中国A50期货CFD跨周末夜盘分时。韩国综合指数和日经225识别收盘集合竞价，保留原生收盘分钟及独立报价。修复印度SENSEX同一分钟内反复提示价格待核验。美股换仓期间按实际持仓统计只数和涨跌分布。",
+  "sourceCommit": "4bfca76907dbc87631d747935751012825888976",
+  "updateLog": "v3.7.8\n将同一分钟报价与分时小价差的处理扩展至新浪九个全球指数，包括德国DAX、法国CAC40和英国富时100。其他已确认延时的行情也可用同源原生一分钟高低价核验。图表顶部和曲线采用同一末价，来源详情保留原始报价与延时时间。",
   "forceUpdate": false
 }
