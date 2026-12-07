@@ -1,10 +1,10 @@
 {
-  "versionCode": 264,
-  "versionName": "3.8.0",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.0/ziwuxilv-native-v3.8.0.apk",
-  "apkSha256": "01ee048aa4b4c2e544a6de9d426b3e071cb015d4ccac1454579dd534cdd0c770",
+  "versionCode": 265,
+  "versionName": "3.8.1",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.1/ziwuxilv-native-v3.8.1.apk",
+  "apkSha256": "91d804c0357f24685baafc9d78cbf0acbac9b771b02e23603b64be3f9eb2b689",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "91bca3c564ca495db69b362af7361e9064dabfee",
-  "updateLog": "v3.8.0\nA股和美股的行情持仓、策略持仓详情与收益页统一显示当日组合估值。报价暂缺或乱序时保留本交易日最近一次完整估值及原报价时间，正式入账后切换到账本。收益状态改为单行短文案，开盘价核验说明可在详情查看。",
+  "sourceCommit": "c2fa8136e5ea150260f71c90210b0efc8fc742a4",
+  "updateLog": "v3.8.1\nA股与美股策略持仓的个股图表沿用当天最近一次完整仓位，报价暂缺时保留已显示的仓位。最近完整估值时间统一在详情中查看。收益曲线与每日收益日历等高显示，合并日期、估值点数和日历筛选行，为完整月份留出空间。",
   "forceUpdate": false
 }
