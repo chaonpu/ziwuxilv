@@ -1,10 +1,10 @@
 {
-  "versionCode": 263,
-  "versionName": "3.7.9",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.9/ziwuxilv-native-v3.7.9.apk",
-  "apkSha256": "a8cb5171613e96630a01f8c4d468655977fff87aa9355a7cff04aa4eb0ec771e",
+  "versionCode": 264,
+  "versionName": "3.8.0",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.0/ziwuxilv-native-v3.8.0.apk",
+  "apkSha256": "01ee048aa4b4c2e544a6de9d426b3e071cb015d4ccac1454579dd534cdd0c770",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "1fb6cb633801d7d2e99f9bb9507c8978a6cdc79a",
-  "updateLog": "v3.7.9\n美股策略持仓、配置持仓与自选统一保留同一来源、本时段最近一笔有效成交。盘前报价不再因超过5分钟消失，盘后和夜盘遇到漏回或乱序时保留原成交时间。图表来源详情显示对应时段的参考价、成交时间和来源。",
+  "sourceCommit": "91bca3c564ca495db69b362af7361e9064dabfee",
+  "updateLog": "v3.8.0\nA股和美股的行情持仓、策略持仓详情与收益页统一显示当日组合估值。报价暂缺或乱序时保留本交易日最近一次完整估值及原报价时间，正式入账后切换到账本。收益状态改为单行短文案，开盘价核验说明可在详情查看。",
   "forceUpdate": false
 }
