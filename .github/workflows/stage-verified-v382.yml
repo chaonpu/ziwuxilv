@@ -48,7 +48,10 @@ jobs:
           cert="bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105"
           required={name,name+".sha256","source-commit.txt","signing-cert-sha256.txt","publish-candidate-metadata.json"}
           with zipfile.ZipFile("/tmp/verified-signed-bundle.zip") as z:
-              assert len(z.namelist())==5 and set(z.namelist())==required
+              names=z.namelist()
+              assert len(names)==len(set(names)) and set(names) in (required,required|{name+".idsig"})
+              if name+".idsig" in names:
+                  assert len(z.read(name+".idsig"))>0
               metadata=json.loads(z.read("publish-candidate-metadata.json"))
               assert metadata["sourceCommit"]==expected_commit
               assert metadata["sourceRepository"]=="anwpustudent-lab/Test"
