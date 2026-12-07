@@ -1,10 +1,10 @@
 {
-  "versionCode": 257,
-  "versionName": "3.7.3",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.3/ziwuxilv-native-v3.7.3.apk",
-  "apkSha256": "ef8ba760a7187a30c46a02299d1f038e7f0baaddca45114291c2290e60d0556f",
+  "versionCode": 258,
+  "versionName": "3.7.4",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.7.4/ziwuxilv-native-v3.7.4.apk",
+  "apkSha256": "c178f28e19668b0a340317ee4ef621dce57cda1ffded7609243ca296996be99d",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "8c3b2ffb72bb95a930959740c4de66a5b572568e",
-  "updateLog": "v3.7.3\n修复 WFG 等美股盘中报价字段冲突时的同源日K，统一费城半导体指数同一分钟内的顶部报价与分时末价。修正日经225期货CFD夜盘时段和跨周交易日归属，移除图表顶部的“高低截至”提示。",
+  "sourceCommit": "55925171eca8c7e6bd0608edfe46f95479dc6aef",
+  "updateLog": "v3.7.4\n美股行情、持仓、自选和图表统一显示夜盘状态。同源夜盘有成交时显示参考价格、相对常规收盘的涨跌幅及北京时间。常规分时、日K和持仓收益沿用常规交易数据。",
   "forceUpdate": false
 }
