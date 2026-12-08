@@ -1,10 +1,10 @@
 {
-  "versionCode": 271,
-  "versionName": "3.8.7",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.7/ziwuxilv-native-v3.8.7.apk",
-  "apkSha256": "9392c51fe20a68e1e8b84811869087ad6c67228a082f8279c5f2f90b368cdfee",
+  "versionCode": 272,
+  "versionName": "3.8.8",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.8/ziwuxilv-native-v3.8.8.apk",
+  "apkSha256": "1fc51468eb79d77245c86bcd05ee42985071f5642e60be8504df1b04d149afb0",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "61e4f3fe164f9e9591fb8b2617883380d5a29f10",
-  "updateLog": "v3.8.7\n修复新浪全球现金指数收盘后补发报价的日K保留与周月K衔接；原生日K到达后自动接管，不引入第三方源。更新帮助与说明，非策略模式或无权限用户不显示策略专属帮助、报告、同步及诊断内容。",
+  "sourceCommit": "5d6745a9acc5cfc48c518fc7cada0c7ded73efc8",
+  "updateLog": "v3.8.8\n修复新浪全球现金指数收盘后原生日K持续待确认：按交易日历进行60秒专项补检，原生日K跨日缓存与防回退，读取失败限次重试并显示明确状态，来源详情增加原生日期及读取记录。保持报价、分时、日K同源，不引入其他行情源。",
   "forceUpdate": false
 }
