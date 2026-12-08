@@ -1,10 +1,10 @@
 {
-  "versionCode": 270,
-  "versionName": "3.8.6",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.6/ziwuxilv-native-v3.8.6.apk",
-  "apkSha256": "70653811b3af76e5089fb3c691945aa8196730a3b4ba0c4eee3b0ebb2cf2b963",
+  "versionCode": 271,
+  "versionName": "3.8.7",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.7/ziwuxilv-native-v3.8.7.apk",
+  "apkSha256": "9392c51fe20a68e1e8b84811869087ad6c67228a082f8279c5f2f90b368cdfee",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "4752bbe14af84f250cfdca23a636aae4f1c4ca31",
-  "updateLog": "v3.8.6\n修复恒生指数、恒生科技指数及两只对应月份期货同分钟分时价差误报。A股图表背景刷新时保留已显示画面，腾讯与新浪切换时保留当日K线、报价和对应来源，待新源图表就绪后一起更新。",
+  "sourceCommit": "61e4f3fe164f9e9591fb8b2617883380d5a29f10",
+  "updateLog": "v3.8.7\n修复新浪全球现金指数收盘后补发报价的日K保留与周月K衔接；原生日K到达后自动接管，不引入第三方源。更新帮助与说明，非策略模式或无权限用户不显示策略专属帮助、报告、同步及诊断内容。",
   "forceUpdate": false
 }
