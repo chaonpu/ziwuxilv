@@ -1,10 +1,10 @@
 {
-  "versionCode": 267,
-  "versionName": "3.8.3",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.3/ziwuxilv-native-v3.8.3.apk",
-  "apkSha256": "7328fff4975d419464f19384798d6c9f3aefd316bd3dcf44b2104f0d43f14829",
+  "versionCode": 268,
+  "versionName": "3.8.4",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.4/ziwuxilv-native-v3.8.4.apk",
+  "apkSha256": "b82999ac9b11b06114f72e39d3e41e3fcc7ea5f126fefab21804724c984a2b3f",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "acac87c3c49fb799f6739ea8daec6e48e8cec54b",
-  "updateLog": "v3.8.3\n收益页完整日期、全历史年化收益及曲线实际估值时间。美股开盘已执行清仓及时展示，逐标的待账本确认。区分夜盘和常规报价，保留同源已收盘日K及成交量，正式历史到达后替换。",
+  "sourceCommit": "b9ee7c20c014154ed07dfd88a1aeb9fd7a46554c",
+  "updateLog": "v3.8.4\n美股图表顶部统一盘前、盘中、盘后和夜盘报价及时间；同源保留最近有效成交，修复状态胶囊与来源详情。兼容延后发布的常规收盘快照和成交量，优化最新日K补检、历史合并与正式日K替换。",
   "forceUpdate": false
 }
