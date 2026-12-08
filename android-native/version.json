@@ -1,10 +1,10 @@
 {
-  "versionCode": 266,
-  "versionName": "3.8.2",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.2/ziwuxilv-native-v3.8.2.apk",
-  "apkSha256": "54cd65194bf104eb141121aa388eaad58ce10b1bb65ac3e2a1a1d4bf40bbc54d",
+  "versionCode": 267,
+  "versionName": "3.8.3",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.3/ziwuxilv-native-v3.8.3.apk",
+  "apkSha256": "7328fff4975d419464f19384798d6c9f3aefd316bd3dcf44b2104f0d43f14829",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "1c1f2dad79390859291660af2b41e02a47605ca5",
-  "updateLog": "v3.8.2\n调整 A 股和美股每日收益日历。日期保留在左上角，收益率、休市、基准和占位横线在日期下方居中显示。较长的收益率会自动缩小字号，保持单行。",
+  "sourceCommit": "acac87c3c49fb799f6739ea8daec6e48e8cec54b",
+  "updateLog": "v3.8.3\n收益页完整日期、全历史年化收益及曲线实际估值时间。美股开盘已执行清仓及时展示，逐标的待账本确认。区分夜盘和常规报价，保留同源已收盘日K及成交量，正式历史到达后替换。",
   "forceUpdate": false
 }
