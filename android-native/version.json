@@ -1,10 +1,10 @@
 {
-  "versionCode": 269,
-  "versionName": "3.8.5",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.5/ziwuxilv-native-v3.8.5.apk",
-  "apkSha256": "653f551adac2e457719139e906c370f64a53b39a94e661ac2c918394dd0f643b",
+  "versionCode": 270,
+  "versionName": "3.8.6",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.6/ziwuxilv-native-v3.8.6.apk",
+  "apkSha256": "70653811b3af76e5089fb3c691945aa8196730a3b4ba0c4eee3b0ebb2cf2b963",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "68ad52a61bc5306f607f589a520c3455350509c6",
-  "updateLog": "v3.8.5\n优化恒生及恒生科技指数同源分钟采样核验，保留真实分时末价和成交额；修复A股图表报价元数据更新时的缓存重置与读取闪烁，盘中刷新保留已加载图表。美股夜盘及日K逻辑不变。",
+  "sourceCommit": "4752bbe14af84f250cfdca23a636aae4f1c4ca31",
+  "updateLog": "v3.8.6\n修复恒生指数、恒生科技指数及两只对应月份期货同分钟分时价差误报。A股图表背景刷新时保留已显示画面，腾讯与新浪切换时保留当日K线、报价和对应来源，待新源图表就绪后一起更新。",
   "forceUpdate": false
 }
