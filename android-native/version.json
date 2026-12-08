@@ -1,10 +1,10 @@
 {
-  "versionCode": 268,
-  "versionName": "3.8.4",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.4/ziwuxilv-native-v3.8.4.apk",
-  "apkSha256": "b82999ac9b11b06114f72e39d3e41e3fcc7ea5f126fefab21804724c984a2b3f",
+  "versionCode": 269,
+  "versionName": "3.8.5",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.5/ziwuxilv-native-v3.8.5.apk",
+  "apkSha256": "653f551adac2e457719139e906c370f64a53b39a94e661ac2c918394dd0f643b",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "b9ee7c20c014154ed07dfd88a1aeb9fd7a46554c",
-  "updateLog": "v3.8.4\n美股图表顶部统一盘前、盘中、盘后和夜盘报价及时间；同源保留最近有效成交，修复状态胶囊与来源详情。兼容延后发布的常规收盘快照和成交量，优化最新日K补检、历史合并与正式日K替换。",
+  "sourceCommit": "68ad52a61bc5306f607f589a520c3455350509c6",
+  "updateLog": "v3.8.5\n优化恒生及恒生科技指数同源分钟采样核验，保留真实分时末价和成交额；修复A股图表报价元数据更新时的缓存重置与读取闪烁，盘中刷新保留已加载图表。美股夜盘及日K逻辑不变。",
   "forceUpdate": false
 }
