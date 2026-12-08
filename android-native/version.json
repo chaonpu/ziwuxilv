@@ -1,10 +1,10 @@
 {
-  "versionCode": 272,
-  "versionName": "3.8.8",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.8/ziwuxilv-native-v3.8.8.apk",
-  "apkSha256": "1fc51468eb79d77245c86bcd05ee42985071f5642e60be8504df1b04d149afb0",
+  "versionCode": 273,
+  "versionName": "3.8.9",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.9/ziwuxilv-native-v3.8.9.apk",
+  "apkSha256": "26473eaee8816f3c69a539773cd601043a673ce9965b4f290999da112957c377",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "5d6745a9acc5cfc48c518fc7cada0c7ded73efc8",
-  "updateLog": "v3.8.8\n修复新浪全球现金指数收盘后原生日K持续待确认：按交易日历进行60秒专项补检，原生日K跨日缓存与防回退，读取失败限次重试并显示明确状态，来源详情增加原生日期及读取记录。保持报价、分时、日K同源，不引入其他行情源。",
+  "sourceCommit": "95e40915fbc41925944c616a325a90604f8638df",
+  "updateLog": "v3.8.9\n修复新浪A50期货CFD夜盘交易日与日K不一致：统一报价、原生分时及日周月K交易日，普通周五夜盘归入下一周一；保留独立开闭市校验，未来日K仅允许已核验同源夜盘，节假日与未知日历仍严格核验。",
   "forceUpdate": false
 }
