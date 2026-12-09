@@ -1,6 +1,6 @@
 # 交易日历运行状态
 
-检查时间：2026-12-09T20:05:59+08:00
+检查时间：2026-12-10T06:30:18+08:00
 
 当前版本：`990c56171f345762c8ca61cfede8ce6f8fd0b300263ba448d0ef16ebd38ab84a`
 
@@ -19,8 +19,8 @@
 | JP_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | KR_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | SA_EQ | annual_partial_sessions | 2026, 2027, 2028 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_removes_holiday |
-| SGX_NIKKEI | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | sgx_complete_annual_sources_unavailable |
-| SG_EQ | annual_partial_sessions | 2026, 2027 | — | held_preserving_active_calendar | official_source_unavailable |
+| SGX_NIKKEI | annual | 2026, 2027, 2028 | 2026 | verified_no_change | only_complete_official_vector_calendar_years_are_parsed |
+| SG_EQ | annual_partial_sessions | 2026, 2027 | — | verified_no_change | sgx_primary_trading_page_unsupported_in_cloud_no_automatic_year_rollover |
 | TW_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | UK_EQ | annual | 2026, 2027, 2028 | 2027, 2028 | verified_no_change | — |
 | US_EQ | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | nyse_annual_table_missing |
@@ -30,6 +30,6 @@ A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-12-08 至 202
 自动维护：发现、校验、未来发布、失败恢复均无需手动派发；今天及历史日期保持不变。
 提供方日历未核准：无。缺失或冲突资料不会被当作已确认时段。
 
-连续观察：48天；达到30天：是。
+连续观察：49天；达到30天：是。
 
 来源异常时继续使用覆盖目标日期的已核验日历。未知时段不推算。回滚及历史影响分析不自动改写账本。
