@@ -1,10 +1,10 @@
 {
-  "versionCode": 273,
-  "versionName": "3.8.9",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.8.9/ziwuxilv-native-v3.8.9.apk",
-  "apkSha256": "26473eaee8816f3c69a539773cd601043a673ce9965b4f290999da112957c377",
+  "versionCode": 274,
+  "versionName": "3.9.0",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.9.0/ziwuxilv-native-v3.9.0.apk",
+  "apkSha256": "3dff6d00c3ffb4cf6dae9aab4e00daccb1922b254a1ecc62464733587b21cd00",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "95e40915fbc41925944c616a325a90604f8638df",
-  "updateLog": "v3.8.9\n修复新浪A50期货CFD夜盘交易日与日K不一致：统一报价、原生分时及日周月K交易日，普通周五夜盘归入下一周一；保留独立开闭市校验，未来日K仅允许已核验同源夜盘，节假日与未知日历仍严格核验。",
+  "sourceCommit": "2c9be6d248d875d83989cb8d6e70f3776057e112",
+  "updateLog": "v3.9.0\n修复恒指、恒科期货夜市结束后页面刷新时间被误作成交时间、日K待补齐误报；同合约原生分时核验日夜市临时日K及周/月聚合，真实收盘缺失仍提示，严格区分原生日K与展示投影。",
   "forceUpdate": false
 }
