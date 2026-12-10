@@ -1,10 +1,10 @@
 {
-  "versionCode": 276,
-  "versionName": "3.9.2",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.9.2/ziwuxilv-native-v3.9.2.apk",
-  "apkSha256": "000f1906b344c157f55d432d48cd3f8a06d514804e07b01a27090a5654f58679",
+  "versionCode": 277,
+  "versionName": "3.9.3",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.9.3/ziwuxilv-native-v3.9.3.apk",
+  "apkSha256": "c4e905b762750f54a22474a947ee0dfd68596a44c63dd331e53c4c99b56f21f9",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "bbc8dbd19d5f50367f1567ee62a88e9c3953c072",
-  "updateLog": "v3.9.2\n修复收益页当前持仓美股夜盘报价未展示；统一紧凑和普通持仓卡片的顶部同源盘前、盘后及夜盘报价，保留有效报价时间，不改写策略账本。统一全局交易时段和行情状态胶囊的前景及背景配色。美股图表开高低量移除“常规”前缀，保留原有数据口径。",
+  "sourceCommit": "58963503c6b4e50f1cc78ba696a15892f4ec1b3a",
+  "updateLog": "v3.9.3\nA股市场广度改用开盘啦聚合接口，开盘红和财联社备用；盘中15秒更新涨跌家数及13档分布，独立显示市场人气评价与财联社热度，红黄青绿配色；沪深京成交额及预测全天成交额保持原有布局。修复全球指数开盘等待首笔行情期间卡片清空及印度首次报价阻塞、巴西收盘时段，保留真实上一交易日数据和滞后提示。",
   "forceUpdate": false
 }
