@@ -1,10 +1,10 @@
 {
-  "versionCode": 279,
-  "versionName": "3.9.5",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.9.5/ziwuxilv-native-v3.9.5.apk",
-  "apkSha256": "b795a0c8d06c2176eb83ab0ba77da2b6166812c46c80a1d105ee5c185d4feffc",
+  "versionCode": 280,
+  "versionName": "3.9.6",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.9.6/ziwuxilv-native-v3.9.6.apk",
+  "apkSha256": "2e11e9fb14b38a7ab8f7f816fe15aa9b41ea410884e70f43c39c869f6a3f7391",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "4c83daa1dbe23a8128baf5f304132c6c728d743d",
-  "updateLog": "v3.9.5\nA股涨跌分布保留13档，下跌与上涨区间镜像排列，选中提示和横轴使用相同标识。A股市场广度卡片在非盘中时段统一使用灰色边框，包括午间休市。",
+  "sourceCommit": "2dbe8ebcd1225a82f50cbabe55f213e73a8de280",
+  "updateLog": "v3.9.6\n修复跨午夜后A股涨跌分布沿用旧分档的问题。休市时按交易日恢复13档收盘家数，横轴与选中提示使用相同的百分比标识。",
   "forceUpdate": false
 }
