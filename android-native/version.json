@@ -1,10 +1,10 @@
 {
-  "versionCode": 282,
-  "versionName": "3.9.8",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.9.8/ziwuxilv-native-v3.9.8.apk",
-  "apkSha256": "3949c7670e668cd629fbc231347ce078b5f15b29a2befed48fd186a9bc16baa2",
+  "versionCode": 283,
+  "versionName": "3.9.9",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.9.9/ziwuxilv-native-v3.9.9.apk",
+  "apkSha256": "4a3eed0be5b4960fc7341f7ab1cefceca0b35c7162744151f6e57d724433e670",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "e35822bab6f2a8226ee55d1a0e22e862f15ba6f4",
-  "updateLog": "v3.9.8\nA股市场广度卡片的人气评价与温度放大为粗斜体。涨跌分布横轴与选中提示按左侧由大到小、右侧由小到大显示百分比。港股腾讯日K最新一页改用无截止日期查询，按香港交易日历和同源收盘量价核验。",
+  "sourceCommit": "77f77c9cf955f2e92e0b526a29be5c657d082411",
+  "updateLog": "v3.9.9\n修复新加坡海峡时报、北证50及其他内地、香港、日本现货指数在午间休盘时误报日K待补齐。午休期间按实际图表显示上午日K或历史截止日期，保留历史缺失和来源异常提示。",
   "forceUpdate": false
 }
