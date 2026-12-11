@@ -1,10 +1,10 @@
 {
-  "versionCode": 283,
-  "versionName": "3.9.9",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.9.9/ziwuxilv-native-v3.9.9.apk",
-  "apkSha256": "4a3eed0be5b4960fc7341f7ab1cefceca0b35c7162744151f6e57d724433e670",
+  "versionCode": 284,
+  "versionName": "4.0.0",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.0/ziwuxilv-native-v4.0.0.apk",
+  "apkSha256": "a79498cb7f2819c816d6d83eac7d225f212dacb46ef08213f7d39b18d6c52734",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "77f77c9cf955f2e92e0b526a29be5c657d082411",
-  "updateLog": "v3.9.9\n修复新加坡海峡时报、北证50及其他内地、香港、日本现货指数在午间休盘时误报日K待补齐。午休期间按实际图表显示上午日K或历史截止日期，保留历史缺失和来源异常提示。",
+  "sourceCommit": "166ce7c66cc1ca338b3dda49eab268dae53b33fb",
+  "updateLog": "v4.0.0\nA股市场广度温度数值改用开盘啦综合强度，保留人气评价和℃显示。涨跌分布边框与首页一致，盘中随同花顺全A涨跌着色。午间休市时，涨跌分布和成交额对比边框均为灰色。",
   "forceUpdate": false
 }
