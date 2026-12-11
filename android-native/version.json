@@ -1,10 +1,10 @@
 {
-  "versionCode": 284,
-  "versionName": "4.0.0",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.0/ziwuxilv-native-v4.0.0.apk",
-  "apkSha256": "a79498cb7f2819c816d6d83eac7d225f212dacb46ef08213f7d39b18d6c52734",
+  "versionCode": 285,
+  "versionName": "4.0.1",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.1/ziwuxilv-native-v4.0.1.apk",
+  "apkSha256": "654a114bed0736f4a0d7c383764be4de1b674320ca53100c059561daff19f6b7",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "166ce7c66cc1ca338b3dda49eab268dae53b33fb",
-  "updateLog": "v4.0.0\nA股市场广度温度数值改用开盘啦综合强度，保留人气评价和℃显示。涨跌分布边框与首页一致，盘中随同花顺全A涨跌着色。午间休市时，涨跌分布和成交额对比边框均为灰色。",
+  "sourceCommit": "a8a87e5651be25d46e25fd0057cd0d279d0ec4aa",
+  "updateLog": "v4.0.1\n修复美股图表开高低和分时纵轴跳变。美股调仓开盘价独立核验，清仓价修正后同步更新清仓收益和清仓以来。",
   "forceUpdate": false
 }
