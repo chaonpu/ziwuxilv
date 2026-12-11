@@ -1,10 +1,10 @@
 {
-  "versionCode": 280,
-  "versionName": "3.9.6",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.9.6/ziwuxilv-native-v3.9.6.apk",
-  "apkSha256": "2e11e9fb14b38a7ab8f7f816fe15aa9b41ea410884e70f43c39c869f6a3f7391",
+  "versionCode": 281,
+  "versionName": "3.9.7",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v3.9.7/ziwuxilv-native-v3.9.7.apk",
+  "apkSha256": "e0c785a5f958da15061f322e85eac355f61382af51c76cf076e4d743ab51655c",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "2dbe8ebcd1225a82f50cbabe55f213e73a8de280",
-  "updateLog": "v3.9.6\n修复跨午夜后A股涨跌分布沿用旧分档的问题。休市时按交易日恢复13档收盘家数，横轴与选中提示使用相同的百分比标识。",
+  "sourceCommit": "114f9df9932809d279ac9d2b1694422e245d49ff",
+  "updateLog": "v3.9.7\n巴西 IBOVESPA 按当地交易日识别收盘竞价，保留真实分时末笔，并单独提示收盘指数核验状态。A股市场广度的涨跌分布调整为左涨右跌，平盘居中，选中提示与横轴一致。 美股腾讯日K最新一页改用无截止日期查询，按同源常规收盘量价核验最新交易日。",
   "forceUpdate": false
 }
