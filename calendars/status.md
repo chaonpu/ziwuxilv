@@ -1,17 +1,17 @@
 # 交易日历运行状态
 
-检查时间：2026-12-12T10:44:08+08:00
+检查时间：2026-12-12T10:47:15+08:00
 
 当前版本：`3618b50b7085b9e6829ff71fd67d5241806023c1dae2c4dabfa99b9117edf771`
 
 | 市场/产品 | 适配能力 | 现有覆盖年份 | 本次解析年份 | 最近来源状态 | 待处理原因 |
 |---|---|---|---|---|---|
-| A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | 2026, 2027 | published_third_party_reference | reviewed_public_holiday_rows;both_live_holiday_sources_unavailable;not_sina_provider_guarantee |
+| A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | 2026, 2027 | verified_third_party_reference | reviewed_public_holiday_rows;both_live_holiday_sources_unavailable;not_sina_provider_guarantee |
 | BR_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
-| CME_FUTURES | annual_partial_sessions | 2026, 2027 | 2026, 2027 | published_future_preserving_history | cme_unverified_product_windows:2027-01-17 |
+| CME_FUTURES | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | cme_unverified_product_windows:2027-01-17 |
 | CN_EQ | annual | 2026 | 2026 | verified_no_change | — |
 | CN_FUTURES | annual_with_validated_recovery | 2026 | 2026 | verified_with_reviewed_fallback | year_bounded_official_notice_review_used_for:DCE,CZCE,GFEX |
-| DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | published | — |
+| DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | verified_no_change | — |
 | FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | verified_no_change | — |
 | HK_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | ICE_BRENT | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_changes_past_dates |
@@ -23,7 +23,7 @@
 | SG_EQ | annual_partial_sessions | 2026, 2027 | — | verified_no_change | sgx_primary_trading_page_unsupported_in_cloud_no_automatic_year_rollover |
 | TW_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | UK_EQ | annual | 2026, 2027, 2028 | 2027, 2028 | verified_no_change | — |
-| US_EQ | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | us_holiday_date_missing |
+| US_EQ | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | us_matching_annual_sources_missing |
 
 ## 未来 30 天逐日检查
 
