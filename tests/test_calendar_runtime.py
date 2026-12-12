@@ -235,6 +235,9 @@ class CalendarTests(unittest.TestCase):
         html+=', '.join(date.fromisoformat(d).strftime('%A, %B %d, %Y') for y in years.values() for d in y['overrides'])
         html+='. All times are Eastern Time.</p>'
         parsed=sync.parse_nyse(html)
+        footnotes=html.replace('Holiday</th>','Holiday<sup>1</sup></th>').replace('—*','—<sup>2</sup>')
+        self.assertEqual(parsed,sync.parse_nyse(footnotes))
+        with self.assertRaises(ValueError):sync.parse_nyse(footnotes.replace('Holiday<sup>','Wrong<sup>'))
         self.assertNotIn('2028-01-01',parsed['2028']['holidays'])
         self.assertNotIn('2027-12-31',parsed['2027']['holidays'])
         self.assertEqual(parsed['2027']['overrides'],years['2027']['overrides'])

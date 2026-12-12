@@ -256,6 +256,7 @@ def status(root=ROOT, now=None, observe=False):
     health = json.loads((root/'calendars/health.json').read_bytes())
     require(health.get('activeRevision') == active['revision'], 'ops_health_revision_mismatch')
     sources = json.loads((root/'calendars/sources.json').read_bytes())['calendars']
+    from calendar_watchdog import forward_gaps
     rows = []
     for key, cal in sorted(active['data']['calendars'].items()):
         item = health.get('calendars', {}).get(key, {}); spec = sources.get(key, {})
@@ -271,7 +272,8 @@ def status(root=ROOT, now=None, observe=False):
                      'referenceValidFrom':item.get('referenceValidFrom'),'referenceValidThrough':item.get('referenceValidThrough'),
                      'lastAttemptAt':item.get('lastAttemptAt'), 'lastVerifiedAt':item.get('lastVerifiedAt'),
                      'reason':item.get('reason') or spec.get('blockReason'),
-                     'unknownSessions':sum(len(r['unknownDates']) for r in cal['years'].values())})
+                     'next30Days':forward_gaps(cal,now.date()),
+                     'unknownSessions':sum(len(set(r['unknownDates'])-set(r.get('specialSessions',{}))) for r in cal['years'].values())})
     history = record(root, 'status', active['revision'], now=now) if observe else (
         json.loads((root/'calendars/operations/history.json').read_bytes())
         if (root/'calendars/operations/history.json').exists() else {'events':[]})
@@ -301,6 +303,13 @@ def status(root=ROOT, now=None, observe=False):
     for row in rows:
         cells = [row['calendarId'], row['capability'], ', '.join(row['years']), ', '.join(row['parsedYears']) or '—', row['sourceStatus'], row.get('reason') or '—']
         lines.append('| '+' | '.join(str(c).replace('|', '\\|').replace('\n', ' ') for c in cells)+' |')
+    lines+=['','## 未来 30 天逐日检查','','| 市场 | 首个缺年度日期 | 已有年度内仍待核验的日期 |','|---|---|---|']
+    for row in rows:
+        scan=row['next30Days']
+        if scan['missingAnnualDates'] or scan['unresolvedDates']:
+            lines.append('| '+row['calendarId']+' | '+next(iter(scan['missingAnnualDates']),'—')+' | '+(', '.join(scan['unresolvedDates']) or '—')+' |')
+        if scan['verifiedCmeGroupDates']:
+            lines.append('| CME 股指、金属及能源已核验，谷物油籽待核验 | — | '+', '.join(scan['verifiedCmeGroupDates'])+' |')
     for row in rows:
         if row['evidenceLevel']=='third_party_reference':
             lines+=['',row['calendarId']+'：第三方参考日历（'+str(row['referenceProvider'])+'），有效区间 '

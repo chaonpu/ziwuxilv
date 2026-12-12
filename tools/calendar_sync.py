@@ -20,7 +20,7 @@ from urllib.parse import urlparse, urljoin, parse_qs, urlencode
 from zoneinfo import ZoneInfo
 from calendar_runtime import canonical, validate, require
 from calendar_discovery import b3_listing, b3_notices, b3_pdf_url, cme_queries, cme_product_windows, discovery_url_allowed
-from calendar_watchdog import coverage_horizon, recovery_reason, automatically_publishable
+from calendar_watchdog import coverage_horizon, recovery_reason, automatically_publishable, near_special
 from calendar_automation import fetch_retry, discover_documents, future_record, save_venue_cache, load_venue_cache, sgx_cms_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,7 +58,8 @@ def blank(year, sources):
 def parse_china(html):
     text=Page(html).plain()
     text=re.sub(r'(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])','',text)
-    title=re.search(r'(20\d{2})\s*年\s*(?:部分节假日)?\s*休市安排',text)
+    text=re.sub(r'(?<=\d)\s+(?=\d\s*年)', '', text)
+    title=re.search(r'(20\d{2})\s*年\s*(?:部分节假日|全年)?\s*休市安排',text)
     require(title is not None,'china_annual_title_missing')
     year=int(title[1]); out=blank(year,[])
     # Both exchange pages explicitly name all seven annual holiday groups.
@@ -120,10 +121,13 @@ def english_day(cell, year):
 
 
 def parse_nyse(html):
+    # Footnote numbers on the holiday header and on the 2028 dash aren't dates.
+    html=re.sub(r'<sup\b[^>]*>\s*(?:\d{1,2}|\*+|\s*)\s*</sup>', '',html,flags=re.I)
     page=Page(html); rows=page.rows
-    header=next((r for r in rows if r and r[0].lower()=='holiday' and len(r)>=3),None)
+    header=next((r for r in rows if r and re.fullmatch(r'holiday(?:\s*(?:\d{1,2}|\*+))?',r[0],re.I) and len(r)>=3),None)
     require(header is not None,'nyse_annual_table_missing')
-    years=[re.search(r'20\d{2}',c)[0] for c in header[1:]]
+    years=header[1:]
+    require(all(re.fullmatch(r'20\d{2}',y) for y in years),'nyse_year_header_invalid')
     require(1<=len(years)<=5 and len(set(years))==len(years),'nyse_year_header_invalid')
     out={y:blank(y,[]) for y in years}; names=['元旦','马丁·路德·金纪念日','华盛顿诞辰日','耶稣受难日','阵亡将士纪念日','六月节','独立日','劳动节','感恩节','圣诞节']
     start=rows.index(header)+1; holiday_rows=rows[start:start+10]
@@ -136,7 +140,7 @@ def parse_nyse(html):
             if value:out[year]['holidays'][value]=name
     text=page.plain()
     require('close early' in text and '1:00 p.m.' in text,'nyse_early_close_section_missing')
-    sections=re.findall(r'will close early at 1:00 p\.m\.(.*?)(?:All times are Eastern Time|\n\s*\n)',text,re.S)
+    sections=re.findall(r'will close early at 1:00 p\.m\.(.*?)(?=NYSE American|All times are Eastern Time|\n\s*\n|$)',text,re.S)
     require(bool(sections),'nyse_early_close_format_changed')
     for section in sections:
         for month,day,year in re.findall(r'('+'|'.join(MONTHS)+r')\s+(\d{1,2}),\s*(20\d{2})',section):
@@ -353,9 +357,11 @@ def should_check(cal, health, now, force=False, *, adapter=None, recovery=False)
     policy={**health,'adapter':adapter or ''}
     auto=automatically_publishable(policy)
     near_end=auto and coverage_horizon(cal,now.date(),rolling=rolling)<=30
-    daily=rolling or adapter=='sgx-cash-source-monitor' or (auto and (near_end or now.month>=10 and missing))
+    special=auto and near_special(cal,now.date())
+    daily=special or rolling or adapter=='sgx-cash-source-monitor' or (auto and (near_end or now.month>=10 and missing))
     hours=24 if daily else 168
     reason='rolling_reference_daily' if rolling else 'q4_missing_next_year' if daily and missing and now.month>=10 else 'coverage_renewal_daily' if near_end else 'weekly'
+    if special and reason=='weekly':reason='special_session_daily'
     if recovery and not force:
         extra=recovery_reason(cal,policy,now)
         if extra:return True,extra
@@ -432,6 +438,7 @@ def source_get(url):
     allowed.update(spec['discoveryConfig'] for spec in SOURCES.values() if spec.get('discoveryConfig'))
     allowed.update(spec['holidayAlternativeUrl'] for spec in SOURCES.values() if spec.get('holidayAlternativeUrl'))
     allowed.update(u for spec in SOURCES.values() for u in spec.get('holidayAdditionalUrls',[]))
+    allowed.update(u for spec in SOURCES.values() for urls in spec.get('closingNotices',{}).values() for u in urls)
     allowed.update(spec['nasdaqAlternativeUrl'] for spec in SOURCES.values() if spec.get('nasdaqAlternativeUrl'))
     discovered_szse=(urlparse(url).scheme=='https' and urlparse(url).hostname=='www.szse.cn'
                      and bool(re.fullmatch(r'/disclosure/notice/general/t[0-9]{8}_[0-9]+\.html',urlparse(url).path)))
@@ -508,12 +515,20 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
         for listing in spec.get('discoveryUrls', []):
             try:
                 raw_listing,_ = fetch_retry(fetch,listing); html = source_text(raw_listing)
+                if key=='CN_EQ':
+                    # Use the named annual notices only, not a one-off holiday page.
+                    html=re.sub(r'(?<=20\d)\s+(?=\d年)','',html)
                 found=discover_documents(html,listing,spec.get('documentPatterns',[]),label_pattern=spec.get('discoveryLabelPattern','holiday'))
+                if key=='CN_EQ':
+                    found=[u for u in found if urlparse(u).hostname==urlparse(listing).hostname
+                           and re.search(r'(?:c_|t)('+str(now.year-1)+'|'+str(now.year)+r')\d{4}_',u)]
                 if key=='SGX_NIKKEI':
                     found=[u for u in found if re.search(r'SGX%20Calendar%20('+str(now.year)+'|'+str(now.year+1)+r')(?:_[0-9]+)?\.pdf$',u)]
                 spec = {**spec, 'urls':list(dict.fromkeys(spec['urls']+found))}
-                discoveries[key] = {'status':'ok', 'documents':len(set(found)), 'urls':sorted(set(retained+found)), 'listingUrl':listing,'sha256':hashlib.sha256(raw_listing).hexdigest()}
-            except Exception as exc:discoveries[key] = {'status':'unavailable', 'reason':type(exc).__name__}
+                retained=sorted(set(retained+found))
+                discoveries[key] = {'status':'ok', 'documents':len(set(found)), 'urls':retained, 'listingUrl':listing,'sha256':hashlib.sha256(raw_listing).hexdigest()}
+            except Exception as exc:
+                discoveries.setdefault(key,{'status':'unavailable','urls':retained}).setdefault('failedListings',{})[listing]=type(exc).__name__
         if spec['adapter']=='china-futures-consensus':
             groups={v:list(dict.fromkeys([u]+spec.get('venueAlternatives',{}).get(v,[]))) for v,u in zip(('SHFE','INE','DCE','CZCE','GFEX'),spec['urls'])}
             for rule in spec.get('venueDiscovery',[]):
@@ -587,7 +602,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             if spec['adapter'].startswith('blocked-') and not uncertainty_only:
                 from calendar_adapters import guarded_source
                 guarded_source(spec['adapter'], [r.get('text','') for r in records])
-            if spec['adapter'] not in ('cme-globex-affected-days','b3-equities-annual','a50-cfd-reference','china-futures-consensus','bse-equities-annual','sgx-nikkei-vector','hkex-securities-pdf','twse-pair','krx-public-form','us-pair'):
+            if spec['adapter'] not in ('china-pair','euronext-paris','cme-globex-affected-days','b3-equities-annual','a50-cfd-reference','china-futures-consensus','bse-equities-annual','sgx-nikkei-vector','hkex-securities-pdf','twse-pair','krx-public-form','us-pair'):
                 require(all(r['status']=='ok' for r in records),'official_source_unavailable')
             if uncertainty_only:
                 from calendar_adapters import a50_unknown_provider_calendar
@@ -597,7 +612,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             elif spec['adapter']=='a50-cfd-reference':
                 from calendar_a50 import (reference_schedule,apply_reference,save_reference_cache,
                                           load_reference_cache,normalize_sg_holiday_html,normalize_au_holiday_html,
-                                           normalize_ca_holiday_html,load_reviewed_reference)
+                                           normalize_ca_holiday_html,normalize_uk_holiday_html,load_reviewed_reference)
                 require(records[0]['status']=='ok' and records[2]['status']=='ok','a50_identity_or_contract_source_unavailable')
                 identity=records[0]['text'];contracts=records[2]['text']
                 alternate=spec.get('holidayAlternativeUrl')
@@ -614,7 +629,9 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                                                               'a50_reference_date_outside_rolling_window'):raise
                         primary_rejection=str(exc);state['primaryReferenceRejected']=primary_rejection
                 backup_records={}
-                if reference is None:
+                # A valid but shorter CN table can lag the next month's SG rows.
+                # Prefer longer day coverage only when every overlapping day agrees.
+                if reference is None or date.fromisoformat(reference['end'])<=now.date()+timedelta(days=30):
                     for url,source_urls in zip(alternatives,alternate_urls):
                         _,backup=fetch_one(url);backup_records[url]=backup
                         state['sourceResults'].append({k:v for k,v in backup.items() if k!='text'}|{'url':url})
@@ -623,15 +640,24 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                             '/en-sg/':normalize_sg_holiday_html,
                             '/en-au/':normalize_au_holiday_html,
                             '/en-ca/':normalize_ca_holiday_html,
+                            '/en-uk/':normalize_uk_holiday_html,
                         }
                         region=next((p for p in normalizers if urlparse(url).path.startswith(p)),None)
                         require(region is not None,'a50_reference_region_unregistered')
                         normalizer=normalizers[region]
-                        holiday_html=normalizer(backup['text'],now.date())
-                        try:reference=reference_schedule(identity,holiday_html,contracts,now.date())
+                        try:
+                            normalized=normalizer(backup['text'],now.date())
+                            proposed=reference_schedule(identity,normalized,contracts,now.date())
                         except ValueError as exc:
                             if str(exc) not in ('a50_reference_stale_or_disordered_table','a50_reference_date_outside_rolling_window'):raise
                             state.setdefault('rejectedReferenceUrls',{})[url]=str(exc);continue
+                        if reference is not None:
+                            until=min(reference['end'],proposed['end'])
+                            dates=reference['exceptions'].keys() | proposed['exceptions'].keys()
+                            require(all(reference['exceptions'].get(d,'NORMAL')==proposed['exceptions'].get(d,'NORMAL')
+                                        for d in dates if reference['start']<=d<=until),'a50_regional_holiday_conflict')
+                            if proposed['end']<=reference['end']:continue
+                        reference=proposed;holiday_html=normalized
                         selected_urls=source_urls;holiday=backup;break
                 if reference is not None:
                     save_reference_cache(root,identity,holiday_html,contracts,
@@ -664,18 +690,19 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                              referenceProvider=reference['provider'],referenceValidFrom=reference['start'],
                              referenceValidThrough=reference['end'],providerScheduleVerified=False)
             elif spec['adapter']=='china-pair':
-                first=parse_china(records[0]['text'])
-                year=next(iter(first))
-                second=parse_china_english(records[1]['text'])
-                weekdays=lambda values:{d for d in values if date.fromisoformat(d).isoweekday()<=5}
-                require(first.keys()==second.keys() and weekdays(first[year]['holidays'])==weekdays(second[year]['holidays']),'china_official_sources_conflict')
-                candidates=first
+                from calendar_rollover import mainland_pair
+                candidates=mainland_pair(spec['urls'],records,now.date(),state)
             elif spec['adapter']=='us-pair':
                 require(records[0]['status']=='ok','nyse_official_source_unavailable')
                 first=parse_nyse(records[0]['text'])
                 nasdaq_by_year={};nasdaq_urls={}
                 if records[1]['status']=='ok':
-                    for year,new in parse_nasdaq(records[1]['text']).items():
+                    try:
+                        primary=parse_nasdaq(records[1]['text'])
+                    except ValueError as exc:
+                        state['nasdaqPrimaryRejected']=str(exc)[:150]
+                        primary={}
+                    for year,new in primary.items():
                         nasdaq_by_year[year]=new;nasdaq_urls[year]=spec['urls'][1]
                 alt=spec.get('nasdaqAlternativeUrl')
                 if alt and (records[1]['status']!='ok' or not set(first).intersection(nasdaq_by_year)
@@ -718,8 +745,19 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                              twseCachedSourceProofsByYear=cached)
                 require(bool(candidates),'twse_no_published_years')
             elif spec['adapter']=='lse-annual':candidates=parse_lse(records[0]['text'])
-            elif spec['adapter']=='xetra-annual':candidates=parse_xetra(records[0]['text'])
-            elif spec['adapter']=='euronext-paris':candidates=parse_euronext_paris(records[0]['text'])
+            elif spec['adapter'] in ('xetra-annual','euronext-paris'):
+                from calendar_rollover import apply_europe
+                require(records[0]['status']=='ok','europe_annual_source_unavailable')
+                candidates=(parse_xetra if key=='DE_EQ' else parse_euronext_paris)(records[0]['text'])
+                state['verifiedSourceUrls']=[spec['urls'][0]]
+                apply_europe(key,candidates,original_years,spec,now.date(),inspect_source,state)
+                for year,row in candidates.items():
+                    # A coarse annual table must not erase a previously verified half-day.
+                    for d,clock in original_years.get(year,{}).get('overrides',{}).items():
+                        if d in row['unknownDates'] and clock.get('halfDay') and 'closeMinute' in clock:
+                            row['unknownDates'].remove(d)
+                            row['overrides'][d]=clock
+                            state.setdefault('verifiedSourceUrlsByYear',{})[year]=original_years[year]['sources']
             elif spec['adapter']=='hkex-securities-pdf':
                 from calendar_adapters import parse_hkex
                 hours=next((r['text'] for u,r in zip(spec['urls'],records) if 'Securities-Market?' in u and r['status']=='ok'),None)
@@ -934,6 +972,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             elif spec['adapter']=='bse-equities-annual':
                 from calendar_adapters import parse_bse,parse_bse_master
                 candidates={};verified=[];state['alternativeValidation']=[]
+                state['verifiedSourceUrlsByYear']={}
                 for u,r in zip(spec['urls'],records):
                     try:
                         require(r['status']=='ok','official_source_unavailable')
@@ -943,6 +982,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                                     and candidates[year]['overrides']==record['overrides']
                                     and set(candidates[year]['unknownDates'])==set(record['unknownDates'])), 'bse_official_sources_conflict')
                             candidates[year]=record
+                            state['verifiedSourceUrlsByYear'].setdefault(year,[]).append(u)
                         verified.append(u)
                         state['alternativeValidation'].append({'url':u,'status':'parsed','years':sorted(parsed)})
                     except (ValueError,KeyError,TypeError) as exc:
@@ -1041,7 +1081,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             if state.get('failedProductWindows'):
                 degraded=True
                 state['reason']='cme_unverified_product_windows:'+','.join(state['failedProductWindows'])
-            if degraded and any(r['status']=='unavailable' for r in state['sourceResults']):
+            if state.get('failedProductWindows') or degraded and any(r['status']=='unavailable' for r in state['sourceResults']):
                 state['recoverableSourceFailure']=True
             if not degraded and not uncertainty_only:state['lastSourceSuccessAt']=now.isoformat(timespec='seconds')
             if candidates and not uncertainty_only and not state.get('reviewedHolidayReference'):state['lastVerifiedAt']=now.isoformat(timespec='seconds')
@@ -1049,7 +1089,8 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             bundle['calendars'][key]['years']=original_years
             changed=[c for c in changed if not c.startswith(key+':')]
             state['status']='held_preserving_active_calendar';state['reason']=str(exc)[:200]
-            state['recoverableSourceFailure']=any(r['status']=='unavailable' for r in state['sourceResults'])
+            state['recoverableSourceFailure']=(any(r['status']=='unavailable' for r in state['sourceResults'])
+                or spec.get('automaticFutureOnly') and str(exc).startswith(('cme_', 'nyse_', 'nasdaq_', 'us_matching_')))
         if state.get('recoverableSourceFailure'):
             prior=previous.get('sourceFailureStreak',0)
             state['sourceFailureStreak']=(prior if type(prior) is int and prior>=0 else 0)+1

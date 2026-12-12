@@ -49,7 +49,8 @@ def baseline():
 
 class A50ReferenceTests(unittest.TestCase):
     def test_reviewed_public_rows_publish_only_future_on_both_holiday_transport_failures(self):
-        spec=s.SOURCES['A50_CFD']
+        # Replay the original November proof independently of the current pointer.
+        spec={**s.SOURCES['A50_CFD'],'reviewedHolidaySha256':'bee2996275a7f4c1632afad1dee62de9fd9277d2f6d766ab64f2ffbef8792bfe'}
         digest=spec['reviewedHolidaySha256']
         evidence=(Path(__file__).resolve().parents[1]/'calendars/a50-reviewed'/(digest+'.json')).read_bytes()
         sources={spec['urls'][0]:IDENTITY,spec['urls'][2]:SPEC}

@@ -2,7 +2,7 @@
   "calendars": {
     "A50_CFD": {
       "adapter": "a50-cfd-reference",
-      "reviewedHolidaySha256": "bee2996275a7f4c1632afad1dee62de9fd9277d2f6d766ab64f2ffbef8792bfe",
+      "reviewedHolidaySha256": "2e5548867847ae5a47ccaa04434e3751414d0f75617b76e3c97c28e3afa05a84",
       "holidayAlternativeUrl": "https://www.forex.com/en-sg/help-and-support/market-trading-hours/",
       "automaticFutureOnly": true,
       "blockReason": "third_party_cfd_reference_only;no_sina_provider_guarantee;unknown_outside_published_window",
@@ -17,7 +17,8 @@
       ],
       "holidayAdditionalUrls": [
         "https://www.forex.com/en-au/help-and-support/market-trading-hours/",
-        "https://www.forex.com/en-ca/help-and-support/market-trading-hours/"
+        "https://www.forex.com/en-ca/help-and-support/market-trading-hours/",
+        "https://www.forex.com/en-uk/help-and-support/market-trading-hours/"
       ]
     },
     "BR_EQ": {
@@ -44,7 +45,16 @@
       "urls": [
         "https://www.sse.com.cn/disclosure/dealinstruc/closed/",
         "https://investor.szse.cn/English/services/trading/calendar/index.html"
-      ]
+      ],
+      "discoveryUrls": [
+        "https://www.sse.com.cn/disclosure/dealinstruc/closed/list/",
+        "https://www.szse.cn/disclosure/notice/general/index.html"
+      ],
+      "documentPatterns": [
+        "https://www\\.sse\\.com\\.cn/disclosure/(?:dealinstruc/closed|announcement/general)/c/c_20\\d{6}_\\d+\\.shtml",
+        "https://www\\.szse\\.cn/disclosure/notice/general/t20\\d{6}_\\d+\\.html"
+      ],
+      "discoveryLabelPattern": "20\\d{2}\\s*年(?:部分节假日|全年)?休市安排"
     },
     "CN_FUTURES": {
       "adapter": "china-futures-consensus",
@@ -72,7 +82,7 @@
           "documentPatterns": [
             "https://www\\.dce\\.com\\.cn/dce/content/20[0-9]{2}/ywggytz/[0-9]+\\.html"
           ],
-          "labelPattern": "20\\d{2}年部分节假日休市安排",
+          "labelPattern": "20\\d{2}\\s*年(?:部分节假日|全年)?休市安排",
           "urls": [
             "https://www.dce.com.cn/dce/channel/list/226.html"
           ],
@@ -92,11 +102,31 @@
           "documentPatterns": [
             "https://www\\.gfex\\.com\\.cn/gfex/tzts/20[0-9]{4}/[a-z0-9]+\\.shtml"
           ],
-          "labelPattern": "20\\d{2}年部分节假日休市安排",
+          "labelPattern": "20\\d{2}\\s*年(?:部分节假日|全年)?休市安排",
           "urls": [
             "https://www.gfex.com.cn/gfex/tzts/list_yw.shtml"
           ],
           "venue": "GFEX"
+        },
+        {
+          "venue": "SHFE",
+          "urls": [
+            "https://www.shfe.com.cn/publicnotice/notice/"
+          ],
+          "documentPatterns": [
+            "https://www\\.shfe\\.com\\.cn/publicnotice/notice/20\\d{4}/t20\\d{6}_\\d+\\.html"
+          ],
+          "labelPattern": "20\\d{2}\\s*年(?:部分节假日|全年)?休市安排"
+        },
+        {
+          "venue": "INE",
+          "urls": [
+            "https://www.ine.cn/publicnotice/notice/"
+          ],
+          "documentPatterns": [
+            "https://www\\.ine\\.cn/publicnotice/notice/20\\d{4}/t20\\d{6}_\\d+\\.html"
+          ],
+          "labelPattern": "20\\d{2}\\s*年(?:部分节假日|全年)?休市安排"
         }
       ]
     },
@@ -105,14 +135,26 @@
       "automaticFutureOnly": true,
       "urls": [
         "https://www.cashmarket.deutsche-boerse.com/cash-en/trading/trading-calendar-and-trading-hours"
-      ]
+      ],
+      "closingNotices": {
+        "2026": [
+          "https://www.cashmarket.deutsche-boerse.com/resource/blob/5673886/22764993c4b1617c5f465186066344e6/data/Final%20trading%20session%202026.pdf"
+        ]
+      }
     },
     "FR_EQ": {
       "adapter": "euronext-paris",
       "automaticFutureOnly": true,
       "urls": [
         "https://www.euronext.com/en/trading/trading-hours-holidays"
-      ]
+      ],
+      "discoveryUrls": [
+        "https://www.euronext.com/en/trading/trading-hours-holidays"
+      ],
+      "documentPatterns": [
+        "https://(?:connect2|www)\\.euronext\\.com/(?:sites/default/files/|en/media/)[A-Za-z0-9%_.()/-]*20[0-9]{2}[A-Za-z0-9%_.()/-]*\\.pdf(?:\\?VersionId=[\\w.-]+)?"
+      ],
+      "discoveryLabelPattern": "(?:end.of.year|half.day).*(?:trading|appendix|hours)"
     },
     "HK_EQ": {
       "adapter": "hkex-securities-pdf",
@@ -147,7 +189,16 @@
         "https://www.bseindia.com/static/markets/marketinfo/listholi.aspx",
         "https://beta.bseindia.com/static/markets/marketinfo/listholi.aspx",
         "https://www.bseindia.com/Downloads/UploadDocs/Notices/Attach/Equity_Master_Circular%24b0cfd71f-2ac1-4205-b6c5-5085f322e1ae.pdf"
-      ]
+      ],
+      "discoveryUrls": [
+        "https://www.bseindia.com/markets/MarketInfo/NoticesCirculars.aspx",
+        "https://beta.bseindia.com/static/markets/marketinfo/listholi.aspx"
+      ],
+      "documentPatterns": [
+        "https://www\\.bseindia\\.com/Downloads/UploadDocs/Notices/Attach/Equity_Master_Circular(?:%24|\\$)[a-fA-F0-9-]{36}\\.pdf",
+        "https://(?:www|beta)\\.bseindia\\.com/markets/MarketInfo/DispNewNoticesCirculars\\.aspx\\?page=20\\d{6}-\\d{1,4}"
+      ],
+      "discoveryLabelPattern": "(?:Equity.*Master Circular|Master Circular.*Equity|Trading Holidays.*Equity)"
     },
     "JP_EQ": {
       "adapter": "jpx-annual",

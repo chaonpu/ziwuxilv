@@ -287,7 +287,17 @@ def parse_cme_affected_days(html):
             value = row[1].replace('–', '-').replace('—', '-')
             cross = re.fullmatch(r'(\d{1,2}) ('+MONTH_PATTERN+r') (20\d{2})\s*-\s*(\d{1,2}) ('+MONTH_PATTERN+r') (20\d{2})', value)
             same = re.fullmatch(r'(\d{1,2})\s*-\s*(\d{1,2}) ('+MONTH_PATTERN+r') (20\d{2})', value)
-            if cross:
+            # 2027 Memorial Day crosses months without repeating the year.
+            across = re.fullmatch(r'(\d{1,2}) ('+MONTH_PATTERN+r')\s*-\s*(\d{1,2}) ('+MONTH_PATTERN+r') (20\d{2})', value)
+            eve = re.fullmatch(r'31 December ('+year+r') Markets Open', value)
+            if eve and row is rows[-1] and re.fullmatch(r"New Year[’']s Eve",row[0]):
+                # Open doesn't specify product times. Request product evidence.
+                a = b = date(int(year),12,31)
+            elif across:
+                a = checked_day(across[5], across[2], across[1])
+                b = checked_day(across[5], across[4], across[3])
+                require(a.month+1==b.month,'cme_invalid_month_transition')
+            elif cross:
                 a = checked_day(cross[3], cross[2], cross[1]); b = checked_day(cross[6], cross[5], cross[4])
             elif same:
                 a = checked_day(same[4], same[3], same[1]); b = checked_day(same[4], same[3], same[2])
@@ -469,21 +479,24 @@ def parse_bse(html):
         if scope>=0 and scopes[scope][2]:rows_by_year.setdefault(scopes[scope][1],[]).append(row)
     out={}
     for year,rows in rows_by_year.items():
-        record = blank(year, []); ordinals = []
+        record = blank(year, []); ordinals = []; weekend_christmas=False
         for row in rows:
             if len(row) != 4 or not row[0].isdigit():continue
-            found = re.fullmatch(r'(\d{2})-([A-Za-z]{3})-(\d{2})', row[2])
+            found = re.fullmatch(r'(\d{1,2})-([A-Za-z]{3})-(?:20)?(\d{2})', row[2])
             require(found is not None and '20'+found[3] == year, 'bse_equity_row_date_invalid')
             months = {name[:3].lower():number for name, number in MONTHS.items()}
             day = date(int(year), months[found[2].lower()], int(found[1]))
             require(day.strftime('%A') == row[3], 'bse_equity_weekday_mismatch')
-            if day.isoweekday()>5:continue
+            if day.isoweekday()>5:
+                if (day.month,day.day)==(12,25) and 'Christmas' in row[1]:
+                    weekend_christmas=True
+                continue
             require(day.isoformat() not in record['holidays'], 'bse_duplicate_holiday')
             ordinals.append(int(row[0])); record['holidays'][day.isoformat()] = row[1]
         require(ordinals == list(range(1, len(ordinals)+1)) and 13 <= len(ordinals) <= 22,
                 'bse_equity_annual_incomplete')
         require(any('Republic' in v for v in record['holidays'].values())
-                and any('Christmas' in v for v in record['holidays'].values()), 'bse_annual_boundaries_missing')
+                and (weekend_christmas or any('Christmas' in v for v in record['holidays'].values())), 'bse_annual_boundaries_missing')
         # A generic holiday table is insufficient evidence for special Sunday
         # opening times (Muhurat/Budget sessions). Keep known special dates UNKNOWN.
         for sentence in re.findall(r'Muhurat[^.\n]{0,250}',' '.join(' '.join(notes_by_year.get(year,[])).split()),re.I):
@@ -504,7 +517,7 @@ def parse_bse(html):
 def parse_bse_master(payload):
     import json
     from html import escape
-    obj=json.loads(payload)
+    obj=json.loads(payload);weekend_row=None
     require(obj.get('format')=='bse_equity_master_tables_v1','bse_master_normalized_scope_invalid')
     text=' '.join(' '.join(obj['texts']).split());rows=[];years=set()
     for table in obj['tables']:
@@ -521,10 +534,15 @@ def parse_bse_master(payload):
                 except ValueError:pass
             require(day is not None,'bse_master_row_date_invalid')
             require(day.strftime('%A')==row[3],'bse_equity_weekday_mismatch')
-            if day.isoweekday()>5:continue # Separate weekend-holiday table.
+            if day.isoweekday()>5:
+                if (day.month,day.day)==(12,25) and 'Christmas' in row[1]:
+                    years.add(str(day.year))
+                    weekend_row=['1',row[1],day.strftime('%d-%b-%y'),row[3]]
+                continue
             years.add(str(day.year));rows.append([str(len(rows)+1),row[1],day.strftime('%d-%b-%y'),row[3]])
     require(len(years)==1,'bse_master_annual_year_ambiguous:'+','.join(sorted(years)));year=next(iter(years))
     require(year in text and 'Trading Holidays' in text,'bse_master_annual_heading_missing')
+    if weekend_row:rows.append(weekend_row)
     html='Trading Holidays for '+year+' - Equity Segment, Equity Derivative Segment<table>'
     notes=' '.join(re.findall(r'Muhurat[^.\n]{0,250}',text,re.I))
     html+=''.join('<tr>'+''.join('<td>'+escape(v)+'</td>' for v in row)+'</tr>' for row in rows)+'</table><p>'+escape(notes)+'</p>'

@@ -22,6 +22,12 @@ def normalize_ca_holiday_html(holiday_html,today):
     return normalize_regional_holiday_html(holiday_html,today,'CA')
 
 
+def normalize_uk_holiday_html(holiday_html,today):
+    # UK rows have no unambiguous exchange-local clocks. Reject any
+    # intraday exception instead of translating it as a Beijing time.
+    return normalize_regional_holiday_html(holiday_html,today,'UK')
+
+
 def normalize_regional_holiday_html(holiday_html, today, region):
     """Normalize a registered regional holiday table, not its different clock.
 
@@ -37,6 +43,8 @@ def normalize_regional_holiday_html(holiday_html, today, region):
            and 'all times listed are sgt' in lower) or (
            region=='AU' and 'forex.com trading hours' in lower and 'market holidays' in lower
            and 'all times listed below are aest' in lower) or (
+           region=='UK' and 'market hours and holidays' in lower
+           and 'trading hours on every market' in lower and 'gmt' in lower and 'bst' in lower) or (
            region=='CA' and 'market hours and holidays' in lower
            and 'all times listed below are et' in lower)
     require(scope and re.search(r'©\s*FOREX\.COM\s*'+str(today.year),plain,re.I),
@@ -52,6 +60,9 @@ def normalize_regional_holiday_html(holiday_html, today, region):
                 'a50_sg_reference_product_table_ambiguous')
         header=rows[0][1:];values=selected[0][1:]
         require(4<=len(header)<=40 and len(header)==len(values),'a50_sg_reference_table_incomplete')
+        if region=='UK':
+            require(all(v.lower() in ('normal hours','no trading') for v in values),
+                    'a50_uk_intraday_clock_unverified')
         translated=['产品名称']
         for cell in header:
             found=re.fullmatch(r'(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)',cell)
@@ -200,9 +211,12 @@ def load_reviewed_reference(root, digest, identity, contracts, urls, alternate, 
     require(0<=(now.date()-reviewed).days<=7 and now.date()<end
             and (end-reviewed).days<=45,'a50_review_expired')
     rows=obj['observations']
+    # SG and AU also publish next-month columns ahead of the CN site.
+    # Only categorical trading-day states are portable, never local clocks.
+    registered=[[(urls[1],'GMT+8'),(alternate,'SGT')],
+                [(alternate,'SGT'),('https://www.forex.com/en-au/help-and-support/market-trading-hours/','AEST')]]
     require(isinstance(rows,list) and len(rows)==2 and alternate and
-            [row['url'] for row in rows]==[urls[1],alternate]
-            and [row['timezone'] for row in rows]==['GMT+8','SGT']
+            [(row['url'],row['timezone']) for row in rows] in registered
             and all(row['product']=='China A50' for row in rows),
             'a50_review_source_scope_invalid')
     dates=rows[0]['dates'];states=rows[0]['states']
@@ -214,6 +228,9 @@ def load_reviewed_reference(root, digest, identity, contracts, urls, alternate, 
     require(parsed==sorted(set(parsed)) and parsed[-1]==end
             and reviewed<parsed[0]<=reviewed+timedelta(days=31),
             'a50_review_dates_invalid')
+    if rows[0]['timezone']=='SGT':
+        require(all(row.get('weekdayLabels')==[d.strftime('%a') for d in parsed] for row in rows),
+                'a50_review_weekday_mismatch')
     labels={'NORMAL':'照常','CLOSED':'休市','UNKNOWN':'未核验特殊时段'}
     header=['产品名称']+[f'{day.month}月{day.day}日' for day in parsed]
     row=['中国A50指数']+[labels[value] for value in states]
@@ -229,7 +246,7 @@ def load_reviewed_reference(root, digest, identity, contracts, urls, alternate, 
                      reviewEvidenceSha256=digest)
     proof={'mode':'reviewed_public_page_rows','reviewDate':reviewed.isoformat(),
            'evidenceSha256':digest,'validThrough':end.isoformat(),
-           'maximumReuseDays':7,'verifiedSourceUrls':[urls[0],urls[1],alternate,urls[2]]}
+           'maximumReuseDays':7,'verifiedSourceUrls':[urls[0],rows[0]['url'],rows[1]['url'],urls[2]]}
     return reference,proof
 
 
