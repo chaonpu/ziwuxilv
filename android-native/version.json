@@ -1,10 +1,10 @@
 {
-  "versionCode": 285,
-  "versionName": "4.0.1",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.1/ziwuxilv-native-v4.0.1.apk",
-  "apkSha256": "654a114bed0736f4a0d7c383764be4de1b674320ca53100c059561daff19f6b7",
+  "versionCode": 286,
+  "versionName": "4.0.2",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.2/ziwuxilv-native-v4.0.2.apk",
+  "apkSha256": "edde8d1380d51e40e1487e04525d4ba6cd111115cd199f5dd268c31faf35b7c6",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "a8a87e5651be25d46e25fd0057cd0d279d0ec4aa",
-  "updateLog": "v4.0.1\n修复美股图表开高低和分时纵轴跳变。美股调仓开盘价独立核验，清仓价修正后同步更新清仓收益和清仓以来。",
+  "sourceCommit": "9ae0cd60505fbcd3efb1f5f718a75e8671ff7b91",
+  "updateLog": "v4.0.2\n修复持仓报价回退、调仓后报价更新滞后和从搜索进入已自选标的时的报价刷新问题。优化分时缓存、行情并发及自选分时段刷新，减少后台请求。",
   "forceUpdate": false
 }
