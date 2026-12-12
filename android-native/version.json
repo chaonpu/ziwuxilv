@@ -1,10 +1,10 @@
 {
-  "versionCode": 289,
-  "versionName": "4.0.5",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.5/ziwuxilv-native-v4.0.5.apk",
-  "apkSha256": "96c4437ab61e95ec5c74d451fb8e59731aab90a3de5b34fb953b755207302bae",
+  "versionCode": 290,
+  "versionName": "4.0.6",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.6/ziwuxilv-native-v4.0.6.apk",
+  "apkSha256": "22755bf0e3aa30477531acc11403c6f32c816cdb1421ddce57e6573ed9b405f8",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "7877214e9489659a2e76df818db1089c2351dd26",
-  "updateLog": "v4.0.5\n修复美股开盘成交核验后持仓成本与图表不同步、部分新浪数字资产图表误报交易时段待核验。日K补检按实际请求计时，优化账本缓存恢复、分市场刷新、自选搜索和广场加载。",
+  "sourceCommit": "a7ae624a9669ec783ec337ae0a77f947e28ae2c4",
+  "updateLog": "v4.0.6\n修复苹果（暗盘）等新浪数字资产图表状态胶囊误报待核验，完善跨日首分钟显示和历史缓存。优化自选可见行情优先刷新、弱网超时处理及日K补检，分市场同步持仓与收益账本。",
   "forceUpdate": false
 }
