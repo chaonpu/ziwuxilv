@@ -1,6 +1,6 @@
 # 交易日历运行状态
 
-检查时间：2026-12-12T10:47:15+08:00
+检查时间：2026-12-12T10:52:51+08:00
 
 当前版本：`3618b50b7085b9e6829ff71fd67d5241806023c1dae2c4dabfa99b9117edf771`
 
@@ -23,7 +23,7 @@
 | SG_EQ | annual_partial_sessions | 2026, 2027 | — | verified_no_change | sgx_primary_trading_page_unsupported_in_cloud_no_automatic_year_rollover |
 | TW_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | UK_EQ | annual | 2026, 2027, 2028 | 2027, 2028 | verified_no_change | — |
-| US_EQ | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | us_matching_annual_sources_missing |
+| US_EQ | annual | 2026, 2027, 2028 | 2026, 2027 | verified_no_change | — |
 
 ## 未来 30 天逐日检查
 
