@@ -187,15 +187,20 @@ def parse_nasdaq_market_activity(html):
     page=Page(html);text=page.plain()
     require('Nasdaq Trading Schedule' in text and 'U.S. Market Holidays & Trading Hours' in text,
             'nasdaq_market_activity_scope_invalid')
-    titles=re.findall(r'(20\d{2})\s+U\.S\. Stock Market Holiday Schedule',text)
-    require(len(set(titles))==1,'nasdaq_market_activity_year_ambiguous')
-    year=titles[0]
-    tables=[]
+    # Nasdaq now publishes a separate table per year below one plural heading.
+    # Bind the year to every date in its table, never to the page's first year.
+    titles=set(re.findall(r'(20\d{2})\s+U\.S\. Stock Market Holiday Schedule\b',text))
+    multi=bool(re.search(r'U\.S\.\s+Stock Market Holiday Schedules\b',text))
+    require(multi or len(titles)==1,'nasdaq_market_activity_year_ambiguous')
+    tables={}
     for table in re.findall(r'<table\b[^>]*>.*?</table>',html,re.I|re.S):
         rows=Page(table).rows
         if not rows or rows[0]!=['Holiday','Date','Market Status']:continue
-        out=blank(year,[])
         require(10<=len(rows)-1<=13,'nasdaq_market_activity_annual_rows_incomplete')
+        match=re.search(r',\s*(20\d{2})$',rows[1][1]) if len(rows[1])==3 else None
+        require(match and (multi or match[1] in titles),'nasdaq_market_activity_year_ambiguous')
+        year=match[1]
+        out=blank(year,[])
         for row in rows[1:]:
             require(len(row)==3 and re.fullmatch(r'('+'|'.join(MONTHS)+r')\s+\d{1,2},\s*'+year,row[1]),
                     'nasdaq_market_activity_date_invalid')
@@ -203,14 +208,15 @@ def parse_nasdaq_market_activity(html):
             require(day not in out['holidays'] and day not in out['overrides']
                     and date.fromisoformat(day).isoweekday()<=5,'nasdaq_market_activity_duplicate_or_weekend')
             if row[2]=='Closed' and 'early close' not in row[0].lower():out['holidays'][day]=row[0]
-            elif re.fullmatch(r'1:00\s*p\.m\.',row[2],re.I) and 'early close' in row[0].lower():
+            elif re.fullmatch(r'1:00\s*p\.m\.(?:\s+ET)?',row[2],re.I) and 'early close' in row[0].lower():
                 out['overrides'][day]={'closeMinute':780,'postCloseMinute':1020}
             else:raise ValueError('nasdaq_market_activity_unknown_session')
         require(9<=len(out['holidays'])<=10 and 1<=len(out['overrides'])<=3,'nasdaq_market_activity_annual_counts_invalid')
-        tables.append(out)
-    require(bool(tables) and all(stable_us_dates(r)==stable_us_dates(tables[0]) for r in tables),
-            'nasdaq_market_activity_table_missing_or_conflicting')
-    return {year:tables[0]}
+        require(year not in tables or stable_us_dates(tables[year])==stable_us_dates(out),
+                'nasdaq_market_activity_table_missing_or_conflicting')
+        tables[year]=out
+    require(1<=len(tables)<=5,'nasdaq_market_activity_table_missing_or_conflicting')
+    return tables
 
 
 def parse_twse(payload, *, english=False):

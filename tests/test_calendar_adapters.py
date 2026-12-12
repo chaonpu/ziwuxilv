@@ -38,6 +38,19 @@ class AnnualAdaptersTests(unittest.TestCase):
         self.assertEqual({'closeMinute':780,'postCloseMinute':1020},parsed['2026']['overrides']['2026-12-24'])
         for body in (table(rows),scope+table(rows[:-4]),scope+table(rows+rows[-1:])):
             with self.assertRaises(ValueError):sync.parse_nasdaq_market_activity(body)
+        multi=scope.replace('2026 U.S. Stock Market Holiday Schedule','U.S. Stock Market Holiday Schedules')
+        dates=['January 1','January 18','February 15','March 26','May 31','June 18',
+               'July 5','September 6','November 25','December 24']
+        more=[rows[0]]+[['Holiday',day+', 2027','Closed'] for day in dates]
+        more.insert(-1,['Early Close','November 26, 2027','1:00 p.m. ET'])
+        html=multi+table(rows)+table(more)
+        annual=sync.parse_nasdaq_market_activity(html)
+        self.assertEqual(annual['2026'],parsed['2026'])
+        self.assertEqual(['2027-11-26'],list(annual['2027']['overrides']))
+        self.assertIn('2027-12-24',annual['2027']['holidays'])
+        for body in (html.replace('p.m. ET','p.m. CT'),html.replace('June 18, 2027','June 18, 2026'),
+                     scope+table(more),html+table(more).replace('July 5','July 6')):
+            with self.assertRaises(ValueError):sync.parse_nasdaq_market_activity(body)
 
     def test_twse_uses_current_official_rwd_language_endpoints(self):
         self.assertEqual(sync.SOURCES['TW_EQ']['urls'],[
