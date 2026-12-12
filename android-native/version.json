@@ -1,10 +1,10 @@
 {
-  "versionCode": 286,
-  "versionName": "4.0.2",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.2/ziwuxilv-native-v4.0.2.apk",
-  "apkSha256": "edde8d1380d51e40e1487e04525d4ba6cd111115cd199f5dd268c31faf35b7c6",
+  "versionCode": 287,
+  "versionName": "4.0.3",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.3/ziwuxilv-native-v4.0.3.apk",
+  "apkSha256": "02d0073162368ffef13b9533f2c543eb8e15cf41200eae6587908578c37563de",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "9ae0cd60505fbcd3efb1f5f718a75e8671ff7b91",
-  "updateLog": "v4.0.2\n修复持仓报价回退、调仓后报价更新滞后和从搜索进入已自选标的时的报价刷新问题。优化分时缓存、行情并发及自选分时段刷新，减少后台请求。",
+  "sourceCommit": "d98c6469ccf1e6a28e1881d18e7874ed9fb4f26b",
+  "updateLog": "v4.0.3\n完善交易日历跨年检查与自动更新，德国 DAX、法国 CAC40 的行情状态和分时图按已核验的特殊交易时间显示。",
   "forceUpdate": false
 }
