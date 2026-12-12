@@ -122,7 +122,10 @@ def english_day(cell, year):
 
 def parse_nyse(html):
     # Footnote numbers on the holiday header and on the 2028 dash aren't dates.
-    html=re.sub(r'<sup\b[^>]*>\s*(?:\d{1,2}|\*+|\s*)\s*</sup>', '',html,flags=re.I)
+    def strip_reference(match):
+        note=Page(match[1]).plain().strip()
+        return ' ' if re.fullmatch(r'(?:\d{1,2}|\*+)?',note) else match[0]
+    html=re.sub(r'<sup\b[^>]*>(.*?)</sup\s*>',strip_reference,html,flags=re.I|re.S)
     page=Page(html); rows=page.rows
     header=next((r for r in rows if r and re.fullmatch(r'holiday(?:\s*(?:\d{1,2}|\*+))?',r[0],re.I) and len(r)>=3),None)
     require(header is not None,'nyse_annual_table_missing')
@@ -136,8 +139,15 @@ def parse_nyse(html):
     for row,label,name in zip(holiday_rows,expected,names):
         require(label in row[0],'nyse_holiday_order_changed')
         for year,cell in zip(years,row[1:]):
-            value=english_day(cell,year)
-            if value:out[year]['holidays'][value]=name
+            if (label=='New Year' and date(int(year),1,1).weekday()==5
+                    and re.fullmatch(r'[—–−-]\s*(?:²|\*+|2|\(2\)|\[2\])?',cell)):
+                continue
+            try:
+                value=english_day(cell,year)
+            except ValueError as exc:
+                raise ValueError('nyse_date_invalid:'+year+':'+label) from exc
+            require(value is not None,'nyse_date_missing:'+year+':'+label)
+            out[year]['holidays'][value]=name
     text=page.plain()
     require('close early' in text and '1:00 p.m.' in text,'nyse_early_close_section_missing')
     sections=re.findall(r'will close early at 1:00 p\.m\.(.*?)(?=NYSE American|All times are Eastern Time|\n\s*\n|$)',text,re.S)

@@ -237,6 +237,10 @@ class CalendarTests(unittest.TestCase):
         parsed=sync.parse_nyse(html)
         footnotes=html.replace('Holiday</th>','Holiday<sup>1</sup></th>').replace('—*','—<sup>2</sup>')
         self.assertEqual(parsed,sync.parse_nyse(footnotes))
+        for note in ('<sup><a href="#fn2">2&nbsp;</a></sup>','<span>2</span>','²'):
+            self.assertEqual(parsed,sync.parse_nyse(footnotes.replace('<sup>2</sup>',note)))
+        with self.assertRaises(ValueError):sync.parse_nyse(footnotes.replace('—<sup>2</sup>',''))
+        with self.assertRaises(ValueError):sync.parse_nyse(footnotes.replace('Friday, January 01','—2'))
         with self.assertRaises(ValueError):sync.parse_nyse(footnotes.replace('Holiday<sup>','Wrong<sup>'))
         self.assertNotIn('2028-01-01',parsed['2028']['holidays'])
         self.assertNotIn('2027-12-31',parsed['2027']['holidays'])
