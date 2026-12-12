@@ -1,10 +1,10 @@
 {
-  "versionCode": 292,
-  "versionName": "4.0.8",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.8/ziwuxilv-native-v4.0.8.apk",
-  "apkSha256": "80765890f34cc5c13f294d4220abfd055255fc42d78c5cc9888f8015d9ded523",
+  "versionCode": 293,
+  "versionName": "4.0.9",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.9/ziwuxilv-native-v4.0.9.apk",
+  "apkSha256": "387901a36c7acc4fc66ba85086391b1c99ff4a7d1424079a4c58f3b7db187a97",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "eccf24b72f2b6bf5028a35cb7c7c9401b50b8c1e",
-  "updateLog": "v4.0.8\n优化关闭 VPN、切换 Wi-Fi 与移动数据后的恢复。网络稳定后重新读取行情、自选和图表，保留已显示的数据。重开应用后若 GitHub 与行情仍同时连接失败，自动限次重试。",
+  "sourceCommit": "f0d6e5b3371c54212f5197f9714c5ff6cd94655e",
+  "updateLog": "v4.0.9\n修复部分美股在收盘后和周末缺少盘后报价的问题。行情、策略持仓、配置持仓、自选和图表统一核验腾讯盘后报价，允许盘后结束后 5 分钟内发布的有效数据，提前收盘日按交易日历调整。",
   "forceUpdate": false
 }
