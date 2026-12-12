@@ -863,8 +863,8 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                                 'cme_source_timezone_unverified')
                         windows=cme_product_windows(record['text'],days,url)
                         for d,groups in windows.items():
-                            previous=original_years.get(d[:4],{}).get('specialSessions',{}).get(d)
-                            require(previous is None or previous==groups,'cme_published_window_conflict')
+                            previous_window=original_years.get(d[:4],{}).get('specialSessions',{}).get(d)
+                            require(previous_window is None or previous_window==groups,'cme_published_window_conflict')
                     except (ValueError,KeyError,TypeError,AttributeError) as exc:
                         state.setdefault('failedProductWindows',{})[start]=str(exc)[:120]
                         continue

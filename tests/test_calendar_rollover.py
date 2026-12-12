@@ -6,6 +6,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -59,6 +60,22 @@ class Rollover(unittest.TestCase):
             scan=forward_gaps(active['data']['calendars']['CME_FUTURES'],NOW.date())
             self.assertEqual(4,len(scan['verifiedCmeGroupDates']))
             self.assertEqual(['2027-01-01','2027-01-02','2027-01-03'],scan['unresolvedDates'])
+            # Mixed successful and failed groups used to overwrite the prior
+            # health dictionary with None, aborting all remaining markets.
+            mock[url]=globex()+' in U.S. Central Time unless otherwise stated'
+            mock['https://www.cmegroup.com/test-windows']='test fixture'
+            queries=[('https://www.cmegroup.com/test-windows',[date(2027,1,1)]),
+                     ('https://www.cmegroup.com/test-unavailable',[date(2027,1,18)])]
+            windows={k:[{'startMinute':0,'endMinute':1440,'tone':'CLOSED'}]
+                     for k in ('EQUITY_INDEX','METALS_ENERGY')}
+            with patch.object(sync,'cme_queries',return_value=queries), patch.object(
+                    sync,'cme_product_windows',return_value={'2027-01-01':windows}):
+                sync.sync(root,force=True,now=NOW,fetch=fetch)
+            state=json.loads((root/'calendars/health.json').read_bytes())['calendars']['CME_FUTURES']
+            self.assertIn('2027-01-18',state['failedProductWindows'])
+            self.assertGreater(state['sourceFailureStreak'],0)
+            active=ops.snapshot(root)[1]
+            self.assertEqual(windows,active['data']['calendars']['CME_FUTURES']['years']['2027']['specialSessions']['2027-01-01'])
             mock.clear()
             sync.sync(root,force=True,now=NOW+timedelta(days=10),fetch=fetch)
             self.assertEqual(active['revision'],ops.snapshot(root)[1]['revision'])

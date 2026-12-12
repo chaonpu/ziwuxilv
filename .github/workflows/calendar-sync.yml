@@ -61,6 +61,7 @@ jobs:
           FORCE: ${{ (github.event_name == 'push' || inputs.force) && 'true' || 'false' }}
           RECOVERY: ${{ (inputs.recovery || github.event.schedule == '17 7 * * *') && 'true' || 'false' }}
         run: |
+          set -eo pipefail
           args=()
           if [ "$FORCE" = true ]; then args+=(--force); fi
           if [ "$RECOVERY" = true ]; then args+=(--recovery); fi
