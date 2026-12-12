@@ -1,10 +1,10 @@
 {
-  "versionCode": 288,
-  "versionName": "4.0.4",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.4/ziwuxilv-native-v4.0.4.apk",
-  "apkSha256": "8b592abf52ddd525ed19bf4a333cad4627cddc32b2e587b62c3bd171c7e28d19",
+  "versionCode": 289,
+  "versionName": "4.0.5",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.5/ziwuxilv-native-v4.0.5.apk",
+  "apkSha256": "96c4437ab61e95ec5c74d451fb8e59731aab90a3de5b34fb953b755207302bae",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "5a2153e73b3028d4e16b9ecb9916074bcc40ffc8",
-  "updateLog": "v4.0.4\n完善股票、ETF与现货指数日K收盘补检，保留已核验历史，来源详情增加补检状态。优化持仓与账本缓存加载、图表内存占用和自选搜索，减少广场后台重复请求。",
+  "sourceCommit": "7877214e9489659a2e76df818db1089c2351dd26",
+  "updateLog": "v4.0.5\n修复美股开盘成交核验后持仓成本与图表不同步、部分新浪数字资产图表误报交易时段待核验。日K补检按实际请求计时，优化账本缓存恢复、分市场刷新、自选搜索和广场加载。",
   "forceUpdate": false
 }
