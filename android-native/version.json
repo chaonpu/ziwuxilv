@@ -1,10 +1,10 @@
 {
-  "versionCode": 287,
-  "versionName": "4.0.3",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.3/ziwuxilv-native-v4.0.3.apk",
-  "apkSha256": "02d0073162368ffef13b9533f2c543eb8e15cf41200eae6587908578c37563de",
+  "versionCode": 288,
+  "versionName": "4.0.4",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.0.4/ziwuxilv-native-v4.0.4.apk",
+  "apkSha256": "8b592abf52ddd525ed19bf4a333cad4627cddc32b2e587b62c3bd171c7e28d19",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "d98c6469ccf1e6a28e1881d18e7874ed9fb4f26b",
-  "updateLog": "v4.0.3\n完善交易日历跨年检查与自动更新，德国 DAX、法国 CAC40 的行情状态和分时图按已核验的特殊交易时间显示。",
+  "sourceCommit": "5a2153e73b3028d4e16b9ecb9916074bcc40ffc8",
+  "updateLog": "v4.0.4\n完善股票、ETF与现货指数日K收盘补检，保留已核验历史，来源详情增加补检状态。优化持仓与账本缓存加载、图表内存占用和自选搜索，减少广场后台重复请求。",
   "forceUpdate": false
 }
