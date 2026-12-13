@@ -1,10 +1,10 @@
 {
-  "versionCode": 295,
-  "versionName": "4.1.1",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.1.1/ziwuxilv-native-v4.1.1.apk",
-  "apkSha256": "05c132b55e190f47db2335f586c7aa1d3508715b1a334ce8242389630b45cb7e",
+  "versionCode": 296,
+  "versionName": "4.1.2",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.1.2/ziwuxilv-native-v4.1.2.apk",
+  "apkSha256": "c621ed3c27a33d829cb7f8a6adf62df43e05d1da0e7efa6d616437c675100eec",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "55058757bdecc152f8665599c637e89ee9e9be84",
-  "updateLog": "v4.1.1\n启动时优先加载首页行情和持仓，预加载自选前六项，错开更新检查和后台同步。收益曲线支持与同期大盘对比，A 股和美股各可选三个指数，也可仅看组合。盘中同步展示组合收益、指数涨跌和超额收益。卡片高度、行情来源优先级、刷新频率和策略计算规则保持不变。",
+  "sourceCommit": "a1a310dbc5598a9bc029885c24451a836628a4ef",
+  "updateLog": "v4.1.2\n优化收益曲线卡片。三项指标之间增加分隔线，最大回撤数值改为绿色。组合曲线增加金色渐变，绘图区增加横纵虚线网格并移除外框。指数曲线及图例改为更细的蓝色实线。滑动选点可同时查看组合与所选指数的当日涨跌幅。",
   "forceUpdate": false
 }
