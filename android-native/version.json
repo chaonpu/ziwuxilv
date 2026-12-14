@@ -1,10 +1,10 @@
 {
-  "versionCode": 298,
-  "versionName": "4.1.4",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.1.4/ziwuxilv-native-v4.1.4.apk",
-  "apkSha256": "0f7dc05b013a2ae1139062aac5d519dfc5cae42a83b28648992d523ac671500a",
+  "versionCode": 299,
+  "versionName": "4.1.5",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.1.5/ziwuxilv-native-v4.1.5.apk",
+  "apkSha256": "00f278ca86de7a5016684b399ef450d72320ebbb6b0708a93b5bea6caf62aa70",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "8cf33df3688a7ae43897bc963c3adf04c4e50b05",
-  "updateLog": "v4.1.4\n图表顶部的开盘价、最高价和最低价分别与昨收比较，高于昨收显示红色，低于昨收显示绿色，持平显示白色。滑动选中日、周、月 K 线时，按对应上一周期的收盘价着色。缺少前收时显示白色，成交量和布局保持不变。",
+  "sourceCommit": "bcd5d186daef3878d44e0f3c9b8b2462ae8f45a7",
+  "updateLog": "v4.1.5\n修复 A 股午休时收益曲线出现「报价待核验」、指数曲线缺少当日点和超额收益空白的问题。沪深300、上证指数和创业板指按同源上午分时核验午休快照，保留已核验的上午价格，13:00 起恢复盘中校验。",
   "forceUpdate": false
 }
