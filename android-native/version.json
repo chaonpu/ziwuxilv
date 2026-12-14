@@ -1,10 +1,10 @@
 {
-  "versionCode": 299,
-  "versionName": "4.1.5",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.1.5/ziwuxilv-native-v4.1.5.apk",
-  "apkSha256": "00f278ca86de7a5016684b399ef450d72320ebbb6b0708a93b5bea6caf62aa70",
+  "versionCode": 300,
+  "versionName": "4.1.6",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.1.6/ziwuxilv-native-v4.1.6.apk",
+  "apkSha256": "dff20a13b21130cc8856d00588a557630aa6bc8ab7e183341c56f04f9536f146",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "bcd5d186daef3878d44e0f3c9b8b2462ae8f45a7",
-  "updateLog": "v4.1.5\n修复 A 股午休时收益曲线出现「报价待核验」、指数曲线缺少当日点和超额收益空白的问题。沪深300、上证指数和创业板指按同源上午分时核验午休快照，保留已核验的上午价格，13:00 起恢复盘中校验。",
+  "sourceCommit": "3fffed3eb841a062c8580e548e8970e636a461d8",
+  "updateLog": "v4.1.6\n修复自选、持仓和搜索图表日K偶尔停在前几个交易日的问题。沪深股票及适用ETF盘后区分当日待确认与历史缺失，15:30自动补检。近期日K优先显示，较早历史在后台补齐。切换行情源前统一核验报价、分时和前复权日K，来源详情显示具体异常原因。",
   "forceUpdate": false
 }
