@@ -1,10 +1,10 @@
 {
-  "versionCode": 300,
-  "versionName": "4.1.6",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.1.6/ziwuxilv-native-v4.1.6.apk",
-  "apkSha256": "dff20a13b21130cc8856d00588a557630aa6bc8ab7e183341c56f04f9536f146",
+  "versionCode": 301,
+  "versionName": "4.1.7",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.1.7/ziwuxilv-native-v4.1.7.apk",
+  "apkSha256": "9852c31e6b992135a7fe2582070dad2319edd6f7f4594d661795203f51359516",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "3fffed3eb841a062c8580e548e8970e636a461d8",
-  "updateLog": "v4.1.6\n修复自选、持仓和搜索图表日K偶尔停在前几个交易日的问题。沪深股票及适用ETF盘后区分当日待确认与历史缺失，15:30自动补检。近期日K优先显示，较早历史在后台补齐。切换行情源前统一核验报价、分时和前复权日K，来源详情显示具体异常原因。",
+  "sourceCommit": "2f2a36f4a7f7d7b827135da9aca2b22aa3675312",
+  "updateLog": "v4.1.7\n统一 A 股、美股和 ETF 持仓卡片与图表的前复权入场价，来源详情保留原始入场价。修复分红、拆股后持仓收益的价格口径，并在同源日 K 核验后校正除权日盘中估值。已结算清仓收益和历史净值沿用正式账本。",
   "forceUpdate": false
 }
