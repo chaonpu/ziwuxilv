@@ -1,10 +1,10 @@
 {
-  "versionCode": 308,
-  "versionName": "4.2.4",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.4/ziwuxilv-native-v4.2.4.apk",
-  "apkSha256": "efa4dbca63b2166aa52e7c3996eb1314e6194e258c7a31790bc8fddcb5dcc580",
+  "versionCode": 309,
+  "versionName": "4.2.5",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.5/ziwuxilv-native-v4.2.5.apk",
+  "apkSha256": "9610de3d7d61cdc7e39943221300b9fba506a1d34a47eb62429bc35968c603a8",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "884da041bc98dbca718b2d3256bc556573f5103f",
-  "updateLog": "v4.2.4\n普通日、周、月 K 图统一显示最近 45 根，历史不足时全部显示，右侧留白。\n盯盘改用时间档位，滑动选点不平移图表。线尾标签跟随选中位置，显示该周期涨跌幅，顶部和列表显示至今涨幅。\nA 股、美股持仓盯盘新增持仓档位，从各自入场起绘制，选中历史周期可查看当时收盘的持仓收益。周 K、月 K 和持仓档位按标的独立判断，超过 60 根自动显示折线。",
+  "sourceCommit": "0e1725a5cec636559a0b54ad7fe813f62a698034",
+  "updateLog": "v4.2.5\n从行情持仓进入盯盘，A 股和美股默认打开日 K「持仓」档位。从自选进入盯盘，默认打开日 K「近2月」档位。\n持仓档位仅在底部日期轴标注选中标的的入场日，颜色跟随标的。切换标的时同步更新，再次点选可取消标注。",
   "forceUpdate": false
 }
