@@ -1,10 +1,10 @@
 {
-  "versionCode": 301,
-  "versionName": "4.1.7",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.1.7/ziwuxilv-native-v4.1.7.apk",
-  "apkSha256": "9852c31e6b992135a7fe2582070dad2319edd6f7f4594d661795203f51359516",
+  "versionCode": 302,
+  "versionName": "4.1.8",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.1.8/ziwuxilv-native-v4.1.8.apk",
+  "apkSha256": "bc9ed6060c30b15c2bb09fae6110da68ac91a60bec27d66bf0b73736d89682b9",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "2f2a36f4a7f7d7b827135da9aca2b22aa3675312",
-  "updateLog": "v4.1.7\n统一 A 股、美股和 ETF 持仓卡片与图表的前复权入场价，来源详情保留原始入场价。修复分红、拆股后持仓收益的价格口径，并在同源日 K 核验后校正除权日盘中估值。已结算清仓收益和历史净值沿用正式账本。",
+  "sourceCommit": "fe0164682491a300c246134baa0db8fc6e237145",
+  "updateLog": "v4.1.8\n统一各类标的开盘首分钟的分时显示。收到首个有效分时点后立即显示价格圆点，后续数据到达后自动连线。按各市场交易时段校验开盘和跨日数据，过滤尚未发生的时间点。",
   "forceUpdate": false
 }
