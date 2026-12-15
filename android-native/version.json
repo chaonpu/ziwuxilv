@@ -1,10 +1,10 @@
 {
-  "versionCode": 313,
-  "versionName": "4.2.9",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.9/ziwuxilv-native-v4.2.9.apk",
-  "apkSha256": "8247ccbc3a6f8e2c8577b47e4012e98d0593870a477aa05029558732a2bdc159",
+  "versionCode": 314,
+  "versionName": "4.3.0",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.0/ziwuxilv-native-v4.3.0.apk",
+  "apkSha256": "be29fed94019e384acf708c89f5a62b5c555fb15ce617794a118e0a238771c0f",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "da86624bfeb4df35f9ccb957e77e3e6ac94e9d68",
-  "updateLog": "v4.2.9\n优化持仓和自选进出盯盘时的横竖屏切换，减少旋转过程中的闪白和画面虚化。保留系统横屏、横屏键盘和返回前的页面位置。",
+  "sourceCommit": "c181f15d01d0848d0fcfebbad1fb7ca1dfbca77f",
+  "updateLog": "v4.3.0\n优化持仓和自选进出盯盘页时的闪白问题。先显示目标页面，再随系统旋转，保留横屏键盘和原页滚动位置。",
   "forceUpdate": false
 }
