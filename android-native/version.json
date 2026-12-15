@@ -1,10 +1,10 @@
 {
-  "versionCode": 306,
-  "versionName": "4.2.2",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.2/ziwuxilv-native-v4.2.2.apk",
-  "apkSha256": "54c3fdeb808859d258a4c8ff0ed34b790199d0a7d3359fef148d6939abc17b11",
+  "versionCode": 307,
+  "versionName": "4.2.3",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.3/ziwuxilv-native-v4.2.3.apk",
+  "apkSha256": "80b624adda782b737674113bfb1ff87b992957e781035a3f1fb8a8b767e1134d",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "22242541dba0aa44b7e0e89cd8f1700db644da84",
-  "updateLog": "v4.2.2\n行情「持仓」新增 A 股和美股独立盯盘入口，自动载入对应市场当前持仓，支持切换主标与显隐曲线。优化盯盘图标与横屏顶栏，主标名称和列表字号自适应，列表名称与代码同行。缩小线尾标签，展开列表时隐藏，收起后恢复。",
+  "sourceCommit": "fac69aeb294852313f65410bfcd4c57c6cd4c9e5",
+  "updateLog": "v4.2.3\n盯盘日 K、周 K、月 K 隐藏线尾标签，左右拖动翻看历史，长按滑动查价，点当前周期回到最新，保留列表选中高亮。扩大顶部、分时线尾标签和列表的字号缩放范围，减少名称省略。A 股、港股、美股和 ETF 支持核验并保留更名前的历史日 K。",
   "forceUpdate": false
 }
