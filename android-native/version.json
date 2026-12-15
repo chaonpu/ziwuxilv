@@ -1,10 +1,10 @@
 {
-  "versionCode": 303,
-  "versionName": "4.1.9",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.1.9/ziwuxilv-native-v4.1.9.apk",
-  "apkSha256": "d54a0c8d4d6c39bc78b3a83d408d2d3e8dc37e48adbc311140597dc5d9fd7d7f",
+  "versionCode": 304,
+  "versionName": "4.2.0",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.0/ziwuxilv-native-v4.2.0.apk",
+  "apkSha256": "b2c93228079cfd1730c1aef370abbc3c278ddd86548eff3f73eef32dd8996865",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "71bedfeeaa0b4faf3960bf61014e273cb5ecee38",
-  "updateLog": "v4.1.9\n长按日K、周K或月K时，浅蓝色竖线和高亮带连接主图与副图，突出对应日期、成交量柱或整列策略信号。修正历史K线的收盘价圆点颜色，使其与选中的K线实体一致。",
+  "sourceCommit": "d8fd4e370f18bd4c63433f5717ec24681dfab46c",
+  "updateLog": "v4.2.0\n修复 AGLT 更名前的日K历史无法显示的问题，核验通过后保留腾讯提供的 CCXI 历史行情。发现新版本时，底部「我的」与「子午汐律」版本号右侧同步显示红点。",
   "forceUpdate": false
 }
