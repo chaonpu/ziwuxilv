@@ -1,10 +1,10 @@
 {
-  "versionCode": 312,
-  "versionName": "4.2.8",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.8/ziwuxilv-native-v4.2.8.apk",
-  "apkSha256": "084c4f066a990f52d3c700c78f25587ea126631642b3e525b37929ecabd4edc1",
+  "versionCode": 313,
+  "versionName": "4.2.9",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.9/ziwuxilv-native-v4.2.9.apk",
+  "apkSha256": "8247ccbc3a6f8e2c8577b47e4012e98d0593870a477aa05029558732a2bdc159",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "eb1100600181e8bfe85ade60b45123a94489e4ed",
-  "updateLog": "v4.2.8\n持仓和自选盯盘改为在原窗口内全屏切换，保留系统横屏、横屏键盘和返回前的页面位置，减少闪白及旧数据跳变。\n盯盘复用有效报价与同源分时缓存，按市场批量补查缺失报价。\n同源报价短暂回退时保留较新价格，3 秒后复核。分时短暂不同步也会快速复核。过期、来源或标的不符等异常仍及时提示，开高低字段冲突单独校验。",
+  "sourceCommit": "da86624bfeb4df35f9ccb957e77e3e6ac94e9d68",
+  "updateLog": "v4.2.9\n优化持仓和自选进出盯盘时的横竖屏切换，减少旋转过程中的闪白和画面虚化。保留系统横屏、横屏键盘和返回前的页面位置。",
   "forceUpdate": false
 }
