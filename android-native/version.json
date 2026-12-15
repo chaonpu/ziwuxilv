@@ -1,10 +1,10 @@
 {
-  "versionCode": 304,
-  "versionName": "4.2.0",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.0/ziwuxilv-native-v4.2.0.apk",
-  "apkSha256": "b2c93228079cfd1730c1aef370abbc3c278ddd86548eff3f73eef32dd8996865",
+  "versionCode": 305,
+  "versionName": "4.2.1",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.1/ziwuxilv-native-v4.2.1.apk",
+  "apkSha256": "320cdd74835d12faabb9dc3f996ec1324635d261c08534ccaca0a234eea7e14e",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "d8fd4e370f18bd4c63433f5717ec24681dfab46c",
-  "updateLog": "v4.2.0\n修复 AGLT 更名前的日K历史无法显示的问题，核验通过后保留腾讯提供的 CCXI 历史行情。发现新版本时，底部「我的」与「子午汐律」版本号右侧同步显示红点。",
+  "sourceCommit": "93ac72d442e8941684f30b6df01ec530661a00b4",
+  "updateLog": "v4.2.1\n自选页新增横屏盯盘，可从自选或全部市场添加标的，叠加查看分时、日K、周K和月K。名称与涨跌幅紧贴线尾，密集时自动错开。点击标签高亮对应走势，再次点击恢复。盯盘列表独立保存。",
   "forceUpdate": false
 }
