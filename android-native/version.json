@@ -1,10 +1,10 @@
 {
-  "versionCode": 302,
-  "versionName": "4.1.8",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.1.8/ziwuxilv-native-v4.1.8.apk",
-  "apkSha256": "bc9ed6060c30b15c2bb09fae6110da68ac91a60bec27d66bf0b73736d89682b9",
+  "versionCode": 303,
+  "versionName": "4.1.9",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.1.9/ziwuxilv-native-v4.1.9.apk",
+  "apkSha256": "d54a0c8d4d6c39bc78b3a83d408d2d3e8dc37e48adbc311140597dc5d9fd7d7f",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "fe0164682491a300c246134baa0db8fc6e237145",
-  "updateLog": "v4.1.8\n统一各类标的开盘首分钟的分时显示。收到首个有效分时点后立即显示价格圆点，后续数据到达后自动连线。按各市场交易时段校验开盘和跨日数据，过滤尚未发生的时间点。",
+  "sourceCommit": "71bedfeeaa0b4faf3960bf61014e273cb5ecee38",
+  "updateLog": "v4.1.9\n长按日K、周K或月K时，浅蓝色竖线和高亮带连接主图与副图，突出对应日期、成交量柱或整列策略信号。修正历史K线的收盘价圆点颜色，使其与选中的K线实体一致。",
   "forceUpdate": false
 }
