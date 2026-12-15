@@ -1,10 +1,10 @@
 {
-  "versionCode": 307,
-  "versionName": "4.2.3",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.3/ziwuxilv-native-v4.2.3.apk",
-  "apkSha256": "80b624adda782b737674113bfb1ff87b992957e781035a3f1fb8a8b767e1134d",
+  "versionCode": 308,
+  "versionName": "4.2.4",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.4/ziwuxilv-native-v4.2.4.apk",
+  "apkSha256": "efa4dbca63b2166aa52e7c3996eb1314e6194e258c7a31790bc8fddcb5dcc580",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "fac69aeb294852313f65410bfcd4c57c6cd4c9e5",
-  "updateLog": "v4.2.3\n盯盘日 K、周 K、月 K 隐藏线尾标签，左右拖动翻看历史，长按滑动查价，点当前周期回到最新，保留列表选中高亮。扩大顶部、分时线尾标签和列表的字号缩放范围，减少名称省略。A 股、港股、美股和 ETF 支持核验并保留更名前的历史日 K。",
+  "sourceCommit": "884da041bc98dbca718b2d3256bc556573f5103f",
+  "updateLog": "v4.2.4\n普通日、周、月 K 图统一显示最近 45 根，历史不足时全部显示，右侧留白。\n盯盘改用时间档位，滑动选点不平移图表。线尾标签跟随选中位置，显示该周期涨跌幅，顶部和列表显示至今涨幅。\nA 股、美股持仓盯盘新增持仓档位，从各自入场起绘制，选中历史周期可查看当时收盘的持仓收益。周 K、月 K 和持仓档位按标的独立判断，超过 60 根自动显示折线。",
   "forceUpdate": false
 }
