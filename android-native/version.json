@@ -1,10 +1,10 @@
 {
-  "versionCode": 310,
-  "versionName": "4.2.6",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.6/ziwuxilv-native-v4.2.6.apk",
-  "apkSha256": "7c0fcbec35945e4d839169703d026622892c9c80384739c447271676ab96c744",
+  "versionCode": 311,
+  "versionName": "4.2.7",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.7/ziwuxilv-native-v4.2.7.apk",
+  "apkSha256": "33ef190fd74c01ade4f90e72d067b5eee994656eec5288458b81e3aeb287f7b9",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "184e7790525d7492c4383c3a99221f9045698e96",
-  "updateLog": "v4.2.6\n从行情持仓或自选进入盯盘，均默认显示分时图。\n切换到日 K 时，A 股和美股持仓盯盘默认显示「持仓」，自选盯盘默认显示「近2月」。\n盯盘分时顶部和滑动时间与横轴统一使用北京时间，美股自动适配夏令时、冬令时和跨日日期。滑动时，时间和交易进度跟随当前主标的的实际数据点。",
+  "sourceCommit": "406365e667d91ce34658f5b0793cc80a4c75c4f4",
+  "updateLog": "v4.2.7\n盯盘页的报价与分时、K 线历史独立刷新，历史数据加载时列表报价仍可更新。\n遇到短暂网络波动，首次失败 3 秒后重试。连续失败、数据过期或校验异常时提示。\n正常延时保留列表标识，不计入顶部提示数量。股票和 ETF 可在整套行情通过核验后切换备用源。\n优化持仓和自选进入盯盘及返回时的横竖屏切换，减少画面虚化和闪白，保留系统横屏键盘。",
   "forceUpdate": false
 }
