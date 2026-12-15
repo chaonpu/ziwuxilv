@@ -1,10 +1,10 @@
 {
-  "versionCode": 309,
-  "versionName": "4.2.5",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.5/ziwuxilv-native-v4.2.5.apk",
-  "apkSha256": "9610de3d7d61cdc7e39943221300b9fba506a1d34a47eb62429bc35968c603a8",
+  "versionCode": 310,
+  "versionName": "4.2.6",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.6/ziwuxilv-native-v4.2.6.apk",
+  "apkSha256": "7c0fcbec35945e4d839169703d026622892c9c80384739c447271676ab96c744",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "0e1725a5cec636559a0b54ad7fe813f62a698034",
-  "updateLog": "v4.2.5\n从行情持仓进入盯盘，A 股和美股默认打开日 K「持仓」档位。从自选进入盯盘，默认打开日 K「近2月」档位。\n持仓档位仅在底部日期轴标注选中标的的入场日，颜色跟随标的。切换标的时同步更新，再次点选可取消标注。",
+  "sourceCommit": "184e7790525d7492c4383c3a99221f9045698e96",
+  "updateLog": "v4.2.6\n从行情持仓或自选进入盯盘，均默认显示分时图。\n切换到日 K 时，A 股和美股持仓盯盘默认显示「持仓」，自选盯盘默认显示「近2月」。\n盯盘分时顶部和滑动时间与横轴统一使用北京时间，美股自动适配夏令时、冬令时和跨日日期。滑动时，时间和交易进度跟随当前主标的的实际数据点。",
   "forceUpdate": false
 }
