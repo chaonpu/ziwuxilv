@@ -1,10 +1,10 @@
 {
-  "versionCode": 314,
-  "versionName": "4.3.0",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.0/ziwuxilv-native-v4.3.0.apk",
-  "apkSha256": "be29fed94019e384acf708c89f5a62b5c555fb15ce617794a118e0a238771c0f",
+  "versionCode": 315,
+  "versionName": "4.3.1",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.1/ziwuxilv-native-v4.3.1.apk",
+  "apkSha256": "a0e1bcfec633c7b5fd5585fddd76bf507bab5e3af6177c328c61a624f9f9c8a6",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "c181f15d01d0848d0fcfebbad1fb7ca1dfbca77f",
-  "updateLog": "v4.3.0\n优化持仓和自选进出盯盘页时的闪白问题。先显示目标页面，再随系统旋转，保留横屏键盘和原页滚动位置。",
+  "sourceCommit": "e51045912eb89a3743d4760bcd648ed7cf96efd0",
+  "updateLog": "v4.3.1\n从持仓或自选进入盯盘及返回时，取消目标页提前显示和每次 150 毫秒的滑动动画。旋转时保留当前页面，继续使用系统横屏和横屏键盘，返回时保留原滚动位置。",
   "forceUpdate": false
 }
