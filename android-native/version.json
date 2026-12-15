@@ -1,10 +1,10 @@
 {
-  "versionCode": 311,
-  "versionName": "4.2.7",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.7/ziwuxilv-native-v4.2.7.apk",
-  "apkSha256": "33ef190fd74c01ade4f90e72d067b5eee994656eec5288458b81e3aeb287f7b9",
+  "versionCode": 312,
+  "versionName": "4.2.8",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.2.8/ziwuxilv-native-v4.2.8.apk",
+  "apkSha256": "084c4f066a990f52d3c700c78f25587ea126631642b3e525b37929ecabd4edc1",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "406365e667d91ce34658f5b0793cc80a4c75c4f4",
-  "updateLog": "v4.2.7\n盯盘页的报价与分时、K 线历史独立刷新，历史数据加载时列表报价仍可更新。\n遇到短暂网络波动，首次失败 3 秒后重试。连续失败、数据过期或校验异常时提示。\n正常延时保留列表标识，不计入顶部提示数量。股票和 ETF 可在整套行情通过核验后切换备用源。\n优化持仓和自选进入盯盘及返回时的横竖屏切换，减少画面虚化和闪白，保留系统横屏键盘。",
+  "sourceCommit": "eb1100600181e8bfe85ade60b45123a94489e4ed",
+  "updateLog": "v4.2.8\n持仓和自选盯盘改为在原窗口内全屏切换，保留系统横屏、横屏键盘和返回前的页面位置，减少闪白及旧数据跳变。\n盯盘复用有效报价与同源分时缓存，按市场批量补查缺失报价。\n同源报价短暂回退时保留较新价格，3 秒后复核。分时短暂不同步也会快速复核。过期、来源或标的不符等异常仍及时提示，开高低字段冲突单独校验。",
   "forceUpdate": false
 }
