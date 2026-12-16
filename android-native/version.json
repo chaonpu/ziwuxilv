@@ -1,10 +1,10 @@
 {
-  "versionCode": 316,
-  "versionName": "4.3.2",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.2/ziwuxilv-native-v4.3.2.apk",
-  "apkSha256": "083bfb8ff4c3de567d8ce51b78068d9a8704ea96eabaac893a4b62b36a7df18b",
+  "versionCode": 317,
+  "versionName": "4.3.3",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.3/ziwuxilv-native-v4.3.3.apk",
+  "apkSha256": "5d5d56139d848d311e1a497208baf0af08fa48da3103008520be377712b80ed7",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "8b1fbd60eac04f340eed4c5fc5f72910431857c7",
-  "updateLog": "v4.3.2\n普通图表优先读取，盯盘页的请求失败、重试等待和备用源切换独立处理。退出盯盘时取消该页的独立请求，保留已核验的报价、分时和日 K 缓存供普通图表复用。",
+  "sourceCommit": "e8714d3626ee8e00c9208915390d2fe069e2eeed",
+  "updateLog": "v4.3.3\n修复 A 股、港股、美股及 ETF 在除权除息日可能出现的日 K 停更和前复权入场价未更新问题。核验同源复权数据后，同步更新图表标记和持仓收益，保留原始成交价。",
   "forceUpdate": false
 }
