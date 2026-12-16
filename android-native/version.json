@@ -1,10 +1,10 @@
 {
-  "versionCode": 315,
-  "versionName": "4.3.1",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.1/ziwuxilv-native-v4.3.1.apk",
-  "apkSha256": "a0e1bcfec633c7b5fd5585fddd76bf507bab5e3af6177c328c61a624f9f9c8a6",
+  "versionCode": 316,
+  "versionName": "4.3.2",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.2/ziwuxilv-native-v4.3.2.apk",
+  "apkSha256": "083bfb8ff4c3de567d8ce51b78068d9a8704ea96eabaac893a4b62b36a7df18b",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "e51045912eb89a3743d4760bcd648ed7cf96efd0",
-  "updateLog": "v4.3.1\n从持仓或自选进入盯盘及返回时，取消目标页提前显示和每次 150 毫秒的滑动动画。旋转时保留当前页面，继续使用系统横屏和横屏键盘，返回时保留原滚动位置。",
+  "sourceCommit": "8b1fbd60eac04f340eed4c5fc5f72910431857c7",
+  "updateLog": "v4.3.2\n普通图表优先读取，盯盘页的请求失败、重试等待和备用源切换独立处理。退出盯盘时取消该页的独立请求，保留已核验的报价、分时和日 K 缓存供普通图表复用。",
   "forceUpdate": false
 }
