@@ -1,10 +1,10 @@
 {
-  "versionCode": 317,
-  "versionName": "4.3.3",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.3/ziwuxilv-native-v4.3.3.apk",
-  "apkSha256": "5d5d56139d848d311e1a497208baf0af08fa48da3103008520be377712b80ed7",
+  "versionCode": 318,
+  "versionName": "4.3.4",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.4/ziwuxilv-native-v4.3.4.apk",
+  "apkSha256": "e7ad3609d86f84c1dd58276f83a3bf9a66760fa2711490bd46bc04c6c244244d",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "e8714d3626ee8e00c9208915390d2fe069e2eeed",
-  "updateLog": "v4.3.3\n修复 A 股、港股、美股及 ETF 在除权除息日可能出现的日 K 停更和前复权入场价未更新问题。核验同源复权数据后，同步更新图表标记和持仓收益，保留原始成交价。",
+  "sourceCommit": "c515e0caff9efde4e05311df3a06362487ea9c06",
+  "updateLog": "v4.3.4\n修复个股、ETF 和指数分时读取失败后长时间空白的问题。普通图表与盯盘页统一重试，保留可用分时并复核报价。上证、科创综指、创业板指和沪深300在腾讯连续失败后核验新浪整组行情。来源详情增加故障原因和重试信息。",
   "forceUpdate": false
 }
