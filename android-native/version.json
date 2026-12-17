@@ -1,10 +1,10 @@
 {
-  "versionCode": 318,
-  "versionName": "4.3.4",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.4/ziwuxilv-native-v4.3.4.apk",
-  "apkSha256": "e7ad3609d86f84c1dd58276f83a3bf9a66760fa2711490bd46bc04c6c244244d",
+  "versionCode": 319,
+  "versionName": "4.3.5",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.5/ziwuxilv-native-v4.3.5.apk",
+  "apkSha256": "6c31a84b145e87291e486127ff3365412cde38c48de8ec7bd9041695bdb2f017",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "c515e0caff9efde4e05311df3a06362487ea9c06",
-  "updateLog": "v4.3.4\n修复个股、ETF 和指数分时读取失败后长时间空白的问题。普通图表与盯盘页统一重试，保留可用分时并复核报价。上证、科创综指、创业板指和沪深300在腾讯连续失败后核验新浪整组行情。来源详情增加故障原因和重试信息。",
+  "sourceCommit": "eaf7f0b3249def5e6415fadff38ab4f37a4dd156",
+  "updateLog": "v4.3.5\n日 K、周 K、月 K 采用空心阳线、实心阴线，成交量同步采用空心阳柱、实心阴柱。分时成交量和选中高亮保持不变。",
   "forceUpdate": false
 }
