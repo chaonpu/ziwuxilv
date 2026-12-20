@@ -1,12 +1,12 @@
 # 交易日历运行状态
 
-检查时间：2026-12-20T01:20:36+08:00
+检查时间：2026-12-20T12:53:13+08:00
 
 当前版本：`3618b50b7085b9e6829ff71fd67d5241806023c1dae2c4dabfa99b9117edf771`
 
 | 市场/产品 | 适配能力 | 现有覆盖年份 | 本次解析年份 | 最近来源状态 | 待处理原因 |
 |---|---|---|---|---|---|
-| A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | 2026, 2027 | verified_third_party_reference | reviewed_public_holiday_rows;both_live_holiday_sources_unavailable;not_sina_provider_guarantee |
+| A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | — | held_preserving_active_calendar | a50_review_expired |
 | BR_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | CME_FUTURES | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | cme_unverified_product_windows:2027-01-17 |
 | CN_EQ | annual | 2026 | 2026 | verified_no_change | — |
