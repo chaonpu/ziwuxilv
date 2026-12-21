@@ -1,6 +1,6 @@
 # 交易日历运行状态
 
-检查时间：2026-12-21T14:26:25+08:00
+检查时间：2026-12-22T00:54:37+08:00
 
 当前版本：`3618b50b7085b9e6829ff71fd67d5241806023c1dae2c4dabfa99b9117edf771`
 
@@ -9,7 +9,7 @@
 | A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | — | held_preserving_active_calendar | a50_review_expired |
 | BR_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | CME_FUTURES | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | cme_unverified_product_windows:2027-01-17 |
-| CN_EQ | annual | 2026 | — | held_preserving_active_calendar | china_matching_annual_sources_missing |
+| CN_EQ | annual | 2026 | 2026 | verified_no_change | — |
 | CN_FUTURES | annual_with_validated_recovery | 2026 | 2026 | verified_with_reviewed_fallback | year_bounded_official_notice_review_used_for:DCE,CZCE,GFEX |
 | DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | verified_no_change | — |
 | FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | verified_no_change | — |
@@ -41,6 +41,6 @@ A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-12-20 至 202
 自动维护：发现、校验、未来发布、失败恢复均无需手动派发；今天及历史日期保持不变。
 提供方日历未核准：无。缺失或冲突资料不会被当作已确认时段。
 
-连续观察：60天；达到30天：是。
+连续观察：61天；达到30天：是。
 
 来源异常时继续使用覆盖目标日期的已核验日历。未知时段不推算。回滚及历史影响分析不自动改写账本。
