@@ -1,10 +1,10 @@
 {
-  "versionCode": 321,
-  "versionName": "4.3.7",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.7/ziwuxilv-native-v4.3.7.apk",
-  "apkSha256": "b2a39fdfa26ef23462eeb30717e23a7ab5a03c6fafbaf4f5d53c3c464c726dd7",
+  "versionCode": 322,
+  "versionName": "4.3.8",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.8/ziwuxilv-native-v4.3.8.apk",
+  "apkSha256": "fa740427fc014fcf754665eb40b42c6dc19feedfa41dd75e6572b4d35ed223dc",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "5d74374896134b26e1bbc309fd886928c377ef55",
-  "updateLog": "v4.3.7\n修复美元指数周一早盘分时挤到右侧、次日早盘历史缺失的问题。修复 A50 期货 CFD 跨周末仅显示单点、盘间汇总重复计量的问题。修正外汇开收盘同刻和日经、恒指、恒科期货跨日分时显示。普通图表与盯盘页同步生效。",
+  "sourceCommit": "c637c795547371c4b9c309cd549c554bdaab2858",
+  "updateLog": "v4.3.8\nA股持仓页单列涨停待买，显示预留比例和开盘确认状态。待买不计入持仓和收益，成交后按账本开盘价计算。调仓通知与报告摘要同步显示待买信息。\n盯盘页按住或拖动分时图时，列表价格和涨跌幅随光标同步变化，松开恢复实时行情。",
   "forceUpdate": false
 }
