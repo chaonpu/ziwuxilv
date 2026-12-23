@@ -1,13 +1,13 @@
 # 交易日历运行状态
 
-检查时间：2026-12-23T14:36:19+08:00
+检查时间：2026-12-23T16:42:50+08:00
 
-当前版本：`3618b50b7085b9e6829ff71fd67d5241806023c1dae2c4dabfa99b9117edf771`
+当前版本：`5b74dc07b6fc66b9351f085973e5a40b6edda130db0cb6815ab779b60cd2ddc7`
 
 | 市场/产品 | 适配能力 | 现有覆盖年份 | 本次解析年份 | 最近来源状态 | 待处理原因 |
 |---|---|---|---|---|---|
 | A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | — | held_preserving_active_calendar | a50_review_expired |
-| BR_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
+| BR_EQ | annual | 2026, 2027 | — | held_preserving_active_calendar | b3_no_verified_annual_source |
 | CME_FUTURES | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | cme_unverified_product_windows:2027-01-17 |
 | CN_EQ | annual | 2026 | 2026 | verified_no_change | — |
 | CN_FUTURES | annual_with_validated_recovery | 2026 | 2026 | verified_with_reviewed_fallback | year_bounded_official_notice_review_used_for:DCE,CZCE,GFEX |
@@ -15,7 +15,7 @@
 | FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | verified_no_change | — |
 | HK_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | ICE_BRENT | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_changes_past_dates |
-| IN_EQ | annual_partial_sessions | 2026 | 2026 | verified_no_change | special_sunday_sessions_remain_unknown_until_verified_product_hours |
+| IN_EQ | annual_partial_sessions | 2026, 2027 | 2026, 2027 | published | special_sunday_sessions_remain_unknown_until_verified_product_hours |
 | JP_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | KR_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | SA_EQ | annual_partial_sessions | 2026, 2027, 2028 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_removes_holiday |
@@ -34,7 +34,6 @@
 | CN_EQ | 2027-01-01 | — |
 | CN_FUTURES | 2027-01-01 | — |
 | FR_EQ | — | 2026-12-24, 2026-12-31 |
-| IN_EQ | 2027-01-01 | — |
 
 A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-12-20 至 2027-01-26；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
 
