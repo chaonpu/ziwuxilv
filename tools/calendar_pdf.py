@@ -116,3 +116,29 @@ def bse_equity_tables(raw):
             if end:active=False
         require(tables,'bse_equity_annual_pdf_tables_missing')
         return {'format':'bse_equity_master_tables_v1','texts':texts,'tables':tables}
+
+def bse_notice_id(url):
+    """Only official numbered BSE notice PDFs, with matching path IDs."""
+    return (re.fullmatch(r'https://www\.bseindia\.com/downloads/UploadDocs/Notices/(20\d{6}-\d{1,4})/\1\.pdf',url or '',re.I))
+
+
+def bse_equity_notice(raw, notice_id):
+    """Extract the annual numbered Equity notice, not other BSE segments."""
+    import fitz
+    require(raw.startswith(b'%PDF-') and 0<len(raw)<=2_000_000,'bse_notice_pdf_invalid')
+    with fitz.open(stream=raw,filetype='pdf') as doc:
+        require(len(doc)==3,'bse_notice_page_count_changed')
+        lead=' '.join(doc[0].get_text().split())
+        body=' '.join(doc[1].get_text().split())
+        tail=' '.join(doc[2].get_text().split())
+        title=re.search(r'Trading Holidays for the Calendar Year (20\d{2}) for Equity and Equity Derivatives Segments',lead)
+        require(title is not None and f'Notice No. {notice_id} ' in lead and
+                'Department Trading Operations' in lead,'bse_notice_equity_scope_missing')
+        year=title[1]
+        require(f'during the Calendar Year {year} for the Equity and Equity Derivatives Segments.' in body and
+                'Following Holidays are Falling on Saturday / Sunday' in body and
+                'For and on behalf of BSE Ltd.' in tail and 'separate circular shall be issued' in tail,
+                'bse_notice_annual_scope_missing')
+        tables=[[[v for cell in row if cell is not None and (v:=' '.join(cell.split()))]
+                  for row in table.extract()] for table in doc[1].find_tables().tables]
+        return {'format':'bse_equity_notice_v1','noticeId':notice_id,'year':year,'text':body,'tables':tables}

@@ -1,0 +1,138 @@
+{
+  "format": "bse_equity_notice_v1",
+  "noticeId": "20261222-8",
+  "tables": [
+    [
+      [
+        "Sr.No.",
+        "Holidays",
+        "Date",
+        "Day"
+      ],
+      [
+        "1",
+        "Republic Day",
+        "26-Jan-27",
+        "Tuesday"
+      ],
+      [
+        "2",
+        "Ramzan Id (Id-Ul-Fitr)",
+        "10-Mar-27",
+        "Wednesday"
+      ],
+      [
+        "3",
+        "Holi",
+        "22-Mar-27",
+        "Monday"
+      ],
+      [
+        "4",
+        "Good Friday",
+        "26-Mar-27",
+        "Friday"
+      ],
+      [
+        "5",
+        "Dr. Babasaheb Ambedkar Jayanti",
+        "14-Apr-27",
+        "Wednesday"
+      ],
+      [
+        "6",
+        "Shri Ram Navami",
+        "15-Apr-27",
+        "Thursday"
+      ],
+      [
+        "7",
+        "Shri Mahavir Jayanti",
+        "19-Apr-27",
+        "Monday"
+      ],
+      [
+        "8",
+        "Bakri Id",
+        "17-May-27",
+        "Monday"
+      ],
+      [
+        "9",
+        "Muharram",
+        "16-Jun-27",
+        "Wednesday"
+      ],
+      [
+        "10",
+        "Diwali Laxmi Pujan*",
+        "29-Oct-27",
+        "Friday"
+      ]
+    ],
+    [
+      [
+        "Sr.No.",
+        "Holidays",
+        "Date",
+        "Day"
+      ],
+      [
+        "1",
+        "Mahashivratri",
+        "06-Mar-27",
+        "Saturday"
+      ],
+      [
+        "2",
+        "Maharashtra Day",
+        "01-May-27",
+        "Saturday"
+      ],
+      [
+        "3",
+        "Independence Day",
+        "15-Aug-27",
+        "Sunday"
+      ],
+      [
+        "4",
+        "Ganesh Chaturthi",
+        "04-Sep-27",
+        "Saturday"
+      ],
+      [
+        "5",
+        "Mahatma Gandhi Jayanti",
+        "02-Oct-27",
+        "Saturday"
+      ],
+      [
+        "6",
+        "Dussehra",
+        "09-Oct-27",
+        "Saturday"
+      ],
+      [
+        "7",
+        "Diwali-Balipratipada",
+        "30-Oct-27",
+        "Saturday"
+      ],
+      [
+        "8",
+        "Prakash Gurpurb Sri Guru Nanak Dev",
+        "14-Nov-27",
+        "Sunday"
+      ],
+      [
+        "9",
+        "Christmas",
+        "25-Dec-27",
+        "Saturday"
+      ]
+    ]
+  ],
+  "text": "Trading Members are hereby informed that the Exchange shall observe the following Trading Holidays during the Calendar Year 2027 for the Equity and Equity Derivatives Segments. Sr.No. Holidays Date Day 1 Republic Day 26-Jan-27 Tuesday 2 Ramzan Id (Id-Ul-Fitr) 10-Mar-27 Wednesday 3 Holi 22-Mar-27 Monday 4 Good Friday 26-Mar-27 Friday 5 Dr. Babasaheb Ambedkar Jayanti 14-Apr-27 Wednesday 6 Shri Ram Navami 15-Apr-27 Thursday 7 Shri Mahavir Jayanti 19-Apr-27 Monday 8 Bakri Id 17-May-27 Monday 9 Muharram 16-Jun-27 Wednesday 10 Diwali Laxmi Pujan* 29-Oct-27 Friday *Muhurat Trading will be conducted on Friday, October 29, 2027. Timings of Muhurat Trading shall be notified subsequently. Following Holidays are Falling on Saturday / Sunday Sr.No. Holidays Date Day 1 Mahashivratri 06-Mar-27 Saturday 2 Maharashtra Day 01-May-27 Saturday 3 Independence Day 15-Aug-27 Sunday 4 Ganesh Chaturthi 04-Sep-27 Saturday 5 Mahatma Gandhi Jayanti 02-Oct-27 Saturday 6 Dussehra 09-Oct-27 Saturday 7 Diwali-Balipratipada 30-Oct-27 Saturday 8 Prakash Gurpurb Sri Guru Nanak Dev 14-Nov-27 Sunday 9 Christmas 25-Dec-27 Saturday",
+  "year": "2027"
+}

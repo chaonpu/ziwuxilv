@@ -431,6 +431,9 @@ def fetch_krx(year):
 
 
 def source_text(raw, url=None):
+    from calendar_pdf import bse_notice_id, bse_equity_notice
+    notice=bse_notice_id(url)
+    if notice:return canonical(bse_equity_notice(raw,notice[1])).decode()
     if url and 'bseindia.com' in (urlparse(url).hostname or '') and '/Equity_Master_Circular' in url:
         from calendar_pdf import bse_equity_tables
         return canonical(bse_equity_tables(raw)).decode()
@@ -470,7 +473,10 @@ def source_get(url):
     require(url in allowed or discovered_szse or year_query or discovered_document or sgx_cms or discovery_url_allowed(url),'unregistered_calendar_source')
     if urlparse(url).hostname == 'global.krx.co.kr' and year_query:
         return fetch_krx(parse_qs(urlparse(url).query)['search_bas_yy'][0])
-    req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 ZiWuXiLv-Calendar/1.0','Accept':'text/html,application/pdf,application/json'})
+    headers={'User-Agent':'Mozilla/5.0 ZiWuXiLv-Calendar/1.0','Accept':'text/html,application/pdf,application/json'}
+    from calendar_pdf import bse_notice_id
+    if bse_notice_id(url):headers['Referer']='https://www.bseindia.com/'
+    req=urllib.request.Request(url,headers=headers)
     with urllib.request.build_opener(SameHostRedirect()).open(req,timeout=15) as response:
         final=response.geturl()
         if discovery_url_allowed(url):require(url==final,'calendar_discovery_final_url_changed')
@@ -986,13 +992,15 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 from calendar_adapters import parse_saudi
                 candidates=parse_saudi(records[0]['text'],now.year)
             elif spec['adapter']=='bse-equities-annual':
-                from calendar_adapters import parse_bse,parse_bse_master
+                from calendar_adapters import parse_bse,parse_bse_master,parse_bse_notice
+                from calendar_pdf import bse_notice_id
                 candidates={};verified=[];state['alternativeValidation']=[]
                 state['verifiedSourceUrlsByYear']={}
                 for u,r in zip(spec['urls'],records):
                     try:
                         require(r['status']=='ok','official_source_unavailable')
-                        parsed=parse_bse_master(r['text']) if '/Equity_Master_Circular' in u else parse_bse(r['text'])
+                        parsed=(parse_bse_notice(r['text']) if bse_notice_id(u) else
+                                parse_bse_master(r['text']) if '/Equity_Master_Circular' in u else parse_bse(r['text']))
                         for year,record in parsed.items():
                             require(year not in candidates or (set(candidates[year]['holidays'])==set(record['holidays'])
                                     and candidates[year]['overrides']==record['overrides']

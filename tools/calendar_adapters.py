@@ -514,6 +514,49 @@ def parse_bse(html):
     return out
 
 
+def parse_bse_notice(payload):
+    """Validate both numbered tables and the dated special-session footnote."""
+    import json
+    from datetime import datetime
+    obj=json.loads(payload)
+    require(obj.get('format')=='bse_equity_notice_v1','bse_notice_normalized_scope_invalid')
+    year=obj['year']; text=obj['text']; tables=obj['tables']
+    # Counts are verified against the original annual notice, not guessed
+    # from the historic weekday-only count. Other years fail closed.
+    require(year=='2027' and obj['noticeId']=='20261222-8','bse_notice_year_unreviewed')
+    require(f'during the Calendar Year {year} for the Equity and Equity Derivatives Segments.' in text and
+            'Following Holidays are Falling on Saturday / Sunday' in text,'bse_notice_annual_scope_missing')
+    require(len(tables)==2,'bse_notice_two_tables_required')
+    record=blank(year,[]); seen=set(); special=[]; weekend={}
+    for table,count,is_weekend in zip(tables,(10,9),(False,True)):
+        require(table[0]==['Sr.No.','Holidays','Date','Day'] and len(table)==count+1,
+                'bse_notice_annual_incomplete')
+        last=None
+        for ordinal,row in enumerate(table[1:],1):
+            require(len(row)==4 and row[0]==str(ordinal) and bool(row[1]),
+                    'bse_notice_row_sequence_invalid')
+            day=datetime.strptime(row[2],'%d-%b-%y').date()
+            d=day.isoformat()
+            require(str(day.year)==year and day.strftime('%A')==row[3] and
+                    (day.isoweekday()>5)==is_weekend and d not in seen and (last is None or day>last),
+                    'bse_notice_date_or_weekday_invalid')
+            seen.add(d); last=day
+            if row[1].endswith('*'):
+                require(not is_weekend and 'Diwali' in row[1],'bse_notice_unknown_special_marker')
+                special.append(day)
+            elif is_weekend:weekend[d]=row[1]
+            else:record['holidays'][d]=row[1]
+    require(record['holidays'].get(year+'-01-26')=='Republic Day' and
+            weekend.get(year+'-12-25')=='Christmas','bse_notice_annual_boundaries_missing')
+    require(len(special)==1,'bse_notice_special_row_missing')
+    note=re.findall(r'\*Muhurat Trading will be conducted on (\w+), (\w+ \d{1,2}, 20\d{2})\. Timings of Muhurat Trading shall be notified subsequently\.',text)
+    require(len(note)==1,'bse_notice_muhurat_footnote_missing')
+    weekday,stamp=note[0]; day=datetime.strptime(stamp,'%B %d, %Y').date()
+    require(day==special[0] and day.strftime('%A')==weekday,'bse_notice_muhurat_date_mismatch')
+    record['unknownDates']=[day.isoformat()]
+    return {year:record}
+
+
 def parse_bse_master(payload):
     import json
     from html import escape
