@@ -19,7 +19,7 @@ import urllib.request
 from urllib.parse import urlparse, urljoin, parse_qs, urlencode
 from zoneinfo import ZoneInfo
 from calendar_runtime import canonical, validate, require
-from calendar_discovery import b3_listing, b3_notices, b3_pdf_url, cme_queries, cme_product_windows, discovery_url_allowed
+from calendar_discovery import b3_listing, b3_notices, b3_pdf_url, cme_queries, cme_product_windows, discovery_url_allowed, sse_annual_query, sse_annual_notices, sse_annual_query_allowed, szse_script_notices, SZSE_GENERAL
 from calendar_watchdog import coverage_horizon, recovery_reason, automatically_publishable, near_special
 from calendar_automation import fetch_retry, discover_documents, future_record, save_venue_cache, load_venue_cache, sgx_cms_url
 
@@ -476,6 +476,7 @@ def source_get(url):
     headers={'User-Agent':'Mozilla/5.0 ZiWuXiLv-Calendar/1.0','Accept':'text/html,application/pdf,application/json'}
     from calendar_pdf import bse_notice_id
     if bse_notice_id(url):headers['Referer']='https://www.bseindia.com/'
+    if sse_annual_query_allowed(url):headers['Referer']='https://www.sse.com.cn/'
     req=urllib.request.Request(url,headers=headers)
     with urllib.request.build_opener(SameHostRedirect()).open(req,timeout=15) as response:
         final=response.geturl()
@@ -542,6 +543,8 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                     html=re.sub(r'(?<=20\d)\s+(?=\d年)','',html)
                 found=discover_documents(html,listing,spec.get('documentPatterns',[]),label_pattern=spec.get('discoveryLabelPattern','holiday'))
                 if key=='CN_EQ':
+                    if listing==SZSE_GENERAL:
+                        found=sorted(set(found+szse_script_notices(html,listing,now.date())))
                     found=[u for u in found if urlparse(u).hostname==urlparse(listing).hostname
                            and re.search(r'(?:c_|t)('+str(now.year-1)+'|'+str(now.year)+r')\d{4}_',u)]
                 if key=='SGX_NIKKEI':
@@ -551,6 +554,26 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 discoveries[key] = {'status':'ok', 'documents':len(set(found)), 'urls':retained, 'listingUrl':listing,'sha256':hashlib.sha256(raw_listing).hexdigest()}
             except Exception as exc:
                 discoveries.setdefault(key,{'status':'unavailable','urls':retained}).setdefault('failedListings',{})[listing]=type(exc).__name__
+        if key=='CN_EQ':
+            # Search only missing annual years; official notice dates, not search snippets,
+            # are still parsed and matched independently by mainland_pair.
+            searches=[]
+            for year in (now.year,now.year+1):
+                if str(year) in cal['years']:continue
+                start=max(date(year-1,1,1),now.date()-timedelta(days=90))
+                query=sse_annual_query(year,start,now.date())
+                try:
+                    raw_query,_=fetch_retry(fetch,query)
+                    found=sse_annual_notices(source_text(raw_query),query)
+                    spec={**spec,'urls':list(dict.fromkeys(spec['urls']+found))}
+                    retained=sorted(set(retained+found))
+                    searches.append({'url':query,'status':'ok','documents':found,
+                                     'sha256':hashlib.sha256(raw_query).hexdigest()})
+                except Exception as exc:
+                    searches.append({'url':query,'status':'unavailable','reason':type(exc).__name__})
+            if searches:
+                discoveries.setdefault(key,{'status':'ok' if any(r['status']=='ok' for r in searches) else 'unavailable'})
+                discoveries[key].update({'urls':retained,'sseSearches':searches})
         if spec['adapter']=='china-futures-consensus':
             groups={v:list(dict.fromkeys([u]+spec.get('venueAlternatives',{}).get(v,[]))) for v,u in zip(('SHFE','INE','DCE','CZCE','GFEX'),spec['urls'])}
             for rule in spec.get('venueDiscovery',[]):

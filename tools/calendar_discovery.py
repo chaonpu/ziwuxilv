@@ -2,7 +2,8 @@
 from datetime import date, datetime, timedelta
 from html import unescape
 import re
-from urllib.parse import quote, unquote, urlencode, urlparse
+import json
+from urllib.parse import quote, unquote, urlencode, urlparse, parse_qs, urljoin
 
 from calendar_runtime import require
 
@@ -69,8 +70,103 @@ def cme_queries(candidates,today):
     return [(cme_query(days[0]-timedelta(days=3),days[-1]+timedelta(days=3)),days) for days in runs]
 
 
+
+SSE_SEARCH = 'https://query.sse.com.cn/search/getESSearchDoc.do'
+SZSE_GENERAL = 'https://www.szse.cn/disclosure/notice/general/index.html'
+SSE_DOC = r'https://www\.sse\.com\.cn/disclosure/(?:announcement/general|dealinstruc/closed)/c/c_(20\d{6})_(\d+)\.shtml'
+SZSE_DOC = r'https://www\.szse\.cn/disclosure/notice/general/t(20\d{6})_(\d+)\.html'
+
+
+def sse_annual_query(year, start, end):
+    require(0 <= (end-start).days <= 90 and year-1 <= start.year <= end.year <= year,
+            'sse_query_date_scope')
+    return SSE_SEARCH+'?'+urlencode(dict(keyword=f'{year}年部分节假日休市安排',
+        page=0, limit=10, spaceId=3, siteName='sse', keywordPosition='title',
+        publishTimeStart=start.isoformat()+' 00:00:00',
+        publishTimeEnd=end.isoformat()+' 23:59:59',
+        channelId=10001, channelCode='8319,9725', jsonCallBack='cb'))
+
+
+def sse_annual_query_allowed(url):
+    if not url.startswith(SSE_SEARCH+'?'):return False
+    try:
+        q=parse_qs(urlparse(url).query)
+        year=int(re.fullmatch(r'(20\d{2})年部分节假日休市安排',q['keyword'][0])[1])
+        start,end=(date.fromisoformat(q[k][0][:10]) for k in ('publishTimeStart','publishTimeEnd'))
+        return url==sse_annual_query(year,start,end)
+    except (ValueError, KeyError, TypeError):return False
+
+
+def annual_title(title, year, venue):
+    prefix='上海证券交易所' if venue=='SSE' else '深圳证券交易所'
+    return bool(re.fullmatch(r'(?:关于)?(?:'+prefix+r')?'+str(year)+
+        r'\s*年\s*(?:部分节假日|全年)?\s*休市安排(?:的通知|的公告)?',title.strip()))
+
+
+def sse_annual_notices(payload, url):
+    """Read only the official search response, then fetch the original notices."""
+    q=parse_qs(urlparse(url).query)
+    require(sse_annual_query_allowed(url),'sse_query_origin_invalid')
+    year=int(q['keyword'][0][:4])
+    start,end=(date.fromisoformat(q[k][0][:10]) for k in ('publishTimeStart','publishTimeEnd'))
+    match=re.fullmatch(r'\s*cb\((\{.*\})\)\s*;?\s*',payload,re.S)
+    require(match,'sse_search_wrapper_invalid')
+    obj=json.loads(match[1])
+    require(obj.get('code')=='0' and obj.get('channelCode')=='8319,9725','sse_search_response_invalid')
+    data=obj.get('data',{})
+    rows=data.get('knowledgeList')
+    require(isinstance(rows,list) and data.get('originKeyword')==q['keyword'][0]
+        and data.get('page')==0 and data.get('limit')==10
+        and data.get('totalSize')==len(rows)<=10 and data.get('totalPage') in (0,1),
+        'sse_search_incomplete')
+    found=[]
+    for row in rows:
+        require(isinstance(row,dict) and isinstance(row.get('title'),str),'sse_search_row_invalid')
+        title=unescape(re.sub(r'</?em>','',row['title'],flags=re.I))
+        if not annual_title(title,year,'SSE'):continue
+        fields=row.get('extend',[])
+        require(isinstance(fields,list),'sse_search_row_invalid')
+        def field(name):
+            values=[e.get('value') for e in fields if isinstance(e,dict) and e.get('name')==name]
+            require(len(values)==1 and isinstance(values[0],str),'sse_search_document_identity')
+            return values[0]
+        path=field('CURL')
+        # The official CMS emits a duplicate slash between announcement/general.
+        require(path.startswith('/disclosure/'),'sse_search_document_origin')
+        path=re.sub(r'/+','/',path)
+        document='https://www.sse.com.cn'+path
+        m=re.fullmatch(SSE_DOC,document)
+        require(m and field('CCHANNELCODE') in ('8319','9725') and
+                row.get('documentId')=='CMS'+m[2]+'_28_'+field('CCHANNELCODE'),
+                'sse_search_document_identity')
+        published=datetime.strptime(m[1],'%Y%m%d').date()
+        require(start<=published<=end and str(row.get('createTime',''))[:10]==published.isoformat(),
+                'sse_search_document_date')
+        found.append(document)
+    return sorted(set(found))
+
+
+def szse_script_notices(html, listing, today):
+    """Read literal paired variables on the official listing; never run JS."""
+    require(listing==SZSE_GENERAL,'szse_listing_origin_invalid')
+    found=[]
+    for block in re.findall(r'<script\b[^>]*>(.*?)</script\s*>',html,re.I|re.S):
+        hrefs=re.findall(r'^\s*var\s+curHref\s*=\s*([\x27"])([^\x27"\r\n]+)\1\s*;',block,re.M)
+        titles=re.findall(r'^\s*var\s+curTitle\s*=\s*([\x27"])([^\x27"\r\n]+)\1\s*;',block,re.M)
+        if len(hrefs)!=1 or len(titles)!=1:continue
+        if not any(annual_title(titles[0][1],y,'SZSE') for y in (today.year,today.year+1)):continue
+        href=hrefs[0][1]
+        if not re.fullmatch(r'\./t20\d{6}_\d+\.html',href):continue
+        url=urljoin(listing,href)
+        m=re.fullmatch(SZSE_DOC,url)
+        if m and date(today.year-1,1,1)<=datetime.strptime(m[1],'%Y%m%d').date()<=today:
+            found.append(url)
+    result=sorted(set(found))
+    require(len(result)<=12,'szse_script_discovery_limit')
+    return result
+
 def discovery_url_allowed(url):
-    if b3_pdf_url(url):return True
+    if b3_pdf_url(url) or sse_annual_query_allowed(url):return True
     parsed=urlparse(url)
     if url.startswith(B3_INDEX+'?'):
         match=re.search(r'20\d\d$',url)

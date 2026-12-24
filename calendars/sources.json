@@ -44,7 +44,9 @@
       "automaticFutureOnly": true,
       "urls": [
         "https://www.sse.com.cn/disclosure/dealinstruc/closed/",
-        "https://investor.szse.cn/English/services/trading/calendar/index.html"
+        "https://investor.szse.cn/English/services/trading/calendar/index.html",
+        "https://www.sse.com.cn/disclosure/announcement/general/c/c_20261223_10841920.shtml",
+        "https://www.szse.cn/disclosure/notice/general/t20261223_624535.html"
       ],
       "discoveryUrls": [
         "https://www.sse.com.cn/disclosure/dealinstruc/closed/list/",
