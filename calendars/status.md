@@ -1,6 +1,6 @@
 # 交易日历运行状态
 
-检查时间：2026-12-24T14:47:24+08:00
+检查时间：2026-12-24T22:52:53+08:00
 
 当前版本：`f4908862d571bf4bcf9ceffe05670faf751d0160f4481c235eb56a9a58f96634`
 
@@ -10,7 +10,7 @@
 | BR_EQ | annual | 2026, 2027 | — | held_preserving_active_calendar | b3_no_verified_annual_source |
 | CME_FUTURES | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | cme_unverified_product_windows:2027-01-17 |
 | CN_EQ | annual | 2026, 2027 | 2026, 2027 | published | — |
-| CN_FUTURES | annual_with_validated_recovery | 2026 | 2026 | verified_with_reviewed_fallback | year_bounded_official_notice_review_used_for:DCE,CZCE,GFEX |
+| CN_FUTURES | annual_with_validated_recovery | 2026 | — | held_preserving_active_calendar | china_five_venue_matching_years_required |
 | DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | verified_no_change | — |
 | FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | verified_no_change | — |
 | HK_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
