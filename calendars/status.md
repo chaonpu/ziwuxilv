@@ -1,21 +1,21 @@
 # 交易日历运行状态
 
-检查时间：2026-12-24T03:21:04+08:00
+检查时间：2026-12-24T10:22:57+08:00
 
-当前版本：`5b74dc07b6fc66b9351f085973e5a40b6edda130db0cb6815ab779b60cd2ddc7`
+当前版本：`f4908862d571bf4bcf9ceffe05670faf751d0160f4481c235eb56a9a58f96634`
 
 | 市场/产品 | 适配能力 | 现有覆盖年份 | 本次解析年份 | 最近来源状态 | 待处理原因 |
 |---|---|---|---|---|---|
 | A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | — | held_preserving_active_calendar | a50_review_expired |
 | BR_EQ | annual | 2026, 2027 | — | held_preserving_active_calendar | b3_no_verified_annual_source |
 | CME_FUTURES | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | cme_unverified_product_windows:2027-01-17 |
-| CN_EQ | annual | 2026 | 2026 | verified_no_change | — |
+| CN_EQ | annual | 2026, 2027 | 2026, 2027 | published | — |
 | CN_FUTURES | annual_with_validated_recovery | 2026 | 2026 | verified_with_reviewed_fallback | year_bounded_official_notice_review_used_for:DCE,CZCE,GFEX |
 | DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | verified_no_change | — |
 | FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | verified_no_change | — |
 | HK_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | ICE_BRENT | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_changes_past_dates |
-| IN_EQ | annual_partial_sessions | 2026, 2027 | 2026, 2027 | published | special_sunday_sessions_remain_unknown_until_verified_product_hours |
+| IN_EQ | annual_partial_sessions | 2026, 2027 | 2026 | verified_no_change | special_sunday_sessions_remain_unknown_until_verified_product_hours |
 | JP_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | KR_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | SA_EQ | annual_partial_sessions | 2026, 2027, 2028 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_removes_holiday |
@@ -31,7 +31,6 @@
 |---|---|---|
 | CME_FUTURES | — | 2027-01-17, 2027-01-18, 2027-01-19 |
 | CME 股指、金属及能源已核验，谷物油籽待核验 | — | 2026-12-25, 2026-12-26, 2026-12-31, 2027-01-01, 2027-01-02, 2027-01-03 |
-| CN_EQ | 2027-01-01 | — |
 | CN_FUTURES | 2027-01-01 | — |
 | FR_EQ | — | 2026-12-31 |
 
