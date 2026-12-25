@@ -1,10 +1,10 @@
 {
-  "versionCode": 322,
-  "versionName": "4.3.8",
-  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.8/ziwuxilv-native-v4.3.8.apk",
-  "apkSha256": "fa740427fc014fcf754665eb40b42c6dc19feedfa41dd75e6572b4d35ed223dc",
+  "versionCode": 323,
+  "versionName": "4.3.9",
+  "downloadUrl": "https://github.com/chaonpu/ziwuxilv/releases/download/v4.3.9/ziwuxilv-native-v4.3.9.apk",
+  "apkSha256": "6d13f9f1fd75844cf277b9c8e7b67aa0783651bc5a23c637359edb4d9a259b6e",
   "signingCertificateSha256": "bef3f5cbb2989734f20740eddaac3e105dfecb6c63ea9275e178eedd892ec105",
-  "sourceCommit": "c637c795547371c4b9c309cd549c554bdaab2858",
-  "updateLog": "v4.3.8\nA股持仓页单列涨停待买，显示预留比例和开盘确认状态。待买不计入持仓和收益，成交后按账本开盘价计算。调仓通知与报告摘要同步显示待买信息。\n盯盘页按住或拖动分时图时，列表价格和涨跌幅随光标同步变化，松开恢复实时行情。",
+  "sourceCommit": "c40584e5157a69109939b813a17d79c924ae9b3b",
+  "updateLog": "v4.3.9\n统一行情页 45 个标的、普通图表和盯盘页的交易日判断，修复节假日、半日市和跨夜行情显示。恒指及恒科期货按实际开市时段选择日市或夜市。\n修正台湾加权、欧美指数及商品期货的收盘核验，区分正常休市、参考行情和真实缺口，保留原始分时和日 K 的异常提示。\n优化沪深分时恢复。腾讯分时连续影响多个标的时，支持切换的个股和指数临时优先核验新浪，随后自动恢复默认顺序。保留同源校验、刷新频率和 180 秒同步容差。",
   "forceUpdate": false
 }
