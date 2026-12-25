@@ -147,6 +147,11 @@
     "FR_EQ": {
       "adapter": "euronext-paris",
       "automaticFutureOnly": true,
+      "closingNotices": {
+        "2026": [
+          "https://www.euronext.com/media/16687/download"
+        ]
+      },
       "urls": [
         "https://www.euronext.com/en/trading/trading-hours-holidays"
       ],

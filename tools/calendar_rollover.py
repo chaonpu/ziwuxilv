@@ -1,9 +1,28 @@
 """Validate annual notices and separately published closing times."""
 from copy import deepcopy
 from datetime import date
+import hashlib
+import json
 import re
 from urllib.parse import urlparse
 from calendar_runtime import require
+
+
+PARIS_2026_XLSX = 'https://www.euronext.com/media/16687/download'
+PARIS_2026_SHA256 = '7a30e02d54915a79bd9192c60d4bde7beda92a8bdde7c95562d7434491377b2a'
+
+
+def paris_reviewed_workbook(raw):
+    """Accept only the reviewed exchange workbook, never a generic download page.
+
+    Appendix to 4-01 Manual OPTQ, J9 dates and C324:L325, Paris CAC40
+    F1/F2: 09:00–13:55 continuous, 14:00 closing auction, then trade-at-last
+    until 14:05 CET. The auction fixes the cash close. A revised file needs
+    a fresh review, and these clocks do not apply to any other year.
+    """
+    require(hashlib.sha256(raw).hexdigest() == PARIS_2026_SHA256,
+            'paris_cac40_workbook_not_reviewed')
+    return {'2026-12-24': 840, '2026-12-31': 840}
 
 
 def mainland_pair(urls, records, today, state):
@@ -92,7 +111,12 @@ def apply_europe(key, candidates, existing, spec, today, inspect, state):
             state.setdefault('closingNoticeFailures',{})[url]='source_unavailable'
             continue
         try:
-            clocks=(xetra_final if key=='DE_EQ' else paris_half_days)(record['text'],year)
+            if url == PARIS_2026_XLSX:
+                require(key == 'FR_EQ' and year == '2026' and record.get('sha256') == PARIS_2026_SHA256,
+                        'paris_cac40_workbook_scope_mismatch')
+                clocks=json.loads(record['text'])
+            else:
+                clocks=(xetra_final if key=='DE_EQ' else paris_half_days)(record['text'],year)
         except ValueError as exc:
             state.setdefault('closingNoticeFailures',{})[url]=str(exc)
             continue

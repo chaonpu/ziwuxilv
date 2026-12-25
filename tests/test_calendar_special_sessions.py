@@ -13,6 +13,23 @@ from calendar_automation import future_record
 
 
 class CmeSpecialWindowsTest(unittest.TestCase):
+    def test_reviewed_christmas_groups_resolve_only_the_six_futures(self):
+        from calendar_ops import snapshot
+        from calendar_runtime import day_rule
+        from calendar_watchdog import forward_gaps
+        _,release=snapshot(ROOT,'f4908862d571bf4bcf9ceffe05670faf751d0160f4481c235eb56a9a58f96634')
+        cal=release['data']['calendars']['CME_FUTURES']
+        sessions=cal['years']['2026']['specialSessions']
+        dates=['2026-12-24','2026-12-25','2026-12-26']
+        self.assertEqual(dates,forward_gaps(cal,date(2026,12,23),3)['verifiedCmeGroupDates'])
+        for d in dates:
+            self.assertEqual('UNKNOWN',day_rule(release,'CME_FUTURES',d)['kind'])
+            for group,close in [('EQUITY_INDEX',795),('METALS_ENERGY',825)]:
+                expected=([('OPEN',0,close),('CLOSED',close,1440)] if d==dates[0]
+                          else [('CLOSED',0,1440)])
+                self.assertEqual(expected,[(r['tone'],r['startMinute'],r['endMinute'])
+                                           for r in sessions[d][group]])
+
     def setUp(self):
         self.bundle = json.loads((ROOT / "tools/calendar-seed.json").read_bytes())
         record = self.bundle["calendars"]["CME_FUTURES"]["years"]["2026"]

@@ -432,6 +432,9 @@ def fetch_krx(year):
 
 def source_text(raw, url=None):
     from calendar_pdf import bse_notice_id, bse_equity_notice
+    from calendar_rollover import PARIS_2026_XLSX, paris_reviewed_workbook
+    if url == PARIS_2026_XLSX:
+        return canonical(paris_reviewed_workbook(raw)).decode()
     notice=bse_notice_id(url)
     if notice:return canonical(bse_equity_notice(raw,notice[1])).decode()
     if url and 'bseindia.com' in (urlparse(url).hostname or '') and '/Equity_Master_Circular' in url:

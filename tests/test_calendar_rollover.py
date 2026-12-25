@@ -16,6 +16,7 @@ import calendar_runtime as runtime
 import calendar_sync as sync
 import calendar_ops as ops
 import calendar_a50 as a50
+import calendar_rollover as rollover
 from calendar_rollover import mainland_pair, xetra_final, paris_half_days
 from calendar_watchdog import forward_gaps
 from test_calendar_a50 import IDENTITY, SPEC, sg_html
@@ -34,6 +35,36 @@ def globex():
     return cme()+'<h2>2027 CME Globex Trading Schedule</h2>'+table(rows)
 
 class Rollover(unittest.TestCase):
+    def test_paris_cac40_year_end_auction_and_future_only_publication(self):
+        spec=sync.SOURCES['FR_EQ']
+        url=rollover.PARIS_2026_XLSX
+        self.assertEqual([url],spec['closingNotices']['2026'])
+        html='Calendar of business days'+''.join(table(g) for g in fixture('euronext-paris.json')['tables'])
+        # Never accept HTML error pages, substitute clocks or revised bytes
+        # returned from the exchange's extensionless XLSX URL.
+        with self.assertRaisesRegex(ValueError,'workbook_not_reviewed'):
+            sync.source_text(b'Paris Equities close at 15:00 CET',url)
+        raw=b'synthetic reviewed appendix'
+        with patch.object(rollover,'PARIS_2026_SHA256',sync.hashlib.sha256(raw).hexdigest()):
+            source={'status':'ok','sha256':rollover.PARIS_2026_SHA256,'text':sync.source_text(raw,url)}
+            for day,remaining in [(23,['24','31']),(24,['31']),(25,['31']),(31,[])]:
+                state={}
+                candidates=sync.parse_euronext_paris(html)
+                rollover.apply_europe('FR_EQ',candidates,{},spec,date(2026,12,day),lambda u:source,state)
+                expected={'2026-12-'+d:{'halfDay':True,'closeMinute':840} for d in remaining}
+                self.assertEqual(expected,candidates['2026']['overrides'])
+                self.assertEqual({'2026-12-24':840,'2026-12-31':840},state['closingNoticeMinutes'])
+                self.assertIn(url,state['verifiedSourceUrlsByYear']['2026'])
+                self.assertIn('2026-12-25',candidates['2026']['holidays'])
+                self.assertEqual({'2026-12-24','2026-12-31'}-set(expected),
+                                 set(candidates['2026']['unknownDates']))
+            state={}
+            candidates=sync.parse_euronext_paris(html)
+            rollover.apply_europe('FR_EQ',candidates,{},spec,date(2026,12,23),
+                                  lambda u:{**source,'sha256':'0'*64},state)
+            self.assertIn(url,state['closingNoticeFailures'])
+            self.assertEqual({},candidates['2026']['overrides'])
+
     def test_unpublished_years_then_future_only_release_and_outage(self):
         original=runtime.validate((ROOT/'calendars/releases/990c56171f345762c8ca61cfede8ce6f8fd0b300263ba448d0ef16ebd38ab84a.json').read_bytes())
         spec=sync.SOURCES['A50_CFD']
@@ -52,7 +83,7 @@ class Rollover(unittest.TestCase):
             sync.sync(root,force=True,now=NOW,fetch=fetch)
             active=ops.snapshot(root)[1]
             self.assertEqual(0,ops.impact(original,active,NOW.date())['historicalChangedDays'])
-            for key,d,kind in [('A50_CFD','2027-01-01','CLOSED'),('A50_CFD','2027-01-26','NORMAL'),
+            for key,d,kind in [('A50_CFD','2027-01-01','UNKNOWN'),('A50_CFD','2027-01-26','NORMAL'),
                     ('A50_CFD','2027-01-27','UNKNOWN'),('CME_FUTURES','2027-01-01','UNKNOWN'),
                     ('CME_FUTURES','2027-01-04','NORMAL'),('CN_EQ','2027-01-04','UNKNOWN'),
                     ('CN_FUTURES','2027-01-04','UNKNOWN'),('US_EQ','2027-01-04','NORMAL')]:

@@ -1,8 +1,8 @@
 # 交易日历运行状态
 
-检查时间：2026-12-25T03:16:22+08:00
+检查时间：2026-12-25T10:54:18+08:00
 
-当前版本：`f4908862d571bf4bcf9ceffe05670faf751d0160f4481c235eb56a9a58f96634`
+当前版本：`884d30b4bbdb205c44afee6c33f604d2e098082d655c870460b718b44685d60c`
 
 | 市场/产品 | 适配能力 | 现有覆盖年份 | 本次解析年份 | 最近来源状态 | 待处理原因 |
 |---|---|---|---|---|---|
@@ -12,7 +12,7 @@
 | CN_EQ | annual | 2026, 2027 | 2026, 2027 | published | — |
 | CN_FUTURES | annual_with_validated_recovery | 2026 | — | held_preserving_active_calendar | china_five_venue_matching_years_required |
 | DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | verified_no_change | — |
-| FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | verified_no_change | — |
+| FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | published | — |
 | HK_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | ICE_BRENT | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_changes_past_dates |
 | IN_EQ | annual_partial_sessions | 2026, 2027 | 2026 | verified_no_change | special_sunday_sessions_remain_unknown_until_verified_product_hours |
@@ -32,7 +32,6 @@
 | CME_FUTURES | — | 2027-01-17, 2027-01-18, 2027-01-19 |
 | CME 股指、金属及能源已核验，谷物油籽待核验 | — | 2026-12-26, 2026-12-31, 2027-01-01, 2027-01-02, 2027-01-03 |
 | CN_FUTURES | 2027-01-01 | — |
-| FR_EQ | — | 2026-12-31 |
 
 A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-12-20 至 2027-01-26；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
 

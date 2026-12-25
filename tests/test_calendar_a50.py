@@ -75,8 +75,11 @@ class A50ReferenceTests(unittest.TestCase):
             active=ops.snapshot(root)[1]
             self.assertEqual(0,ops.impact(before,active,SG_NOW.date())['historicalChangedDays'])
             for day,kind in (('2026-11-30','UNKNOWN'),('2026-12-01','NORMAL'),
-                             ('2026-12-25','CLOSED'),('2026-12-31','NORMAL'),('2027-01-01','UNKNOWN')):
+                             ('2026-12-25','UNKNOWN'),('2026-12-31','NORMAL'),('2027-01-01','UNKNOWN')):
                 self.assertEqual(kind,r.day_rule(active,'A50_CFD',day)['kind'])
+            record=active['data']['calendars']['A50_CFD']['years']['2026']
+            self.assertEqual(['2026-12-25'],record['reference']['closedWeekdays'])
+            self.assertFalse(record['reference']['providerScheduleVerified'])
             def load(now=SG_NOW,identity=IDENTITY,contracts=SPEC):
                 return a.load_reviewed_reference(root,digest,identity,contracts,spec['urls'],SG_URL,now)
             with self.assertRaises(ValueError):load(now=SG_NOW+timedelta(days=8))
@@ -171,7 +174,7 @@ class A50ReferenceTests(unittest.TestCase):
             active=ops.snapshot(root)[1]
             self.assertEqual(0,ops.impact(before,active,SG_NOW.date())['historicalChangedDays'])
             for day,kind in (('2026-11-30','UNKNOWN'),('2026-12-01','NORMAL'),
-                             ('2026-12-25','CLOSED'),('2026-12-31','NORMAL'),('2027-01-01','UNKNOWN')):
+                             ('2026-12-25','UNKNOWN'),('2026-12-31','NORMAL'),('2027-01-01','UNKNOWN')):
                 self.assertEqual(kind,r.day_rule(active,'A50_CFD',day)['kind'])
             del sources[SG_URL]
             s.sync(root,force=True,now=SG_NOW+timedelta(days=1),fetch=fetch)
@@ -229,6 +232,12 @@ class A50ReferenceTests(unittest.TestCase):
         ref=a.reference_schedule(IDENTITY,html(row),SPEC,NOW.date())
         self.assertEqual('CLOSED',ref['exceptions']['2026-10-26'])
         self.assertEqual('UNKNOWN',ref['exceptions']['2026-10-30'])
+        record=a.apply_reference(baseline()['data']['calendars']['A50_CFD'],ref,NOW.date())['2026']
+        self.assertEqual(['2026-10-26'],record['reference']['closedWeekdays'])
+        for day in ('2026-10-26','2026-10-30'):
+            self.assertIn(day,record['unknownDates'])
+            self.assertNotIn(day,record['overrides'])
+            self.assertNotIn(day,record['holidays'])
 
     def test_only_a50_future_dates_change_and_other_years_stay_unknown(self):
         before=baseline();data=deepcopy(before['data']);ref=a.reference_schedule(IDENTITY,html(),SPEC,NOW.date())

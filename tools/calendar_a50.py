@@ -273,17 +273,25 @@ def apply_reference(calendar, schedule, today):
         if year not in calendar['years']:
             cursor=date(int(year),1,1)
             while cursor.year==int(year):unknown.add(cursor.isoformat());cursor+=timedelta(days=1)
+        # The broker can suspend its own CFD on a weekday while the same
+        # underlying still has live Sina CHA50CFD quotes. Preserve the broker's
+        # classification for audit, without confirming a Sina closure or open.
+        closed_weekdays=[]
         cursor=start
         while cursor<=end:
             if str(cursor.year)==year:
                 day=cursor.isoformat();kind=schedule['exceptions'].get(day,'NORMAL')
                 record['overrides'].pop(day,None);record['holidays'].pop(day,None);unknown.discard(day)
-                if kind=='UNKNOWN':unknown.add(day)
-                elif kind=='CLOSED':record['holidays'][day]='A50参考休市'
+                if kind=='CLOSED' and cursor.isoweekday()<=5:
+                    closed_weekdays.append(day)
+                    unknown.add(day)
+                elif kind=='UNKNOWN':unknown.add(day)
                 elif cursor.isoweekday()>5:record['holidays'][day]='周末（A50参考日历）'
                 else:record['overrides'][day]={} # Explicit verified reference day.
             cursor+=timedelta(days=1)
         record['unknownDates']=sorted(unknown)
         record['reference']={k:v for k,v in schedule.items() if k!='exceptions'}
+        if closed_weekdays:
+            record['reference']['closedWeekdays']=closed_weekdays
         result[year]=record
     return result
