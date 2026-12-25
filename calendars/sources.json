@@ -2,7 +2,7 @@
   "calendars": {
     "A50_CFD": {
       "adapter": "a50-cfd-reference",
-      "reviewedHolidaySha256": "2e5548867847ae5a47ccaa04434e3751414d0f75617b76e3c97c28e3afa05a84",
+      "reviewedHolidaySha256": "1b0aac08f402472b8017addf23b1d84a0b3568a0f0a8384099530eef3a450e8b",
       "holidayAlternativeUrl": "https://www.forex.com/en-sg/help-and-support/market-trading-hours/",
       "automaticFutureOnly": true,
       "blockReason": "third_party_cfd_reference_only;no_sina_provider_guarantee;unknown_outside_published_window",

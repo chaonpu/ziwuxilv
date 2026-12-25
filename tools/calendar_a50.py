@@ -42,7 +42,7 @@ def normalize_regional_holiday_html(holiday_html, today, region):
     scope=(region=='SG' and 'market hours and holidays' in lower and 'upcoming holidays' in lower
            and 'all times listed are sgt' in lower) or (
            region=='AU' and 'forex.com trading hours' in lower and 'market holidays' in lower
-           and 'all times listed below are aest' in lower) or (
+           and re.search(r'\ball times listed below are (?:aest|aedt)\b',lower)) or (
            region=='UK' and 'market hours and holidays' in lower
            and 'trading hours on every market' in lower and 'gmt' in lower and 'bst' in lower) or (
            region=='CA' and 'market hours and holidays' in lower
@@ -214,7 +214,8 @@ def load_reviewed_reference(root, digest, identity, contracts, urls, alternate, 
     # SG and AU also publish next-month columns ahead of the CN site.
     # Only categorical trading-day states are portable, never local clocks.
     registered=[[(urls[1],'GMT+8'),(alternate,'SGT')],
-                [(alternate,'SGT'),('https://www.forex.com/en-au/help-and-support/market-trading-hours/','AEST')]]
+                [(alternate,'SGT'),('https://www.forex.com/en-au/help-and-support/market-trading-hours/','AEST')],
+                [(alternate,'SGT'),('https://www.forex.com/en-au/help-and-support/market-trading-hours/','AEDT')]]
     require(isinstance(rows,list) and len(rows)==2 and alternate and
             [(row['url'],row['timezone']) for row in rows] in registered
             and all(row['product']=='China A50' for row in rows),

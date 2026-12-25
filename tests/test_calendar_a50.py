@@ -94,6 +94,24 @@ class A50ReferenceTests(unittest.TestCase):
             self.assertEqual(result['activeRevision'],held['activeRevision'])
 
 
+    def test_december_sgt_aedt_review_cannot_authorize_new_year_sina_session(self):
+        root=Path(__file__).resolve().parents[1]
+        digest='1b0aac08f402472b8017addf23b1d84a0b3568a0f0a8384099530eef3a450e8b'
+        spec=s.SOURCES['A50_CFD']
+        now=datetime(2026,12,25,12,tzinfo=ZoneInfo('Asia/Shanghai'))
+        def read(at):
+            return a.load_reviewed_reference(root,digest,IDENTITY,SPEC,spec['urls'],SG_URL,at)
+        ref,proof=read(now)
+        self.assertEqual('2026-12-26',ref['start'])
+        self.assertEqual('2027-01-26',ref['end'])
+        self.assertEqual('CLOSED',ref['exceptions']['2027-01-01'])
+        self.assertFalse(ref['providerScheduleVerified'])
+        self.assertEqual(7,proof['maximumReuseDays'])
+        yrs=a.apply_reference(baseline()['data']['calendars']['A50_CFD'],ref,now.date())
+        self.assertIn('2027-01-01',yrs['2027']['unknownDates'])
+        self.assertNotIn('2027-01-01',yrs['2027']['holidays'])
+        with self.assertRaisesRegex(ValueError,'a50_review_expired'):read(now+timedelta(days=8))
+
     def test_australia_alternative_uses_only_categorical_holiday_states(self):
         body=sg_html().replace('Market hours and holidays Upcoming Holidays All times listed are SGT.',
             'FOREX.com trading hours Market holidays All times listed below are AEST:')
@@ -101,6 +119,8 @@ class A50ReferenceTests(unittest.TestCase):
         self.assertEqual('CLOSED',ref['exceptions']['2026-12-25'])
         self.assertEqual('2026-12-31',ref['end'])
         self.assertEqual(['09:00-16:30','17:00-05:15+1'],ref['regularSessions'])
+        summer=a.normalize_au_holiday_html(body.replace('AEST','AEDT'),SG_NOW.date())
+        self.assertEqual(ref,a.reference_schedule(IDENTITY,summer,SPEC,SG_NOW.date()))
         with self.assertRaises(ValueError):a.normalize_au_holiday_html(body.replace('AEST','SGT'),SG_NOW.date())
         partial=body.replace('NO TRADING','CLOSE 12.30PM')
         ref=a.reference_schedule(IDENTITY,a.normalize_au_holiday_html(partial,SG_NOW.date()),SPEC,SG_NOW.date())

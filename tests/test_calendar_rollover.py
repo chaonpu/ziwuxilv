@@ -73,7 +73,10 @@ class Rollover(unittest.TestCase):
         def fetch(u):
             if u not in mock:raise OSError('offline')
             return mock[u].encode()
-        with tempfile.TemporaryDirectory() as td:
+        # This outage replay is dated December 12. A later review must not
+        # authorize the historical run, even if the regional rows still agree.
+        with tempfile.TemporaryDirectory() as td, patch.dict(spec, {
+                'reviewedHolidaySha256':'2e5548867847ae5a47ccaa04434e3751414d0f75617b76e3c97c28e3afa05a84'}):
             root=Path(td)
             release='calendars/releases/'+original['revision']+'.json'
             (root/'calendars/releases').mkdir(parents=True)
