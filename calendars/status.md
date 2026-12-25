@@ -1,6 +1,6 @@
 # 交易日历运行状态
 
-检查时间：2026-12-25T10:54:18+08:00
+检查时间：2026-12-25T10:58:43+08:00
 
 当前版本：`884d30b4bbdb205c44afee6c33f604d2e098082d655c870460b718b44685d60c`
 
@@ -9,13 +9,13 @@
 | A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | — | held_preserving_active_calendar | a50_review_expired |
 | BR_EQ | annual | 2026, 2027 | — | held_preserving_active_calendar | b3_no_verified_annual_source |
 | CME_FUTURES | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | cme_unverified_product_windows:2027-01-17 |
-| CN_EQ | annual | 2026, 2027 | 2026, 2027 | published | — |
+| CN_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | CN_FUTURES | annual_with_validated_recovery | 2026 | — | held_preserving_active_calendar | china_five_venue_matching_years_required |
 | DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | verified_no_change | — |
-| FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | published | — |
+| FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | verified_no_change | — |
 | HK_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | ICE_BRENT | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_changes_past_dates |
-| IN_EQ | annual_partial_sessions | 2026, 2027 | 2026 | verified_no_change | special_sunday_sessions_remain_unknown_until_verified_product_hours |
+| IN_EQ | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_no_change | special_sunday_sessions_remain_unknown_until_verified_product_hours |
 | JP_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | KR_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | SA_EQ | annual_partial_sessions | 2026, 2027, 2028 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_removes_holiday |
