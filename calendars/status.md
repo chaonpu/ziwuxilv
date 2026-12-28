@@ -1,6 +1,6 @@
 # 交易日历运行状态
 
-检查时间：2026-12-28T15:30:09+08:00
+检查时间：2026-12-29T01:53:11+08:00
 
 当前版本：`a0aa064861de356fe6f3930b8c3c1cd0aa9de64555b0e8176e03f8e62749eaca`
 
@@ -23,22 +23,22 @@
 | SG_EQ | annual_partial_sessions | 2026, 2027 | — | verified_no_change | sgx_primary_trading_page_unsupported_in_cloud_no_automatic_year_rollover |
 | TW_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | UK_EQ | annual | 2026, 2027, 2028 | 2027, 2028 | verified_no_change | — |
-| US_EQ | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | nyse_official_source_unavailable |
+| US_EQ | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | nyse_date_missing:2028:New Year |
 
 ## 未来 30 天逐日检查
 
 | 市场 | 首个缺年度日期 | 已有年度内仍待核验的日期 |
 |---|---|---|
-| A50_CFD | — | 2027-01-01, 2027-01-27 |
+| A50_CFD | — | 2027-01-01, 2027-01-27, 2027-01-28 |
 | CME_FUTURES | — | 2027-01-17, 2027-01-18, 2027-01-19 |
 | CME 股指、金属及能源已核验，谷物油籽待核验 | — | 2026-12-31, 2027-01-01, 2027-01-02, 2027-01-03 |
 | CN_FUTURES | 2027-01-01 | — |
 
-A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-12-29 至 2027-01-26；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
+A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-12-30 至 2027-01-26；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
 
 自动维护：发现、校验、未来发布、失败恢复均无需手动派发；今天及历史日期保持不变。
 提供方日历未核准：无。缺失或冲突资料不会被当作已确认时段。
 
-连续观察：67天；达到30天：是。
+连续观察：68天；达到30天：是。
 
 来源异常时继续使用覆盖目标日期的已核验日历。未知时段不推算。回滚及历史影响分析不自动改写账本。
