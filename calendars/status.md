@@ -1,6 +1,6 @@
 # 交易日历运行状态
 
-检查时间：2026-12-31T03:56:03+08:00
+检查时间：2026-12-31T14:10:13+08:00
 
 当前版本：`a0aa064861de356fe6f3930b8c3c1cd0aa9de64555b0e8176e03f8e62749eaca`
 
@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|
 | A50_CFD | rolling_third_party_reference | 2026, 2027, 2028 | 2026, 2027 | verified_third_party_reference | reviewed_public_holiday_rows;both_live_holiday_sources_unavailable;not_sina_provider_guarantee |
 | BR_EQ | annual | 2026, 2027 | — | held_preserving_active_calendar | b3_no_verified_annual_source |
-| CME_FUTURES | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | cme_unverified_product_windows:2027-01-17 |
+| CME_FUTURES | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | cme_unverified_product_windows:2027-01-17,2027-02-14 |
 | CN_EQ | annual | 2026, 2027 | 2027 | verified_no_change | — |
 | CN_FUTURES | annual_with_validated_recovery | 2026 | — | held_preserving_active_calendar | china_five_venue_matching_years_required |
 | DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | verified_no_change | — |
@@ -34,7 +34,7 @@
 | CME 股指、金属及能源已核验，谷物油籽待核验 | — | 2027-01-01, 2027-01-02, 2027-01-03 |
 | CN_FUTURES | 2027-01-01 | — |
 
-A50_CFD：第三方参考日历（FOREX.com），有效区间 2026-12-31 至 2027-01-26；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
+A50_CFD：第三方参考日历（FOREX.com），有效区间 2027-01-01 至 2027-01-26；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
 
 自动维护：发现、校验、未来发布、失败恢复均无需手动派发；今天及历史日期保持不变。
 提供方日历未核准：无。缺失或冲突资料不会被当作已确认时段。
