@@ -16,6 +16,7 @@ import re
 import subprocess
 import http.cookiejar
 import urllib.request
+import calendar_venue_transport as venue_transport
 from urllib.parse import urlparse, urljoin, parse_qs, urlencode
 from zoneinfo import ZoneInfo
 from calendar_runtime import canonical, validate, require
@@ -453,7 +454,7 @@ def source_text(raw, url=None):
     return raw.decode('gb18030' if charset else 'utf-8-sig')
 
 
-def source_get(url):
+def source_get(url, *, recovery=None):
     allowed={url for spec in SOURCES.values() for url in spec['urls']+spec.get('discoveryUrls',[])}
     allowed.update(u for spec in SOURCES.values() for values in spec.get('venueAlternatives',{}).values() for u in values)
     allowed.update(u for spec in SOURCES.values() for rule in spec.get('venueDiscovery',[]) for u in rule['urls'])
@@ -480,6 +481,8 @@ def source_get(url):
     from calendar_pdf import bse_notice_id
     if bse_notice_id(url):headers['Referer']='https://www.bseindia.com/'
     if sse_annual_query_allowed(url):headers['Referer']='https://www.sse.com.cn/'
+    if recovery is not None:
+        return venue_transport.recover(url,headers,recovery)
     req=urllib.request.Request(url,headers=headers)
     with urllib.request.build_opener(SameHostRedirect()).open(req,timeout=15) as response:
         final=response.geturl()
@@ -509,6 +512,12 @@ def accept(old, candidate, *, allow_unknown=False):
             require(candidate['overrides'][day]==clocks,'candidate_changes_existing_session')
         require(set(old['unknownDates'])<=set(candidate['unknownDates'])|set(candidate['holidays'])|set(candidate['overrides']),'candidate_silently_resolves_unknown_session')
     return candidate
+
+
+def registered_transfer(fetch, url, info):
+    if fetch is source_get and venue_transport.eligible(url):
+        return venue_transport.transfer(fetch,url,info)
+    return fetch_retry(fetch,url)
 
 
 def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
@@ -586,12 +595,13 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
             discovery=[]
             for rule in spec.get('venueDiscovery',[]):
                 for listing in rule['urls']:
+                    info={}
                     try:
-                        body,_=fetch_retry(fetch,listing)
+                        body,_=registered_transfer(fetch,listing,info)
                         found=discover_documents(source_text(body),listing,rule['documentPatterns'],label_pattern=rule['labelPattern'])
                         groups[rule['venue']]=list(dict.fromkeys(groups[rule['venue']]+found))
-                        discovery.append({'venue':rule['venue'],'url':listing,'status':'ok','documents':found,'sha256':hashlib.sha256(body).hexdigest()})
-                    except Exception as exc:discovery.append({'venue':rule['venue'],'url':listing,'status':'unavailable','reason':type(exc).__name__})
+                        discovery.append({**info,'venue':rule['venue'],'url':listing,'status':'ok','documents':found,'sha256':hashlib.sha256(body).hexdigest()})
+                    except Exception as exc:discovery.append({**info,'venue':rule['venue'],'url':listing,'status':'unavailable','reason':type(exc).__name__})
             # Hosting a different venue's circular does not establish an
             # independent vote. Never replay its legacy cache under the host.
             for venue, candidates in groups.items():
@@ -601,12 +611,13 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
         active[key]=(spec,reason)
     urls=sorted({url for spec,_ in active.values() for url in spec['urls']})
     def fetch_one(url):
+        info={}
         try:
-            body,attempts=fetch_retry(fetch,url)
+            body,attempts=registered_transfer(fetch,url,info)
             decoded=source_text(body,url)
             require('当前正在对访问请求进行人机识别检测' not in Page(decoded).plain(),
                     'official_source_human_verification_required')
-            result={'status':'ok','sha256':hashlib.sha256(body).hexdigest(),'text':decoded,'attempts':attempts}
+            result={**info,'status':'ok','sha256':hashlib.sha256(body).hexdigest(),'text':decoded,'attempts':attempts}
             if urlparse(url).hostname in ('www.bseindia.com','beta.bseindia.com'):
                 titles=re.findall(r'<title[^>]*>(.*?)</title>',decoded,re.S|re.I)
                 result['formatHints']={'title':Page(titles[0]).plain()[:100] if titles else None,
@@ -620,7 +631,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                     result['formatHints']['tableRows']=[row for table in obj['tables'] for row in table][:24]
             return url,result
         except Exception as exc:
-            result={'status':'unavailable','reason':type(exc).__name__}
+            result={**info,'status':'unavailable','reason':type(exc).__name__}
             code=getattr(exc,'code',None)
             if type(code) is int and 100<=code<=599:result['httpStatus']=code
             if isinstance(exc,ValueError) and re.fullmatch(r'[a-zA-Z0-9_:-]{1,120}',str(exc)):
