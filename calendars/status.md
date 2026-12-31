@@ -1,6 +1,6 @@
 # 交易日历运行状态
 
-检查时间：2026-12-31T17:56:30+08:00
+检查时间：2026-12-31T18:09:55+08:00
 
 当前版本：`a0aa064861de356fe6f3930b8c3c1cd0aa9de64555b0e8176e03f8e62749eaca`
 
@@ -14,7 +14,7 @@
 | DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | verified_no_change | — |
 | FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | verified_no_change | — |
 | HK_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
-| ICE_BRENT | annual_partial_sessions | 2026, 2027 | — | held_preserving_active_calendar | official_source_unavailable |
+| ICE_BRENT | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_changes_past_dates |
 | IN_EQ | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_no_change | special_sunday_sessions_remain_unknown_until_verified_product_hours |
 | JP_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | KR_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
@@ -23,7 +23,7 @@
 | SG_EQ | annual_partial_sessions | 2026, 2027 | — | verified_no_change | sgx_primary_trading_page_unsupported_in_cloud_no_automatic_year_rollover |
 | TW_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | UK_EQ | annual | 2026, 2027, 2028 | 2027, 2028 | verified_no_change | — |
-| US_EQ | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | nyse_official_source_unavailable |
+| US_EQ | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | nyse_date_missing:2028:New Year |
 
 ## 未来 30 天逐日检查
 
