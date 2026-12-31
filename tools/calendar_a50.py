@@ -270,10 +270,14 @@ def apply_reference(calendar, schedule, today):
                 if str(cursor.year)==year:
                     day=cursor.isoformat();record['overrides'].pop(day,None);record['holidays'].pop(day,None);unknown.add(day)
                 cursor+=timedelta(days=1)
-        # New records must not make the rest of an unverified year NORMAL.
-        if year not in calendar['years']:
-            cursor=date(int(year),1,1)
-            while cursor.year==int(year):unknown.add(cursor.isoformat());cursor+=timedelta(days=1)
+        # Even a legacy seed can contain a calendar year with no bounded CFD
+        # evidence. Never infer normal weekdays from that year's presence.
+        cursor=max(today+timedelta(days=1),date(int(year),1,1))
+        while cursor.year==int(year):
+            key=cursor.isoformat()
+            if not start<=cursor<=end and key not in record['overrides'] and key not in record['holidays']:
+                unknown.add(key)
+            cursor+=timedelta(days=1)
         # The broker can suspend its own CFD on a weekday while the same
         # underlying still has live Sina CHA50CFD quotes. Preserve the broker's
         # classification for audit, without confirming a Sina closure or open.

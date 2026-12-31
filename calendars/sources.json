@@ -2,7 +2,7 @@
   "calendars": {
     "A50_CFD": {
       "adapter": "a50-cfd-reference",
-      "reviewedHolidaySha256": "1b0aac08f402472b8017addf23b1d84a0b3568a0f0a8384099530eef3a450e8b",
+      "reviewedHolidaySha256": "a3ff8575fcc82f14eff056d236265ad276378a09953021f818ad883cd96f6a85",
       "holidayAlternativeUrl": "https://www.forex.com/en-sg/help-and-support/market-trading-hours/",
       "automaticFutureOnly": true,
       "blockReason": "third_party_cfd_reference_only;no_sina_provider_guarantee;unknown_outside_published_window",
@@ -73,10 +73,21 @@
       ],
       "venueAlternatives": {
         "GFEX": [
-          "https://www.gfex.com.cn/gfex/fjap/list_tt.shtml"
+          "https://www.gfex.com.cn/gfex/fjap/list_tt.shtml",
+          "https://www.gfex.com.cn/gfex/tzts/202612/87d01bddd70d4de28462a8d98dba1263.shtml"
         ],
         "INE": [
-          "https://www.ine.cn/services/calenderandholidays/holiday/"
+          "https://www.ine.cn/services/calenderandholidays/holiday/",
+          "https://www.ine.cn/publicnotice/notice/202612/t20261218_834539.html"
+        ],
+        "SHFE": [
+          "https://www.shfe.com.cn/publicnotice/notice/202612/t20261218_834543.html"
+        ],
+        "DCE": [
+          "https://www.dce.com.cn/dce/content/2026/ywggytz/19625463.html"
+        ],
+        "CZCE": [
+          "https://www.czce.com.cn/cn/gyjys/jysdt/ggytz/webinfo/2026/12/a407d716f73b4522aea7e521de6a4123.htm"
         ]
       },
       "venueDiscovery": [
@@ -129,8 +140,48 @@
             "https://www\\.ine\\.cn/publicnotice/notice/20\\d{4}/t20\\d{6}_\\d+\\.html"
           ],
           "labelPattern": "20\\d{2}\\s*年(?:部分节假日|全年)?休市安排"
+        },
+        {
+          "venue": "CZCE",
+          "urls": [
+            "https://www.czce.com.cn/"
+          ],
+          "documentPatterns": [
+            "https://www\\.czce\\.com\\.cn/cn/gyjys/jysdt/ggytz/webinfo/20[0-9]{2}/[0-9]{1,2}/[a-f0-9]{32}\\.htm"
+          ],
+          "labelPattern": "20\\d{2}\\s*年(?:部分节假日|全年)?休市安排"
         }
-      ]
+      ],
+      "reviewedByYear": {
+        "2027": "calendars/reviewed/4cca5e6663efbbad47cb6ffb2f9d4c9f730ccab7462829642437314c4e587515.json"
+      },
+      "annualNotices": {
+        "2027": {
+          "SHFE": {
+            "url": "https://www.shfe.com.cn/publicnotice/notice/202612/t20261218_834543.html",
+            "number": "〔2026〕302号"
+          },
+          "INE": {
+            "url": "https://www.ine.cn/publicnotice/notice/202612/t20261218_834539.html",
+            "number": "〔2026〕147号"
+          },
+          "DCE": {
+            "url": "https://www.dce.com.cn/dce/content/2026/ywggytz/19625463.html",
+            "number": "大商所发〔2026〕464号"
+          },
+          "CZCE": {
+            "url": "https://www.czce.com.cn/cn/gyjys/jysdt/ggytz/webinfo/2026/12/a407d716f73b4522aea7e521de6a4123.htm",
+            "number": "郑商函〔2026〕1175号"
+          },
+          "GFEX": {
+            "url": "https://www.gfex.com.cn/gfex/tzts/202612/87d01bddd70d4de28462a8d98dba1263.shtml",
+            "number": "广期所公告〔2026〕82号"
+          }
+        }
+      },
+      "crossPostedNotices": {
+        "https://www.shfe.com.cn/publicnotice/notice/202612/t20261218_834540.html": "INE"
+      }
     },
     "DE_EQ": {
       "adapter": "xetra-annual",

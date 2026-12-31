@@ -5,7 +5,7 @@ import re
 import json
 from urllib.parse import quote, unquote, urlencode, urlparse, parse_qs, urljoin
 
-from calendar_runtime import require
+from calendar_runtime import require, CalendarUnavailable
 
 B3_INDEX = ('https://www.b3.com.br/en_us/regulation/circular-letters-and-external-communications/'
             'circular-letters-and-external-communications/')
@@ -227,7 +227,15 @@ def cme_product_windows(payload, days, url):
                 elif state in ('paused','pcp'):
                     require(active==trade or not events,'cme_pause_trade_date_conflict')
                     active=None
-                else:require(active is None,'cme_preopen_during_trading')
+                elif active is not None:
+                    # Keep the rejection, but capture the validated transition
+                    # rather than treating the entire request as a network error.
+                    err=CalendarUnavailable('cme_preopen_during_trading')
+                    err.transition={'symbol':symbol,'group':group,'previousState':events[-1][1],
+                                    'previousAtNY':events[-1][0].isoformat(),'activeTradeDate':active.isoformat(),
+                                    'nextState':state,'eventAtNY':instant.isoformat(),
+                                    'eventAtCT':instant.astimezone(ct).isoformat(),'tradeDate':trade.isoformat()}
+                    raise err
                 events.append((instant,state,trade))
         require(any(e[1]=='open' for e in events) and any(e[1]=='closed' for e in events),'cme_no_trading_transitions')
         require(group_events.setdefault(group,events)==events,'cme_group_trade_date_or_state_conflict')

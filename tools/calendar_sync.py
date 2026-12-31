@@ -592,7 +592,11 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                         groups[rule['venue']]=list(dict.fromkeys(groups[rule['venue']]+found))
                         discovery.append({'venue':rule['venue'],'url':listing,'status':'ok','documents':found,'sha256':hashlib.sha256(body).hexdigest()})
                     except Exception as exc:discovery.append({'venue':rule['venue'],'url':listing,'status':'unavailable','reason':type(exc).__name__})
-            spec={**spec,'venueUrls':groups,'urls':list(dict.fromkeys(u for group in groups.values() for u in group))}
+            # Hosting a different venue's circular does not establish an
+            # independent vote. Never replay its legacy cache under the host.
+            for venue, candidates in groups.items():
+                groups[venue]=[url for url in candidates if url not in spec.get('crossPostedNotices',{})]
+            spec={**spec,'venueUrls':groups,'urls':list(dict.fromkeys(spec['urls']+[u for group in groups.values() for u in group]))}
             if discovery:discoveries[key]={'venues':discovery}
         active[key]=(spec,reason)
     urls=sorted({url for spec,_ in active.values() for url in spec['urls']})
@@ -915,6 +919,9 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                             require(previous_window is None or previous_window==groups,'cme_published_window_conflict')
                     except (ValueError,KeyError,TypeError,AttributeError) as exc:
                         state.setdefault('failedProductWindows',{})[start]=str(exc)[:120]
+                        state.setdefault('productWindowDiagnostics',{})[start]={
+                            'dates':[d.isoformat() for d in days], 'sourceSha256':record.get('sha256'),
+                            'sourceUrl':url, 'reason':str(exc)[:120], **getattr(exc,'transition',{})}
                         continue
                     for d,groups in windows.items():
                         candidates[d[:4]].setdefault('specialSessions',{})[d]=groups
@@ -935,7 +942,7 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                 state.update(unpublishedYears=unpublished,failedSourceYears=failed,verifiedSourceUrlsByYear=verified)
                 require(bool(candidates),'krx_published_annual_data_missing')
             elif spec['adapter']=='china-futures-consensus':
-                from calendar_adapters import parse_china_futures,parse_china_futures_english,reviewed_china_futures
+                from calendar_adapters import parse_venue_notice,reviewed_china_futures,check_china_schedule,notice_binding
                 parsed={};state['venueValidation']={};reviewed=[];cached=[]
                 for venue,venue_urls in spec['venueUrls'].items():
                     annual={};night_by_year={};proofs=[];failures=[];conflict=False;live_succeeded=False
@@ -943,23 +950,24 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                         r=results[u]
                         try:
                             if r['status']=='ok':
-                                if venue=='GFEX':data,night=parse_china(r['text']),[]
-                                elif venue=='CZCE' and 'english.czce.com.cn' in u:data,night=parse_china_futures_english(r['text'])
-                                else:data,night=parse_china_futures(r['text'])
+                                data,night=parse_venue_notice(spec,venue,u,r['text'])
                                 mode='parsed';proof={'mode':'live_parse','sourceUrl':u,'sourceSha256':r['sha256']}
-                                live_succeeded=True
-                                save_venue_cache(root,venue,u,r['sha256'],data,night,now)
                             else:
                                 try:
                                     data,night,proof=load_venue_cache(root,venue,u,now);mode='validated_source_cache'
                                 except (ValueError,KeyError,OSError,TypeError):
                                     data,night,proof=reviewed_china_futures(root,spec,venue,u,now);mode='reviewed_fallback'
+                            bound,_=notice_binding(spec,venue,u)
+                            require(not bound or list(data)==[bound],'china_notice_year_mismatch')
                             for year,record in data.items():
+                                check_china_schedule(year,record,night,venue)
                                 if int(year)<now.year:continue
                                 if year in annual:
-                                    require(set(annual[year]['holidays'])==set(record['holidays']) and night_by_year[year]==night,
+                                    require(annual[year]['holidays']==record['holidays'] and night_by_year[year]==night,
                                             'china_same_venue_sources_conflict')
                                 annual[year]=record;night_by_year[year]=night
+                            if mode=='parsed' and any(int(y)>=now.year for y in data):
+                                live_succeeded=True
                             proofs.append({'url':u,'status':mode,'years':sorted(data),**proof})
                         except (ValueError,KeyError,TypeError,OSError) as exc:
                             conflict=conflict or str(exc)=='china_same_venue_sources_conflict'
@@ -968,11 +976,21 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                     # that page's old cache. An independently parsed alternative
                     # can establish the venue's current facts.
                     fresh_invalid=any(results[f['url']]['status']=='ok' for f in failures)
-                    if not annual or conflict or fresh_invalid and not live_succeeded:
+                    # A live malformed registered annual notice cannot be
+                    # hidden by a successful parse for a different year.
+                    invalid_pinned=any(results[f['url']]['status']=='ok' and
+                                       notice_binding(spec,venue,f['url'])[0] in
+                                       (str(now.year),str(now.year+1)) for f in failures)
+                    if not annual or conflict or invalid_pinned or fresh_invalid and not live_succeeded:
                         state['venueValidation'][venue]={'status':'held','failures':failures};continue
-                    fresh_years={y for p in proofs if p['status']=='parsed' for y in p['years']}
-                    cached_years={y for p in proofs if p['status']=='validated_source_cache' for y in p['years']}-fresh_years
-                    reviewed_years={y for p in proofs if p['status']=='reviewed_fallback' for y in p['years']}-fresh_years-cached_years
+                    for proof in proofs:
+                        if proof['status']=='parsed' and len(proof['years'])==1 and proof['years'][0] in annual:
+                            y=proof['years'][0]
+                            save_venue_cache(root,venue,proof['url'],proof['sourceSha256'],
+                                             {y:annual[y]},night_by_year[y],now)
+                    fresh_years={y for p in proofs if p['status']=='parsed' for y in p['years'] if y in annual}
+                    cached_years={y for p in proofs if p['status']=='validated_source_cache' for y in p['years'] if y in annual}-fresh_years
+                    reviewed_years={y for p in proofs if p['status']=='reviewed_fallback' for y in p['years'] if y in annual}-fresh_years-cached_years
                     if reviewed_years:reviewed.append(venue)
                     if cached_years:cached.append(venue)
                     state['venueValidation'][venue]={'status':'parsed' if live_succeeded else 'validated_source_cache' if venue in cached else 'reviewed_fallback',
@@ -984,22 +1002,30 @@ def sync(root=ROOT, *, now=None, force=False, recovery=False, fetch=source_get):
                     if not path.exists():path.write_bytes(evidence_raw)
                     state['venueValidation'][venue]['evidenceSha256']=digest
                     parsed[venue]=(annual,night_by_year)
+                if reviewed:state['reviewedFallbackVenues']=reviewed
+                if cached:state['cachedVenues']=cached
+                state['missingVenuesByYear']={str(y):[v for v in spec['venueUrls']
+                    if v not in parsed or str(y) not in parsed[v][0]] for y in (now.year,now.year+1)}
                 require(len(parsed)==5,'china_five_venue_complete_sources_required')
                 years=set.intersection(*(set(data) for data,_ in parsed.values()))
                 require(bool(years),'china_five_venue_matching_years_required')
                 candidates={};state['nightSuspensionDatesByYear']={}
                 for year in sorted(years):
                     first=parsed['SHFE'][0][year]
-                    require(all(set(data[year]['holidays'])==set(first['holidays']) for data,_ in parsed.values()),'china_five_venue_holidays_conflict')
+                    require(all(data[year]['holidays']==first['holidays'] for data,_ in parsed.values()),'china_five_venue_holidays_conflict')
                     night=parsed['SHFE'][1][year]
                     require(all(parsed[v][1][year]==night for v in ('INE','DCE','CZCE')),'china_futures_night_rules_conflict')
+                    urls_for_year=[p['url'] for v in state['venueValidation'].values()
+                                   for p in v['sources'] if year in p['years']]
+                    require(len(set(urls_for_year))==len(urls_for_year),'china_duplicate_venue_source')
+                    state.setdefault('verifiedSourceUrlsByYear',{})[year]=urls_for_year
                     candidates[year]=first;state['nightSuspensionDatesByYear'][year]=night
                 state['nightSuspensionDates']=sorted(set(d for n in state['nightSuspensionDatesByYear'].values() for d in n))
-                if reviewed:
-                    state['reviewedFallbackVenues']=reviewed
-                    state['sourceMode']='mixed_live_and_reviewed'
+                state['sourceModesByYear']={y:{v:('live' if y in row['liveYears'] else
+                        'cache' if y in row['cachedYears'] else 'reviewed')
+                        for v,row in state['venueValidation'].items()} for y in sorted(years)}
+                if reviewed:state['sourceMode']='mixed_live_and_reviewed'
                 if cached:
-                    state['cachedVenues']=cached
                     state['sourceMode']='mixed_live_cached_and_reviewed' if reviewed else 'mixed_live_and_validated_cache'
                 state.setdefault('sourceMode','live_official_consensus')
             elif spec['adapter']=='sgx-cash-source-monitor':

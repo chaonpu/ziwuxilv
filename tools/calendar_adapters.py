@@ -315,14 +315,95 @@ def parse_cme_affected_days(html):
     return out
 
 
-def parse_china_futures(html):
+def notice_binding(spec, venue, url):
+    matches = [(y, rows[venue]) for y, rows in spec.get('annualNotices', {}).items()
+               if rows.get(venue, {}).get('url') == url]
+    require(len(matches) <= 1, 'china_duplicate_notice_url')
+    return matches[0] if matches else (None, None)
+
+
+def china_notice_text(html):
     text = Page(html).plain()
+    # PDF/HTML layout spans can split a year or a day. Only join within
+    # Chinese date tokens. Keep the scope of this normalization local.
+    text = re.sub(r'(?<!\d)2\s*0\s*\d\s*\d(?=\s*年)|\d\s+\d(?=\s*[月日])',
+                  lambda m: re.sub(r'\s+', '', m[0]), text)
+    text = re.sub(r'(?<=元)\s+(?=旦)|(?<=春)\s+(?=节)', '', text)
+    text = re.sub(r'[(（]([一二三四五六七])[）)]\s*(?=(?:'+ '|'.join(LABELS)+r')\s*[:：])',
+                  r'\1、', text)
+    return text
+
+
+def check_china_schedule(year, record, nights, venue):
+    holidays = record['holidays']
+    require(set(holidays.values()) == set(LABELS), 'china_seven_groups_required')
+    expected = []
+    previous = None
+    for label in LABELS:
+        dates = sorted(date.fromisoformat(d) for d, value in holidays.items() if value == label)
+        first, last = dates[0], dates[-1]
+        require(first.year == last.year == int(year) and (last-first).days+1 == len(dates)
+                and (previous is None or first > previous), 'china_annual_group_order')
+        previous = last
+        eve = first - timedelta(days=1)
+        while eve.weekday() >= 5:
+            eve -= timedelta(days=1)
+        expected.append(eve.isoformat())
+    require(nights == ([] if venue == 'GFEX' else expected), 'china_night_alignment_invalid')
+
+
+def parse_venue_notice(spec, venue, url, html):
+    year, notice = notice_binding(spec, venue, url)
+    if venue == 'CZCE' and url.startswith('https://english.czce.com.cn/'):
+        return parse_china_futures_english(html)
+    text = china_notice_text(html)
+    compact = re.sub(r'\s+', '', text)
+    if venue == 'SHFE':
+        require(not re.search(r'上海国际能源交易中心(?:发布)?关于20\d{2}年休市安排', compact),
+                'china_cross_posted_notice')
+    if notice:
+        issuer = {'SHFE':'上海期货交易所','INE':'上海国际能源交易中心','DCE':'大连商品交易所',
+                  'CZCE':'郑州商品交易所','GFEX':'广州期货交易所'}[venue]
+        require(issuer in compact and notice['number'] in compact
+                and re.search(year+r'年(?:部分节假日|全年)?休市安排', compact),
+                'china_annual_notice_identity_mismatch')
+        ordinal = r'[一二三四五六七][、.](?=(?:'+'|'.join(LABELS)+r')[:：])'
+        require([m[0][0] for m in re.finditer(ordinal,compact)]==list('一二三四五六七'),
+                'china_annual_numbering_invalid')
+        sections = re.split(ordinal,compact)[1:]
+        require(len(sections)==7 and all(s.startswith(label) for label,s in zip(LABELS,sections)),
+                'china_annual_section_order')
+        for part in sections:
+            dates = re.findall(r'(?:(20\d{2})年)?(\d{1,2})月(\d{1,2})日[（(](?:星期|周)(.)[）)]',part)
+            require(len(dates)>=(2 if venue=='GFEX' else 3), 'china_annual_date_missing')
+            for y, m, d, dow in dates:
+                require(not y or y==year or (y==str(int(year)-1) and m=='12' and part.startswith('元旦')),
+                        'china_annual_date_year_mismatch')
+                require('一二三四五六日'[date(int(y or year),int(m),int(d)).weekday()]==dow,
+                        'china_annual_weekday_mismatch')
+    if notice and venue=='GFEX':
+        require('不进行夜盘交易' not in compact,'china_unexpected_gfex_night_rule')
+    data, nights = (parse_china(text), []) if venue == 'GFEX' else parse_china_futures(text)
+    if notice:
+        require(list(data)==[year], 'china_notice_year_mismatch')
+        for label, part in zip(LABELS, sections):
+            end = max(date.fromisoformat(d) for d,l in data[year]['holidays'].items() if l==label)
+            resume = end + timedelta(days=1)
+            while resume.weekday() >= 5:
+                resume += timedelta(days=1)
+            expected = f'{resume.month}月{resume.day}日'
+            require(re.search(r'(?<!\d)'+expected+r'[（(](?:星期|周).[）)]起照常开市',part),
+                    'china_annual_reopening_mismatch')
+    return data, nights
+
+
+def parse_china_futures(html):
+    text = china_notice_text(html)
     # Reuse the checked seven-group range parser, with the futures annual title.
-    title = re.search(r'(20\d{2})年(?:部分节假日)?休市安排', text)
+    title = re.search(r'(20\d{2})年(?:部分节假日|全年)?休市安排', text)
     require(title is not None, 'china_futures_annual_title_missing')
     year = title[1]
-    adapted = re.sub(r'('+year+r')年休市安排', r'\1年部分节假日休市安排', html, count=1)
-    candidates = parse_china(adapted)
+    candidates = parse_china(text)
     suspended = []
     for group in LABELS:
         part = re.search(re.escape(group)+r'\s*[:：](.*?)(?=(?:一|二|三|四|五|六|七|八)[、.]|$)', text[title.end():], re.S)
@@ -371,7 +452,9 @@ def reviewed_china_futures(root,spec,venue,url,now):
     """
     import json,hashlib
     from calendar_runtime import canonical
-    path=spec.get('reviewedFallback','')
+    bound, notice = notice_binding(spec, venue, url)
+    path = (spec.get('reviewedByYear', {}).get(bound, '') if bound
+            else spec.get('reviewedFallback', ''))
     match=re.fullmatch(r'calendars/reviewed/([0-9a-f]{64})\.json',path)
     require(match is not None,'china_reviewed_fallback_not_configured')
     raw=(root/path).read_bytes()
@@ -384,6 +467,10 @@ def reviewed_china_futures(root,spec,venue,url,now):
             and obj['validThrough']==year+'-12-31' and int(year)>=now.year,'china_reviewed_fallback_expired')
     item=obj['venues'].get(venue,{})
     require(item.get('sourceUrl')==url and item.get('noticeYear')==int(year),'china_reviewed_venue_source_mismatch')
+    if bound:
+        require(year==bound and item.get('noticeNumber')==notice['number']
+                and date.fromisoformat(item['noticePublishedAt'])<=date.fromisoformat(obj['reviewedAt']),
+                'china_reviewed_notice_mismatch')
     ranges=item.get('holidayRanges',{})
     require(set(ranges)==set(LABELS),'china_reviewed_seven_groups_required')
     record=blank(year,[url])

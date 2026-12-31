@@ -274,6 +274,26 @@ def status(root=ROOT, now=None, observe=False):
                      'reason':item.get('reason') or spec.get('blockReason'),
                      'next30Days':forward_gaps(cal,now.date()),
                      'unknownSessions':sum(len(set(r['unknownDates'])-set(r.get('specialSessions',{}))) for r in cal['years'].values())})
+        if key=='CN_FUTURES':
+            venues=item.get('venueValidation',{})
+            rows[-1]['venueYears']={v:{k:proof.get(k,[]) for k in ('liveYears','cachedYears','reviewedYears')}
+                                    for v,proof in venues.items()}
+            rows[-1]['missingVenuesByYear']=item.get('missingVenuesByYear',{})
+            rows[-1]['sourceModesByYear']=item.get('sourceModesByYear',{})
+        if key=='A50_CFD':
+            reasons={}
+            for day in rows[-1]['next30Days']['unresolvedDates']:
+                ref=cal['years'][day[:4]].get('reference',{})
+                if day in ref.get('closedWeekdays',[]):reason='reference_closed_sina_unconfirmed'
+                elif not ref.get('start','')<=day<=ref.get('end',''):reason='outside_reference'
+                else:reason='special_hours_unconfirmed'
+                reasons.setdefault(reason,[]).append(day)
+            rows[-1]['unresolvedByReason']=reasons
+        if key=='CME_FUTURES':
+            rows[-1]['productWindowDiagnostics']=item.get('productWindowDiagnostics',{})
+            rows[-1]['verifiedGroups']=['EQUITY_INDEX','METALS_ENERGY'] if rows[-1]['next30Days']['verifiedCmeGroupDates'] else []
+            rows[-1]['grainOilseedUnverifiedDates']=sorted(rows[-1]['next30Days']['verifiedCmeGroupDates']+
+                                                         rows[-1]['next30Days']['unresolvedDates'])
     history = record(root, 'status', active['revision'], now=now) if observe else (
         json.loads((root/'calendars/operations/history.json').read_bytes())
         if (root/'calendars/operations/history.json').exists() else {'events':[]})
@@ -315,6 +335,22 @@ def status(root=ROOT, now=None, observe=False):
             lines+=['',row['calendarId']+'：第三方参考日历（'+str(row['referenceProvider'])+'），有效区间 '
                     +str(row['referenceValidFrom'])+' 至 '+str(row['referenceValidThrough'])
                     +'；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。']
+    for row in rows:
+        if row['calendarId']=='CN_FUTURES':
+            for year,missing in row['missingVenuesByYear'].items():
+                if missing and (year in {d[:4] for d in row['next30Days']['missingAnnualDates']}
+                                or now.month>=10 and year==str(now.year+1)):
+                    lines+=['',f"国内期货 {year} 年缺少有效来源的场所为 "+'、'.join(missing)+'。']
+        elif row['calendarId']=='A50_CFD':
+            for reason,days in row['unresolvedByReason'].items():
+                label={'outside_reference':'超出参考区间','reference_closed_sina_unconfirmed':'嘉盛休市，新浪时段未确认',
+                       'special_hours_unconfirmed':'特殊时段未确认'}[reason]
+                lines+=['','A50 CFD '+label+'　'+'、'.join(days)]
+        elif row['calendarId']=='CME_FUTURES':
+            for day,detail in row['productWindowDiagnostics'].items():
+                if detail.get('symbol'):
+                    lines+=['',f"CME {day} 窗口首个冲突为 {detail['symbol']} 在 {detail['eventAtCT']} "
+                             '由交易中直接进入预开盘。该窗口保留原有核验结果。']
     lines += ['', '自动维护：发现、校验、未来发布、失败恢复均无需手动派发；今天及历史日期保持不变。',
               '提供方日历未核准：'+(', '.join(blocked) or '无')+'。缺失或冲突资料不会被当作已确认时段。',
               '', '连续观察：'+str(consecutive)+'天；达到30天：'+('是' if consecutive >= 30 else '否')+'。',
