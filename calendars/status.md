@@ -1,6 +1,6 @@
 # 交易日历运行状态
 
-检查时间：2026-12-31T15:28:18+08:00
+检查时间：2026-12-31T17:56:30+08:00
 
 当前版本：`a0aa064861de356fe6f3930b8c3c1cd0aa9de64555b0e8176e03f8e62749eaca`
 
@@ -14,7 +14,7 @@
 | DE_EQ | annual | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033 | verified_no_change | — |
 | FR_EQ | annual | 2026, 2027 | 2023, 2024, 2025, 2026, 2027 | verified_no_change | — |
 | HK_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
-| ICE_BRENT | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_future_preserving_history | 2026:candidate_changes_past_dates |
+| ICE_BRENT | annual_partial_sessions | 2026, 2027 | — | held_preserving_active_calendar | official_source_unavailable |
 | IN_EQ | annual_partial_sessions | 2026, 2027 | 2026, 2027 | verified_no_change | special_sunday_sessions_remain_unknown_until_verified_product_hours |
 | JP_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | KR_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
@@ -23,7 +23,7 @@
 | SG_EQ | annual_partial_sessions | 2026, 2027 | — | verified_no_change | sgx_primary_trading_page_unsupported_in_cloud_no_automatic_year_rollover |
 | TW_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | UK_EQ | annual | 2026, 2027, 2028 | 2027, 2028 | verified_no_change | — |
-| US_EQ | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | nyse_date_missing:2028:New Year |
+| US_EQ | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | nyse_official_source_unavailable |
 
 ## 未来 30 天逐日检查
 
@@ -35,6 +35,16 @@
 | CN_FUTURES | 2027-01-01 | — |
 
 A50_CFD：第三方参考日历（FOREX.com），有效区间 2027-01-01 至 2027-01-26；不是新浪提供方时段保证。区间外继续UNKNOWN，行情源仍为新浪CHA50CFD。
+
+A50 CFD 嘉盛休市，新浪时段未确认　2027-01-01
+
+A50 CFD 超出参考区间　2027-01-27、2027-01-28、2027-01-29、2027-01-30
+
+CME 2027-01-17 窗口首个冲突为 ES 在 2027-01-18T12:00:00-06:00 由交易中直接进入预开盘。该窗口保留原有核验结果。
+
+CME 2027-02-14 窗口首个冲突为 ES 在 2027-02-15T12:00:00-06:00 由交易中直接进入预开盘。该窗口保留原有核验结果。
+
+国内期货 2027 年缺少有效来源的场所为 DCE、GFEX。
 
 自动维护：发现、校验、未来发布、失败恢复均无需手动派发；今天及历史日期保持不变。
 提供方日历未核准：无。缺失或冲突资料不会被当作已确认时段。
