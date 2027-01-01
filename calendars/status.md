@@ -1,6 +1,6 @@
 # 交易日历运行状态
 
-检查时间：2027-01-01T14:45:11+08:00
+检查时间：2027-01-01T15:41:59+08:00
 
 当前版本：`a0aa064861de356fe6f3930b8c3c1cd0aa9de64555b0e8176e03f8e62749eaca`
 
@@ -23,7 +23,7 @@
 | SG_EQ | annual_partial_sessions | 2026, 2027 | — | held_preserving_active_calendar | official_source_unavailable |
 | TW_EQ | annual | 2026, 2027 | 2026, 2027 | verified_no_change | — |
 | UK_EQ | annual | 2026, 2027, 2028 | 2027, 2028 | verified_no_change | — |
-| US_EQ | annual | 2026, 2027, 2028 | — | held_preserving_active_calendar | nyse_date_missing:2028:New Year |
+| US_EQ | annual | 2026, 2027, 2028 | 2027 | verified_no_change | — |
 
 ## 未来 30 天逐日检查
 
